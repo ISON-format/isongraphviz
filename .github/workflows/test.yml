@@ -35,6 +35,8 @@ jobs:
         run: tools/ci/run-all.sh build typecheck
       - name: fast suites
         run: tools/ci/run-all.sh test
+      - name: oracle corpus checks (lod-core with --allow-skipped: its 22 generated-input rows are not stored; stable-layout-core: all rows)
+        run: tools/ci/run-all.sh corpus
       - name: slow suites
         run: tools/ci/run-all.sh test:slow
       - name: smoke
