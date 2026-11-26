@@ -217,6 +217,9 @@ export async function runHeavy(impl: GlImpl, c: Oracle, row: Row, igrCorpusDir: 
 }
 
 // ---- dispatch ------------------------------------------------------------------------------------------------------------------------------
+/** Audit D21 L-1: ids that reached a default / no-op branch of a dispatch (H shaders in runner.ts, U renderer rows here). Empty today; test/oracle.test.ts fails if it is not. */
+export const UNROUTED: string[] = [];
+
 export async function runRendererRow(impl: GlImpl, c: Oracle, row: Row): Promise<void> {
   if (row.group === "G" || row.group === "B") {
     if (row.tier === "both" || row.id === "B08") return planBytesRow(impl, c, row);
@@ -229,7 +232,7 @@ export async function runRendererRow(impl: GlImpl, c: Oracle, row: Row): Promise
     case "U09": return u09(impl, c, row);
     case "U13": return u13(impl, c, row);
     case "U01": case "U02": case "U03": case "U04": case "U05": case "U07": case "U08": return runScript(impl, c, row);
-    default: return;
+    default: UNROUTED.push(row.id); return;
   }
 }
 

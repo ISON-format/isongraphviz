@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
+    "corpus": "node scripts/corpus-check.mjs --allow-skipped",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": { "isongraph-visualize-scene-core": "file:../scene-core", "isongraph-visualize-layout-core": "file:../layout-core" },

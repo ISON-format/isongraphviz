@@ -1,6 +1,8 @@
 // scripts/corpus-check.mjs — THROWAWAY runner of the independent oracle corpus fixtures/oracles-lod/ against the built dist (run `npm run build` first).
 // It only READS the corpus. A mismatch is reported, never "fixed". Verify SHA256SUMS before running (sha256sum -c).
-// Usage: node scripts/corpus-check.mjs [corpusDir] [--verbose]
+// Usage: node scripts/corpus-check.mjs [corpusDir] [--verbose] [--allow-skipped]
+// Exit code: 0 only when no row mismatches AND no row was skipped. A skipped row (its git-ignored generated/ input is absent, or its api is unknown) exits 1
+// unless --allow-skipped is given (audit D21 S-1): the 22 budget and hard-limit rows are skipped in a clean clone; `npm run corpus` passes --allow-skipped.
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +12,7 @@ import * as lod from "../dist/index.js";
 
 const args = process.argv.slice(2);
 const verbose = args.includes("--verbose");
+const allowSkipped = args.includes("--allow-skipped");
 const dir = resolve(args.find((a) => !a.startsWith("--")) ?? fileURLToPath(new URL("../../../fixtures/oracles-lod/", import.meta.url)));
 const rows = readFileSync(join(dir, "EXPECT.tsv"), "utf8").split(/\r?\n/).filter((l) => l.length > 0).map((l) => l.split("\t"));
 const header = rows.shift();
@@ -112,4 +115,8 @@ console.log(`corpus ${dir}\nrows ${rows.length}: ok ${tally.ok}, mismatch ${tall
 for (const r of report) if (verbose || r.kind !== "SKIPPED") console.log(`${r.kind}\t${r.id}\t${r.detail}`);
 const skipped = report.filter((r) => r.kind === "SKIPPED");
 if (skipped.length > 0 && !verbose) console.log(`skipped ids: ${skipped.map((r) => r.id).join(" ")}`);
-process.exit(tally.mismatch === 0 ? 0 : 1);
+if (skipped.length > 0) {
+  if (allowSkipped) console.log(`skipped ${skipped.length} (generated inputs not stored; see README: python tools/make_oracles.py --materialize generated)`);
+  else console.log(`FAIL: skipped ${skipped.length} row(s): a skipped row is not a passing row (pass --allow-skipped to accept the skips of a clean clone)`);
+}
+process.exit(tally.mismatch === 0 && (skipped.length === 0 || allowSkipped) ? 0 : 1);

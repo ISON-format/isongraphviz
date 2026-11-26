@@ -9,7 +9,7 @@ import type * as Gl from "../../src/index.js";
 import type * as Internal from "../../src/renderer.js";
 import { code, eq, eqBytes, fail, modelAndState, parseInput, sha256, type Json, type Oracle, type Row } from "./corpus.js";
 import { scrapeSvg } from "./svg-scrape.js";
-import { HEAVY, planBytesRow, runHeavy, runRendererRow } from "./renderer-rows.js";
+import { HEAVY, UNROUTED, planBytesRow, runHeavy, runRendererRow } from "./renderer-rows.js";
 import { canon, createFakeCanvas, createFakeGl, type FakeCanvas, type FakeGl, type FakeGlOptions } from "../fake-gl.js";
 
 export { loadOracle, verifySums, sumsDigest, type Oracle, type Row } from "./corpus.js";
@@ -102,6 +102,7 @@ async function shaderRow(impl: GlImpl, c: Oracle, row: Row): Promise<void> {
       }
       return;
     }
+    default: UNROUTED.push(row.id); // audit D21 L-1: an H id without a case would otherwise pass without asserting
   }
 }
 
@@ -303,7 +304,7 @@ export async function runRow(impl: GlImpl, c: Oracle, row: Row): Promise<void> {
   }
 }
 
-export { HEAVY, runHeavy };
+export { HEAVY, UNROUTED, runHeavy };
 
 /** Runs every row (or the ids given) of the function groups; never throws: failures are returned. */
 export async function runAll(impl: GlImpl, c: Oracle, ids?: readonly string[]): Promise<RowResult[]> {

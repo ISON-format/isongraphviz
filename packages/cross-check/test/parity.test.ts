@@ -26,11 +26,12 @@ const rows = loadRows(SVG_DIR).filter((r) => /^(G|N|X|Y)\d+b?$/.test(r.id) && r.
 
 describe("C-V5: the integers of the list, printed with V5's fmt, are the numbers V5 prints (node centres, route numbers, edge label positions)", () => {
   const compared = { nodes: 0, routes: 0, labels: 0 };
+  const refused: Array<{ id: string; reason: string }> = []; // audit D21 F-3: a refusal of buildDisplayList skips the comparison; every skip is recorded and pinned below
   for (const row of rows) {
     it(`${row.id}`, async () => {
       const { model, state, options } = await scene(SVG_DIR, row);
       let list;
-      try { list = buildDisplayList(model, state, options); } catch { return; } // the refusal of 3.5: V5 has no such limit, the comparison does not apply
+      try { list = buildDisplayList(model, state, options); } catch (e) { refused.push({ id: row.id, reason: String((e as { reason?: string }).reason) }); return; } // the refusal of 3.5: V5 has no such limit, the comparison does not apply (counted, see the test "rows not compared")
       const svg = readSvg(renderSvg(model, state, options));
       const nd = list.nodes.length;
       const centres = list.records.filter((r) => r[0] === "N");
@@ -51,6 +52,11 @@ describe("C-V5: the integers of the list, printed with V5's fmt, are the numbers
       }
     });
   }
+  it("rows not compared: exactly N11 and N12, refused as OUT_OF_RANGE by 3.5 (56 rows registered = 54 compared + 2 refused)", () => {
+    expect(refused).toEqual([{ id: "N11", reason: "OUT_OF_RANGE" }, { id: "N12", reason: "OUT_OF_RANGE" }]);
+    expect(rows.length - refused.length).toBe(54);
+    expect(rows.length).toBe(56);
+  });
   it("compared a substantial number of numbers", () => {
     console.log(`[c-v5] ${compared.nodes} node centres, ${compared.routes} routes, ${compared.labels} edge label positions compared`);
     expect(compared.nodes).toBeGreaterThan(100);

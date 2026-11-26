@@ -24,13 +24,13 @@ All packages are private, version `0.0.0`, and depend on each other by path (`fi
 | `packages/scene-core` | IGS/1 scene compiler: `compileScene`, `verifyScene`, address resolution in the source and in the scene | done, frozen contract | 279 |
 | `packages/layout-core` | IGL/1 layout contract: `computeForceLayout`, `computeFixedLayout`, `computeLayout`, `verifyLayout`, `bindLayout`, `verifyReproducible` | done, frozen contract | 282 |
 | `packages/stable-layout-core` | IGLS/1 stable and incremental layout | implemented, DRAFT | 203 |
-| `packages/lod-core` | IGLOD/1 generic semantic level of detail (collapse, aggregate, label policy) | implemented, DRAFT | 265 |
-| `packages/renderer-core` | IGR/1 renderer contract, render model, conformance kit, and `placeLabels` (LP/1 deterministic label placement) | implemented, DRAFT | 468 / 154 |
-| `packages/renderer-svg` | IGR-SVG/1 SVG renderer (and a DOM adapter) | implemented, DRAFT | 378 / 168 |
-| `packages/display-list` | IGR-DL/1 display list, pick buffer, Canvas replay stream, cross-renderer readouts | implemented, DRAFT | 461 / 40 |
-| `packages/renderer-canvas` | IGR-CV/1 Canvas 2D renderer | implemented, DRAFT | 249 / 226 |
-| `packages/renderer-webgl` | IGR-GL/1 WebGL2 renderer | implemented, DRAFT | 412 / 327 |
-| `packages/cross-check` | XR-1 three-way check that SVG, Canvas and WebGL agree (tests and scripts only) | implemented, DRAFT | 157 / 60 |
+| `packages/lod-core` | IGLOD/1 generic semantic level of detail (collapse, aggregate, label policy) | implemented, DRAFT | 269 |
+| `packages/renderer-core` | IGR/1 renderer contract, render model, conformance kit, and `placeLabels` (LP/1 deterministic label placement) | implemented, DRAFT | 479 / 154 |
+| `packages/renderer-svg` | IGR-SVG/1 SVG renderer (and a DOM adapter) | implemented, DRAFT | 380 / 168 |
+| `packages/display-list` | IGR-DL/1 display list, pick buffer, Canvas replay stream, cross-renderer readouts | implemented, DRAFT | 462 / 40 |
+| `packages/renderer-canvas` | IGR-CV/1 Canvas 2D renderer | implemented, DRAFT | 251 / 226 |
+| `packages/renderer-webgl` | IGR-GL/1 WebGL2 renderer | implemented, DRAFT | 414 / 327 |
+| `packages/cross-check` | XR-1 three-way check that SVG, Canvas and WebGL agree (tests and scripts only) | implemented, DRAFT | 159 / 60 |
 | `packages/interaction-core` | IGR-IA/1 input layer: gestures, key bindings, keyboard graph navigation, lasso | implemented, DRAFT | 495 / 211 |
 | `packages/a11y-companion` | accessible companion (tree, live text, DOM plan), accessibility gate | implemented, DRAFT | 276 / 211 |
 | `packages/export-core` | export bundles with an integrity manifest, PNG binding chunk, headless rendering, and the interactive playground demo | implemented, DRAFT | 402 / 1 |

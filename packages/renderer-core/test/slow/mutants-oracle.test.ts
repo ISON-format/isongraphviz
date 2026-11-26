@@ -30,6 +30,12 @@ describe.skipIf(!present)("mutation matrix on fixtures/oracles-igr: the named ch
     expect(rep.partial).toBe(false);
     expect(rep.corpus_digest_pinned).toBe(false); // no caller input can pin: only the (still undefined) compiled-in constant
     expect(rep.claimable).toBe(false);
+    // audit D21 M-2: rows_run (354) counts the 82 K ids by presence; only 272 ids (267 file/inline rows + D01-D05) produce results
+    const withResults = new Set(rep.results.filter((r) => r.id !== "corpus").map((r) => r.id));
+    expect(rep.rows_run).toBe(354);
+    expect(withResults.size).toBe(272);
+    expect(rep.rows_run - withResults.size).toBe(82);
+    expect([...withResults].filter((id) => id[0] === "K")).toEqual([]);
     const smuggled = await runConformance(referenceSubject(), corpus, { seeds: SEEDS, pinnedDigest: pin, requiredIds: ["M01"] } as never);
     expect(smuggled.corpus_digest_pinned).toBe(false);
     expect(smuggled.rows_required).toBe(354);

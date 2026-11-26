@@ -39,6 +39,20 @@ for (const t of ["core", "both", "subject"]) {
   });
 }
 
+// Audit D21 M-1: `runAll` returns one result per non-heavy row, and the 118 D and K rows are no-ops there (runRow returns for them: D is test/differential.test.ts, K is the
+// mutation matrix). The "row checks" printed by scripts/mutate.mjs (252 = 131 + 118 + T28, U11, U12) therefore contain only 134 checks with an assertion.
+describe("row counts behind the mutation baseline (M-1)", () => {
+  it("249 non-heavy rows = 131 with an assertion + 118 no-ops (D 4, K 114); heavy T28, U10, U11, U12 are run apart", () => {
+    const nonHeavy = oracle.rows.filter((r) => !HEAVY.has(r.id));
+    const noop = nonHeavy.filter((r) => r.group === "D" || r.group === "K");
+    expect(nonHeavy.length).toBe(249);
+    expect(noop.length).toBe(118);
+    expect(noop.filter((r) => r.group === "D").length).toBe(4);
+    expect(nonHeavy.length - noop.length).toBe(131);
+    expect([...HEAVY].sort()).toEqual(["T28", "U10", "U11", "U12"]);
+  });
+});
+
 describe("tier bookkeeping", () => {
   it("every run row has a tier", () => { for (const r of rows) expect(tier(r.id)).not.toBe(""); });
 });

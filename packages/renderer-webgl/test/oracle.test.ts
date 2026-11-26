@@ -6,7 +6,7 @@ import * as cv from "isongraph-visualize-display-list/canvas2d";
 import * as gl from "../src/index.js";
 import { composeWebglRenderer } from "../src/renderer.js";
 import { ORACLE_DIR, ORACLE_DIGEST } from "./helpers.js";
-import { FUNCTION_GROUPS, HEAVY, loadOracle, runRow, sumsDigest, verifySums, type GlImpl } from "./oracle/runner.js";
+import { FUNCTION_GROUPS, HEAVY, UNROUTED, loadOracle, runRow, sumsDigest, verifySums, type GlImpl } from "./oracle/runner.js";
 
 const impl: GlImpl = { ...gl, composeWebglRenderer, dl: { ...dl, ...cv } } as unknown as GlImpl;
 const oracle = loadOracle(ORACLE_DIR);
@@ -19,6 +19,15 @@ describe("the corpus", () => {
   it("has 371 ids", () => { expect(oracle.rows.length).toBe(371); });
 });
 
+// audit D21 L-1: the tier loops below register a test only for the three tiers; a function row with another tier would silently never run
+const functionRows = oracle.rows.filter((r) => FUNCTION_GROUPS.has(r.group) && !HEAVY.has(r.id));
+describe("counters: every function row is registered and none reaches a no-op branch", () => {
+  it("186 non-heavy function rows, each of tier core, both or subject (the tiers the loops below run)", () => {
+    expect(functionRows.length).toBe(186);
+    expect(functionRows.filter((r) => !["core", "both", "subject"].includes(r.tier)).map((r) => r.id)).toEqual([]);
+  });
+});
+
 for (const t of ["core", "both", "subject"]) {
   describe(`gl: function rows, tier ${t}`, () => {
     for (const row of oracle.rows.filter((r) => FUNCTION_GROUPS.has(r.group) && r.tier === t && !HEAVY.has(r.id))) {
@@ -26,3 +35,10 @@ for (const t of ["core", "both", "subject"]) {
     }
   });
 }
+
+// runs after every row test above (vitest runs a file in order): no id reached a default / no-op branch of the dispatch (audit D21 L-1)
+describe("counters after the row tests", () => {
+  it("no row id reached the default branch of the H (shaders) or U (renderer rows) dispatch", () => {
+    expect(UNROUTED).toEqual([]);
+  });
+});

@@ -64,16 +64,24 @@ describe("XR-1 over the scenes of oracles-svg (V5's rows G, N, X, Y and the labe
   const rows = loadRows(SVG_DIR).filter((r) => /^(G|N|X|Y|O)\d+b?$/.test(r.id) && r.expected.endsWith(".svg") && r.scene !== "");
   it("covers at least 60 scenes", () => { expect(rows.length).toBeGreaterThanOrEqual(60); });
   const results: Record<string, boolean> = {};
+  const notRegistered: string[] = []; // audit D21 F-3: the rows with an SVG-only option are not registered as tests; they are listed here and pinned below
   for (const row of rows) {
     const input = JSON.parse(row.input) as { options?: Record<string, unknown> };
     const keys = Object.keys(input.options ?? {});
-    if (keys.some((k) => !["labels", "edgeLabels", "maxDrawnLabelUnits"].includes(k))) continue; // an SVG-only option (idPrefix, style, xmlDeclaration): not a shared one
+    if (keys.some((k) => !["labels", "edgeLabels", "maxDrawnLabelUnits"].includes(k))) { notRegistered.push(row.id); continue; } // an SVG-only option (idPrefix, style, xmlDeclaration): not a shared one
     it(`${row.id}`, async () => { results[row.id] = (await xr1(row, SVG_DIR)).applicable; });
   }
   it("reports what was applicable: the states for which buildDisplayList refuses (3.5) are exactly those the design names (N11, N12)", () => {
     const refused = Object.entries(results).filter(([, ok]) => !ok).map(([id]) => id).sort();
     console.log(`[xr-1] applicable ${Object.values(results).filter(Boolean).length} of ${Object.keys(results).length}; not applicable (list refuses, 3.5): ${refused.join(",") || "none"}`);
     expect(refused).toEqual(["N11", "N12"]);
+  });
+  // audit D21 F-3: the "at least 60 scenes" guard above counts all matching rows (66); four of them (SVG-only options) are never run. They are pinned, not run.
+  it("66 matching rows = 62 registered and run + 4 skipped by design (SVG-only options: O01, O04, O05, O13)", () => {
+    expect(notRegistered).toEqual(["O01", "O04", "O05", "O13"]);
+    expect(Object.keys(results).length).toBe(62);
+    expect(rows.length).toBe(Object.keys(results).length + notRegistered.length);
+    expect(rows.length).toBe(66);
   });
 });
 

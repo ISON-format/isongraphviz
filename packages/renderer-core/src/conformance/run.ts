@@ -31,6 +31,7 @@ export interface ConformanceReport {
   igr: "IGR/1"; level: 0 | 1 | 2; corpus_sha256: string; corpus_digest_pinned: boolean;
   seeds: number[]; seeds_supplied: boolean; kit_digest: string; subject: { name: string; version: string };
   results: VectorResult[]; checked: CheckId[]; unchecked: string[];
+  // rows_run counts the K ids present (kit code, by presence) as run: 354 = 272 ids that produce results + 82 K ids (audit D21 M-2); nine K ids are bound to no check (V-3)
   partial: boolean; rows_run: number; rows_required: number; claimable: boolean;
   verdict: "pass" | "fail" | "incomplete";
 }
@@ -693,9 +694,9 @@ export async function runConformanceInternal(subject: ConformanceSubject, corpus
   const level1Ok = level0Ok && results.filter((r) => !isLevel0(r.id)).every((r) => r.verdict !== "fail");
   // run scope (audit C-2, design 13.2): rows_required, rows_run, partial, claimable
   const ranIds = new Set(results.filter((r) => r.id !== "corpus").map((r) => r.id));
-  for (const id of REQUIRED_IDS) if (id[0] === "K" && !only && present.has(id)) ranIds.add(id); // K rows are kit code, satisfied by the row being present
+  for (const id of REQUIRED_IDS) if (id[0] === "K" && !only && present.has(id)) ranIds.add(id); // K rows are kit code, satisfied by the row being present. NOTE (audit D21 V-3/M-2): `rows_run` therefore counts all 82 K ids by presence although only 272 ids produce results; nine K ids are bound to no check (test/k-binding.test.ts pins them)
   const rowsRun = REQUIRED_IDS.filter((id) => ranIds.has(id)).length;
-  const partial = selfMade || options.only !== undefined || rowsRun < REQUIRED_IDS.length || !REQUIRED_IDS.every((id) => ranIds.has(id)); // always against the fixed 341 ids
+  const partial = selfMade || options.only !== undefined || rowsRun < REQUIRED_IDS.length || !REQUIRED_IDS.every((id) => ranIds.has(id)); // always against the fixed 354 ids (REQUIRED_IDS)
   let witnessOk = false;
   if (subject.witness && level1Ok && !options.only && base && (!only || only.has("W01"))) {
     const o = await guard(async () => {

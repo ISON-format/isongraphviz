@@ -107,7 +107,10 @@ async function main() {
     console.error("BASELINE IS NOT GREEN:", b.timedOut ? "timeout" : b.err, JSON.stringify(bad.slice(0, 5)));
     process.exit(2);
   }
-  console.error(`baseline green: ${b.results.length} row checks in ${b.ms} ms`);
+  // audit D21 M-1: the D and K rows are no-ops in the row runner (D = test/differential.test.ts, K = this matrix); count them apart so that the printed number is honest.
+  // (K115-K126 have no EXPECT row, so 114 K rows stand for 126 mutants, audit M-3.)
+  const noop = b.results.filter((x) => x.id[0] === "D" || x.id[0] === "K").length;
+  console.error(`baseline green: ${b.results.length} row checks in ${b.ms} ms (real assertions ${b.results.length - noop} / no-op D and K rows ${noop})`);
 
   const todo = MUTANTS.filter((m) => !only || only.includes(m.id));
   const report = [];

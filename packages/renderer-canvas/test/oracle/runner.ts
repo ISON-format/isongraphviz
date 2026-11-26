@@ -102,11 +102,22 @@ async function boundsRow(impl: RendererImpl, c: Oracle, row: Row): Promise<void>
   await r.dispose();
 }
 
+// ---- row outcomes (audit D21, V-2 and L-1) --------------------------------------------------------------------------------------------------
+// A renderer-side row either asserts something (the handler returns undefined) or returns one of two NAMED outcomes, so that a skip can never be
+// mistaken for a pass: SKIPPED_BY_DESIGN (the row is `both` but its options exist only on the function side) or UNROUTED (the id reached no handler;
+// no row does today, test/oracle.test.ts fails if one does).
+export const SKIPPED_BY_DESIGN = "skipped-by-design: asserted by the display-list (function side) runner";
+export const UNROUTED = "unrouted: no renderer-side handler";
+export type RowOutcome = void | typeof SKIPPED_BY_DESIGN | typeof UNROUTED;
+/** The 7 `both` rows that assert nothing on the renderer side: their `replay` has the replay-only options `layers` / `onElement` (C16 C17 C22 C23 C24 C25) or is C18 (no onElement). The function side asserts them. */
+export const RENDERER_SKIPPED_BY_DESIGN: ReadonlySet<string> = new Set(["C16", "C17", "C18", "C22", "C23", "C24", "C25"]);
+export interface RendererRowResult extends RowResult { skipped?: typeof SKIPPED_BY_DESIGN | typeof UNROUTED }
+
 /** The renderer has the two replay options `dprMilli` and `ink`; the replay-only options (layers, onElement) and C13, C18 are function rows. */
-async function callsRow(impl: RendererImpl, c: Oracle, row: Row): Promise<void> {
+async function callsRow(impl: RendererImpl, c: Oracle, row: Row): Promise<RowOutcome> {
   const input = parseInput(row);
   const replay = (input["replay"] ?? {}) as Json;
-  if (Object.keys(replay).some((k) => k !== "dprMilli" && k !== "ink") || row.id === "C18") return;
+  if (Object.keys(replay).some((k) => k !== "dprMilli" && k !== "ink") || row.id === "C18") return SKIPPED_BY_DESIGN;
   const { model, state } = await modelAndState(c, row, input);
   const options: Json = {};
   if (input["options"] !== undefined) options["dl"] = tokens(input["options"]);
@@ -122,9 +133,9 @@ async function callsRow(impl: RendererImpl, c: Oracle, row: Row): Promise<void> 
   await r.dispose();
 }
 
-async function readoutRow(impl: RendererImpl, c: Oracle, row: Row): Promise<void> {
+async function readoutRow(impl: RendererImpl, c: Oracle, row: Row): Promise<RowOutcome> {
   const input = parseInput(row);
-  if (input["from"] !== "list") return;
+  if (input["from"] !== "list") return UNROUTED; // no `both` R row has another source today
   const { model, state } = await modelAndState(c, row, input);
   const r = await load(impl, model, state, undefined);
   const list = r.displayList();
@@ -337,7 +348,7 @@ export async function runHeavy(impl: RendererImpl, c: Oracle, row: Row, igrCorpu
 
 // ---- dispatch ------------------------------------------------------------------------------------------------------------------------------
 /** The renderer-side groups: the `both` rows of G N X Y O P B C R, and the U rows. Core rows are the function side only. */
-export async function runRow(impl: RendererImpl, c: Oracle, row: Row): Promise<void> {
+export async function runRow(impl: RendererImpl, c: Oracle, row: Row): Promise<RowOutcome> {
   if (row.tier === "both") {
     switch (row.group) {
       case "G": case "N": case "X": case "Y": case "O": return listRow(impl, c, row);
@@ -345,10 +356,10 @@ export async function runRow(impl: RendererImpl, c: Oracle, row: Row): Promise<v
       case "B": return boundsRow(impl, c, row);
       case "C": return callsRow(impl, c, row);
       case "R": return readoutRow(impl, c, row);
-      default: return;
+      default: return UNROUTED;
     }
   }
-  if (row.group !== "U") return;
+  if (row.group !== "U") return UNROUTED;
   if (HEAVY.has(row.id)) return fail("heavy row: run through runHeavy");
   // by the form of the input (13.2): a path is a script; an inline object is told by its key
   if (!/^[{[]/.test(row.input)) return runScript(impl, c, row);
@@ -363,12 +374,15 @@ export async function runRow(impl: RendererImpl, c: Oracle, row: Row): Promise<v
 export const RENDERER_GROUPS = new Set(["G", "N", "X", "Y", "O", "P", "B", "C", "R", "U"]);
 
 /** Runs every renderer-side row (or the ids given), heavy rows excluded; never throws: failures are returned. */
-export async function runAll(impl: RendererImpl, c: Oracle, ids?: readonly string[]): Promise<RowResult[]> {
-  const out: RowResult[] = [];
+export async function runAll(impl: RendererImpl, c: Oracle, ids?: readonly string[]): Promise<RendererRowResult[]> {
+  const out: RendererRowResult[] = [];
   for (const row of c.rows) {
     if (!RENDERER_GROUPS.has(row.group) || (row.tier !== "both" && row.group !== "U")) continue;
     if (ids ? !ids.includes(row.id) : HEAVY.has(row.id)) continue;
-    try { await runRow(impl, c, row); out.push({ id: row.id, ok: true }); }
+    try {
+      const outcome = await runRow(impl, c, row);
+      out.push(outcome === undefined ? { id: row.id, ok: true } : { id: row.id, ok: true, skipped: outcome }); // a skip is still ok (the function side asserts it) but is labelled
+    }
     catch (e) { out.push({ id: row.id, ok: false, detail: e instanceof Error ? e.message : String(e) }); }
   }
   return out;

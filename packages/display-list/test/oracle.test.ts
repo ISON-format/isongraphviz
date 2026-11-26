@@ -70,6 +70,12 @@ describe("D13 rows (S44-S64) are consistent with their files", () => {
 });
 
 describe("tier bookkeeping", () => {
+  // audit D21 L-1: runRow returns without asserting for U, D and K; those groups must never be among the rows that are run
+  it("the 266 function rows run above contain no U, D or K row (those would pass vacuously)", () => {
+    expect(rows.length).toBe(266);
+    expect(rows.filter((r) => ["U", "D", "K"].includes(r.group))).toEqual([]);
+    expect(rows.filter((r) => r.tier === "core").length + rows.filter((r) => r.tier === "both").length).toBe(266);
+  });
   it("the function rows are exactly the core and both rows (U and D are not function rows; K rows have no tier)", () => {
     expect(rows.filter((r) => r.tier !== "core" && r.tier !== "both")).toEqual([]);
     expect(oracle.rows.filter((r) => !FUNCTION_GROUPS.has(r.group) && r.tier !== "subject" && r.group !== "K")).toEqual([]);

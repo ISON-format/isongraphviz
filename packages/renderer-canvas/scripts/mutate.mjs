@@ -76,6 +76,7 @@ async function prepare(id, patches) {
     "for (const r of [...(await runFunctionRows(fn, oracle)), ...(await runRendererRows(rend, oracle)), ...(await runExtra(rend, oracle))]) {",
     "  const prev = merged.get(r.id);",
     "  if (prev === undefined || (prev.ok && !r.ok)) merged.set(r.id, r);",
+    "  if (r.skipped !== undefined && merged.has(r.id)) merged.get(r.id).rendererSkipped = r.skipped; // audit D21 V-2: a renderer-side skip stays visible in the merged result",
     "}",
     "const results = [...merged.values()];",
     'for (const id of (heavyCsv ?? "").split(",").filter((x) => x !== "")) {',
@@ -138,7 +139,8 @@ async function main() {
     console.error("BASELINE IS NOT GREEN:", b.timedOut ? "timeout" : b.err, JSON.stringify(bad.slice(0, 5)));
     process.exit(2);
   }
-  console.error(`baseline green: ${b.results.length} row checks in ${b.ms} ms`);
+  const rendererSkipped = b.results.filter((x) => x.rendererSkipped !== undefined).map((x) => x.id);
+  console.error(`baseline green: ${b.results.length} row checks in ${b.ms} ms (${rendererSkipped.length} of them skipped by design on the renderer side and asserted only by the display-list runner: ${rendererSkipped.join(",")})`);
 
   const todo = [...MUTANTS, ...EXTRA_MUTANTS].filter((m) => !only || only.includes(m.id));
   const report = [];

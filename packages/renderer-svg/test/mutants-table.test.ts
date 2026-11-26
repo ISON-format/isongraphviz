@@ -13,6 +13,13 @@ describe("the K table (scripts/mutants-table.mjs)", () => {
     expect(MUTANTS.map((m) => m.id)).toEqual(Array.from({ length: 126 }, (_, i) => `K${String(i + 1).padStart(2, "0")}`));
     for (const m of MUTANTS) { expect(m.desc, m.id).toBeTruthy(); expect(m.patches.length, m.id).toBeGreaterThan(0); }
   });
+  it("114 of the 126 mutants have an EXPECT row; K115-K126 (appended by R-H) have none (audit D21 M-3)", () => {
+    const expectK = readFileSync(join(ORACLE_DIR, "EXPECT.tsv"), "utf8").split("\n").slice(1).map((l) => l.split("\t")[0]!).filter((id) => id.startsWith("K"));
+    const NO_ROW = Array.from({ length: 12 }, (_, i) => `K${115 + i}`);
+    expect(expectK).toHaveLength(114);
+    expect(MUTANTS.map((m) => m.id).filter((id) => !expectK.includes(id))).toEqual(NO_ROW);
+    for (const id of expectK) expect(MUTANTS.map((m) => m.id), id).toContain(id);
+  });
   it("matches the ids of the corpus MUTANTS.tsv", () => {
     const ids = readFileSync(join(ORACLE_DIR, "MUTANTS.tsv"), "utf8").split("\n").slice(1).filter((l) => l !== "").map((l) => l.split("\t")[0]);
     expect(MUTANTS.map((m) => m.id)).toEqual(ids);
