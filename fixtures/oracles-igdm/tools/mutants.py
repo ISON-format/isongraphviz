@@ -42,6 +42,10 @@ MUTANTS = [
     ("D03", "oracle-added (rev 4, F-02): W3 writes each declaration's own type for a repeated column", "5.3 W3 rev 4"),
     ("D04", "oracle-added (F-03): vocabulary membership by JavaScript object lookup (Object.prototype names are members)", "5.5, 5.8"),
     ("D05", "oracle-added (F-01): depth of x- values not checked (deep nesting reaches recursive canonicalization)", "6.11 step 1/4, AMBIGUITIES A-27"),
+    ("D06", "oracle-added (rev 5): step 1a skips the objects the step-4 projection removes (interaction, groups, layout_intent)", "6.11 step 1a"),
+    ("D07", "oracle-added (rev 5): step 1a runs after steps 2 and 3", "6.11 step 1a"),
+    ("D08", "oracle-added (rev 5): step 1a also checks x- values inside EnrichmentRecord", "6.11 step 1a, step 2"),
+    ("D09", "oracle-added (rev 5): no domain check on x- values (null, negative, fractional accepted)", "6.11 step 1a"),
 ]
 SUFFIX = {"scene.json": "scene", "record.json": "record", "receipt.json": "receipt", "core.json": "core", "model.json": "model",
           "value.json": "value", "label.txt": "label"}

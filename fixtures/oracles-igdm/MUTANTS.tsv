@@ -36,7 +36,7 @@ M34	lone surrogate accepted by parseId	5.6	3	H-ADDR03,H-ADDR04,H-ADDR18
 M35	admission fields serialized into the record	7 (b), OD-11	33	S01,S02,S03,S04,S05,S06,S07,S08,S10,S12,S13,S15
 M36	pins taken from the per-input data	3.1	1	A19
 M37	hint document parsed before step A under authorized-only	8	1	S45
-M38	x- key accepted in EnrichmentRecord	6.6, 6.11	1	V13
+M38	x- key accepted in EnrichmentRecord	6.6, 6.11	3	V13,V91,V92
 M39	extensions: [] reported as UNSUPPORTED_EXTENSION	6.11	2	V03,V04
 M40	pin names compared with JavaScript \S	5.8 R5	2	H482,H483
 M41	verificationLabel accepts an unbranded look-alike object	7 (a)	3	A21,A22,A25
@@ -48,4 +48,8 @@ D01	oracle-added: predicate F maps U+001C-U+001F to a space, as the 5.3 text say
 D02	oracle-added: field line stripped of PYSPACE before T1 (ison-py tokenizes the raw line)	5.2 P4, AMBIGUITIES A-02	3	H432,H433,H434
 D03	oracle-added (rev 4, F-02): W3 writes each declaration's own type for a repeated column	5.3 W3 rev 4	9	H508,H509,H510,H512,H513,H514,H516,H517,H518
 D04	oracle-added (F-03): vocabulary membership by JavaScript object lookup (Object.prototype names are members)	5.5, 5.8	45	H520,H521,H522,H523,H524,H525,H526,H527,H528,H529,H530,H531
-D05	oracle-added (F-01): depth of x- values not checked (deep nesting reaches recursive canonicalization)	6.11 step 1/4, AMBIGUITIES A-27	6	V68,V69,V71,V72,V74,V75
+D05	oracle-added (F-01): depth of x- values not checked (deep nesting reaches recursive canonicalization)	6.11 step 1/4, AMBIGUITIES A-27	13	V68,V69,V71,V72,V74,V75,V77,V79,V81,V83,V85,V89
+D06	oracle-added (rev 5): step 1a skips the objects the step-4 projection removes (interaction, groups, layout_intent)	6.11 step 1a	9	V77,V79,V81,V83,V85,V86,V87,V88,V90
+D07	oracle-added (rev 5): step 1a runs after steps 2 and 3	6.11 step 1a	8	V69,V72,V75,V86,V87,V88,V89,V90
+D08	oracle-added (rev 5): step 1a also checks x- values inside EnrichmentRecord	6.11 step 1a, step 2	2	V91,V92
+D09	oracle-added (rev 5): no domain check on x- values (null, negative, fractional accepted)	6.11 step 1a	3	V86,V87,V88

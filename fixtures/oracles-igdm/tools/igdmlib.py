@@ -1738,22 +1738,59 @@ def _value_depth(v) -> int:
     return best
 
 
-def check_x_depth(s):
-    """Every x- value anywhere in the scene has at most MAX_X_DEPTH nested containers (AMBIGUITIES A-27)."""
-    if "D05" in MUT:
-        return
+def _check_x_value(v):
+    """Design 6.11 step 1a (rev 5) per value: the value is level 0, each array/object adds a level, a container at level 64 or
+    deeper is TOO_DEEP; leaves: string without lone surrogate, non-negative safe integer, boolean; null or anything else
+    INVALID_VALUE. Depth-first in document order, first failure wins."""
+    stack = [(v, 0)]
+    while stack:
+        x, lvl = stack.pop()
+        if isinstance(x, (list, dict)):
+            if lvl >= MAX_X_DEPTH and "D05" not in MUT:
+                raise _scene_err("TOO_DEEP")
+            kids = list(x.values()) if isinstance(x, dict) else list(x)
+            stack.extend((y, lvl + 1) for y in reversed(kids))
+        elif "D09" in MUT:
+            continue
+        elif isinstance(x, bool):
+            continue
+        elif isinstance(x, str):
+            if not well_formed(x):
+                raise _scene_err("INVALID_STRING")
+        elif isinstance(x, int):
+            if not 0 <= x <= 2 ** 53 - 1:
+                raise _scene_err("INVALID_NUMBER")
+        elif isinstance(x, float):
+            raise _scene_err("INVALID_NUMBER")
+        else:
+            raise _scene_err("INVALID_VALUE")
+
+
+REMOVED_BY_PROJECTION = ("groups", "layout_intent", "interaction")
+
+
+def check_x_values(s, *, skip_enrichments: bool, skip_removed: bool = False):
+    """Every x- value of the schema objects, visited depth-first in document order (design 6.11 step 1a)."""
     stack = [s]
     while stack:
         x = stack.pop()
         if isinstance(x, dict):
+            pending = []
             for k, v in x.items():
                 if X_KEY.fullmatch(k):
-                    if _value_depth(v) > MAX_X_DEPTH:
-                        raise _scene_err("TOO_DEEP")
+                    pending.append(("value", v))
+                elif skip_enrichments and k == "enrichments" and x is s:
+                    continue
+                elif skip_removed and k in REMOVED_BY_PROJECTION:
+                    continue
                 else:
-                    stack.append(v)
+                    pending.append(("walk", v))
+            for kind, v in reversed(pending):
+                stack.append(("__v__", v) if kind == "value" else v)
+        elif isinstance(x, tuple) and x[0] == "__v__":
+            _check_x_value(x[1])
         elif isinstance(x, list):
-            stack.extend(x)
+            stack.extend(reversed(x))
 
 
 def decode_json(data: bytes):
@@ -1769,7 +1806,6 @@ def decode_json(data: bytes):
         v = _json_iter(text)
     except ValueError:
         raise _scene_err("SCHEMA")
-    check_x_depth(v)
     return v
 
 
@@ -1880,15 +1916,23 @@ def verify_core_scene(data: bytes) -> dict:
             raise _scene_err("RESERVED_FIELD")
         if k not in top and not X_KEY.fullmatch(k):
             raise _scene_err("UNKNOWN_FIELD")
-    for n in s.get("nodes", []):
+    for n in s.get("nodes", []):                       # per object, keys in document order (observed V1a interleaving, V89)
         for k in n:
             if k in RESERVED_OBJ:
                 raise _scene_err("RESERVED_FIELD")
+            if X_KEY.fullmatch(k):
+                _check_x_value(n[k])
+            elif k not in ("ref", "category", "label"):
+                raise _scene_err("UNKNOWN_FIELD")
         _check_ref(n["ref"])
     for e in s.get("edges", []):
         for k in e:
             if k in RESERVED_OBJ:
                 raise _scene_err("RESERVED_FIELD")
+            if X_KEY.fullmatch(k):
+                _check_x_value(e[k])
+            elif k not in ("ref", "label"):
+                raise _scene_err("UNKNOWN_FIELD")
         r = e["ref"]
         _check_ref(r["src"])
         _check_ref(r["tgt"])
@@ -1896,6 +1940,7 @@ def verify_core_scene(data: bytes) -> dict:
             raise _scene_err("INVALID_IDENTIFIER")
         if not re.fullmatch(r"0|[1-9][0-9]*", r["ord"]):
             raise _scene_err("INVALID_ORDINAL")
+    check_x_values(s, skip_enrichments=False)          # x- values elsewhere (top, graph, source, refs)
     canonical = dict(s)
     canonical["nodes"] = sorted(s["nodes"], key=lambda n: wire_node_key(n["ref"]))
     canonical["edges"] = sorted(s["edges"], key=lambda e: edge_key(e["ref"]))
@@ -1997,6 +2042,9 @@ def verify_enriched_scene(data: bytes, core_verify=verify_core_scene):
         return {"core_only": True}
     if s["extensions"] != ["igs-igdm/1"]:
         raise IgsError("UNSUPPORTED_EXTENSION")
+    # step 1a (rev 5): x- values, EnrichmentRecord excluded; mutants D06 (removed objects skipped), D07 (after step 3), D08 (record included)
+    if "D07" not in MUT:
+        check_x_values(s, skip_enrichments="D08" not in MUT, skip_removed="D06" in MUT)
     # step 2 schema
     top = {"igs", "address_scheme", "source", "graph", "nodes", "edges", "extensions", "enrichments", "groups", "layout_intent"}
     for k in s:
@@ -2011,6 +2059,11 @@ def verify_enriched_scene(data: bytes, core_verify=verify_core_scene):
     if set(rec) != {"kind", "payload_sha256", "igdm_payload_sha256"} or rec["kind"] != "IGDC/1" or \
             not all(isinstance(rec[k], str) and HEX64.fullmatch(rec[k]) for k in ("payload_sha256", "igdm_payload_sha256")):
         raise _scene_err("INVALID_ENRICHMENT")
+    for objs, core in ((s["nodes"], ("ref", "category", "label")), (s["edges"], ("ref", "label"))):
+        for o in objs:                                 # closed objects (step 2): unknown non-x- key -> UNKNOWN_FIELD
+            for k in o:
+                if k not in core and k not in RESERVED_OBJ and not X_KEY.fullmatch(k):
+                    raise _scene_err("UNKNOWN_FIELD")
     for n in s["nodes"]:
         _obj_fields({k: v for k, v in n.items() if k in RESERVED_OBJ}, False)
     for e in s["edges"]:
@@ -2060,6 +2113,8 @@ def verify_enriched_scene(data: bytes, core_verify=verify_core_scene):
     # step 3 canonical form
     if canon_bytes(_canonical_enriched(s)) != data:
         raise _scene_err("NON_CANONICAL")
+    if "D07" in MUT:
+        check_x_values(s, skip_enrichments=True)
     # step 4 projection
     proj = {k: v for k, v in s.items() if k not in ("extensions", "enrichments", "groups", "layout_intent")}
     proj["nodes"] = [{k: v for k, v in n.items() if k not in RESERVED_OBJ} for n in s["nodes"]]
@@ -2085,20 +2140,21 @@ def verify_enriched_scene(data: bytes, core_verify=verify_core_scene):
     for g in ids:
         if len(ancestors(g, parent)) > 64:
             raise _scene_err("GROUP_DEPTH")
-    nodes = {canon(n["ref"]) for n in s["nodes"]}
+    rk = lambda r: (r["type"], r["id"])                # a ref names a node by (type, id); its own x- keys do not
+    nodes = {rk(n["ref"]) for n in s["nodes"]}
     for g in groups:
         for m in g["members"]:
-            if canon(m) not in nodes:
+            if rk(m) not in nodes:
                 raise _scene_err("DANGLING_MEMBER")
     lnodes = s.get("layout_intent", {}).get("nodes", [])
     for e in lnodes:
-        if canon(e["ref"]) not in nodes:
+        if rk(e["ref"]) not in nodes:
             raise _scene_err("DANGLING_LAYOUT_NODE")
     for g in groups:
-        ms = [canon(m) for m in g["members"]]
+        ms = [rk(m) for m in g["members"]]
         if len(set(ms)) != len(ms):
             raise _scene_err("DUPLICATE_MEMBER")
-    ls = [canon(e["ref"]) for e in lnodes]
+    ls = [rk(e["ref"]) for e in lnodes]
     if len(set(ls)) != len(ls):
         raise _scene_err("DUPLICATE_LAYOUT_NODE")
     gm = {g["id"]: (g["intent"], g.get("parent")) for g in groups}

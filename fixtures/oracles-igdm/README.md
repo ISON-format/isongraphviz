@@ -22,7 +22,7 @@ Before anything else the worked example was rebuilt from the text alone: target 
 
 `status` values: `ok`/`reject` (reader, address, policy and verify calls), `enriched`/`refused`/`absent` (consume), `throws` (S0 `IgsError` rethrown, with step `S0`; or `TypeError` for API rows). Claimed per row: `status code step reason` and every `expected` file; `field` only where `field_claimed = yes` (A-03). `source`: `model` (this author's Python from the design), `ext` (Ext's reference at the pin, OD-9), `ison-py` (group M), `frozen` (V1a frozen oracles and fixtures), `design` (the two rows the design pins against Ext, A-17).
 
-## Row counts (836: 768 from 9a5a5bc, 68 appended after design rev 4)
+## Row counts (853: 768 from 9a5a5bc, 68 appended after design rev 4, 17 after rev 5)
 
 | Group | Rows | Content |
 |---|---|---|
@@ -31,7 +31,7 @@ Before anything else the worked example was rebuilt from the text alone: target 
 | S | 61 | 16 `consume · ok` scenes + records, 3 S0 rethrows, B0 (3), B1, B2 (2), B3 (9, order rows field-claimed), B4 (7), member order, first-failure pairs, the four rows of section 8's foreign-document table (+1), step H under both policies with and without admission data, budgets from host limits |
 | A | 28 | authorization outcomes over Ext's `authorize` inputs under both policies (A01-A13 and A20 share one scene and one record), smuggled per-input pins, host pins from `igdm-receipts.sha256`, API rows (look-alike, clone, stringify), three `qualifyPolicy` rows |
 | C | 68 | every V1a oracle (O1, O2, O4) and fixture (n01-n17, p01-p06) and every IGDC target through `consume(…, undefined)`; strip law over every enriched S/A scene (33 `verifyEnrichedScene` projections equal the V1a bytes) |
-| V | 75 | `verifyEnrichedScene`: every 6.11 reason, delegation (`SCHEMA`, `[]`), `UNSUPPORTED_EXTENSION`, `RESERVED_FIELD`, `INVALID_ENRICHMENT`, `INVALID_HINT_VALUE`, `NON_CANONICAL` (each empty container, order, whitespace), depth 64/65, integrity reasons, projection failures; **appended**: V67-V75 an `x-` value of 64 (valid), 65 and 5,000 nested arrays on `graph`, on a node and on an edge of S15 (= Appendix B) → `INVALID_SCENE`/`TOO_DEEP` (F-01, A-27) |
+| V | 92 | `verifyEnrichedScene`: every 6.11 reason, delegation (`SCHEMA`, `[]`), `UNSUPPORTED_EXTENSION`, `RESERVED_FIELD`, `INVALID_ENRICHMENT`, `INVALID_HINT_VALUE`, `NON_CANONICAL` (each empty container, order, whitespace), depth 64/65, integrity reasons, projection failures; **appended**: V67-V75 an `x-` value of 64 (valid), 65 and 5,000 nested arrays on `graph`, on a node and on an edge of S15 (= Appendix B) → `INVALID_SCENE`/`TOO_DEEP` (F-01, A-27); **appended (rev 5, step 1a)**: V76-V85 64 (valid) and 65 (`TOO_DEEP`) nested arrays in an `x-` value inside `interaction`, a `SceneGroup`, a member ref, `layout_intent` and a `layout_intent.nodes` entry; V86-V88 `x-` values `null` (`INVALID_VALUE`), `-1`, `1.5` (`INVALID_NUMBER`) inside a group; V89 deep `x-` plus an unknown field in one node and V90 deep `x-` plus unsorted members (both `TOO_DEEP`: step 1a first); V91-V92 65 and 5,000 nested arrays in an `x-` key of `EnrichmentRecord` (`INVALID_ENRICHMENT`: step 1a skips it) |
 | D | seeded | `tools/gen_d.py <seed> [n]`, not stored (below) |
 
 ## How it was produced
@@ -58,11 +58,11 @@ Needs CPython 3.12 (unicodedata 15.0.0, asserted), ison-py 1.2.0 and, for `extre
 
 ## Self-check results (this run)
 
-* The first 768 rows of `EXPECT.tsv` and every file of 9a5a5bc's corpus outside `tools/`, `README.md`, `AMBIGUITIES.md`, `EXPECT.tsv`, `MUTANTS.tsv`, `reports/` and `SHA256SUMS` are byte-identical after the append.
+* The first 836 rows of `EXPECT.tsv` (768 of them from 9a5a5bc) and every file of 64a7158's corpus outside `tools/`, `README.md`, `AMBIGUITIES.md`, `EXPECT.tsv`, `MUTANTS.tsv`, `reports/` and `SHA256SUMS` are byte-identical after the append.
 * Two full regenerations (`v1a.mjs compile`, `make_oracles`, `mutants`, `make_sums`) produce byte-identical trees; `sha256sum -c SHA256SUMS` passes.
-* Unmutated model: 836 of 836 rows. Mutants: **50 of 50 killed** (the 45 of section 11.4, D01 and D02 for A-01 and A-02, and for the appended rows D03 W3 per-declaration type (9 rows), D04 vocabulary membership by JavaScript object lookup (45 rows), D05 no depth check on `x-` values (6 rows)). M33 is killed only by a field-claimed row (A-03); M05 is killed by a CR inside a summary line, the one place re-emission alone would accept a CR.
+* Unmutated model: 853 of 853 rows. Mutants: **54 of 54 killed** (the 45 of section 11.4, D01 and D02 for A-01 and A-02, and for the appended rows D03 W3 per-declaration type (9 rows), D04 vocabulary membership by JavaScript object lookup (45 rows), D05 no depth check on `x-` values (6 rows); for the rev 5 rows D06 step 1a skips the objects the projection removes, D07 step 1a after steps 2 and 3, D08 step 1a also inside `EnrichmentRecord`, D09 no domain check on `x-` values). M33 is killed only by a field-claimed row (A-03); M05 is killed by a CR inside a summary line, the one place re-emission alone would accept a CR.
 * The model agrees with Ext on every H and M row (`reports/H-DISAGREE.tsv` empty) except the two rows the design pins (Ext crashes), and with Ext and the manifests on 168 vendored rows, fields included.
-* `crosscheck_v1a.py`: 209 dist verdicts (V inputs, delegated rows, every projection, including the nine deep-`x-` projections) equal the model's.
+* `crosscheck_v1a.py`: 243 dist verdicts (V inputs, delegated rows, every projection, including the nine deep-`x-` projections) equal the model's.
 * Group D: seeds 0 to 7, 3,000 cases each, **0 disagreements** after A-01 and A-02 were applied; before them, seeds 0 to 3 gave 13 disagreements, all explained by those two findings. Predicate F additionally agrees with CPython `float()` on 6,672,384 strings.
 
 ## Digests

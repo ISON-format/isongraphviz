@@ -835,3 +835,20 @@ V72	V	verify-scene	calls/V72.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x
 V73	V	verify-scene	calls/V73.json	ok	-	-	-	-	no	expected/V73.core.json	model	x- value with 64 nested arrays on edge (valid)
 V74	V	verify-scene	calls/V74.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays on edge (TOO_DEEP)
 V75	V	verify-scene	calls/V75.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 5000 nested arrays on edge (TOO_DEEP)
+V76	V	verify-scene	calls/V76.json	ok	-	-	-	-	no	expected/V76.core.json	model	x- value with 64 nested arrays inside interaction (valid)
+V77	V	verify-scene	calls/V77.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays inside interaction (TOO_DEEP at step 1a)
+V78	V	verify-scene	calls/V78.json	ok	-	-	-	-	no	expected/V78.core.json	model	x- value with 64 nested arrays inside group (valid)
+V79	V	verify-scene	calls/V79.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays inside group (TOO_DEEP at step 1a)
+V80	V	verify-scene	calls/V80.json	ok	-	-	-	-	no	expected/V80.core.json	model	x- value with 64 nested arrays inside member (valid)
+V81	V	verify-scene	calls/V81.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays inside member (TOO_DEEP at step 1a)
+V82	V	verify-scene	calls/V82.json	ok	-	-	-	-	no	expected/V82.core.json	model	x- value with 64 nested arrays inside layout_intent (valid)
+V83	V	verify-scene	calls/V83.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays inside layout_intent (TOO_DEEP at step 1a)
+V84	V	verify-scene	calls/V84.json	ok	-	-	-	-	no	expected/V84.core.json	model	x- value with 64 nested arrays inside layout entry (valid)
+V85	V	verify-scene	calls/V85.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays inside layout entry (TOO_DEEP at step 1a)
+V86	V	verify-scene	calls/V86.json	reject	INVALID_SCENE	-	INVALID_VALUE	-	no	-	model	x- value null -> INVALID_VALUE inside a group
+V87	V	verify-scene	calls/V87.json	reject	INVALID_SCENE	-	INVALID_NUMBER	-	no	-	model	x- value -1 -> INVALID_NUMBER inside a group
+V88	V	verify-scene	calls/V88.json	reject	INVALID_SCENE	-	INVALID_NUMBER	-	no	-	model	x- value 1.5 -> INVALID_NUMBER inside a group
+V89	V	verify-scene	calls/V89.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	deep x- value (65) and an unknown field in the same node -> TOO_DEEP (step 1a before step 2)
+V90	V	verify-scene	calls/V90.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	deep x- value (65) in a group and unsorted members -> TOO_DEEP (step 1a before step 3)
+V91	V	verify-scene	calls/V91.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	x- value with 65 nested arrays inside EnrichmentRecord -> INVALID_ENRICHMENT (step 1a skips it)
+V92	V	verify-scene	calls/V92.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	x- value with 5000 nested arrays inside EnrichmentRecord -> INVALID_ENRICHMENT (step 1a skips it)

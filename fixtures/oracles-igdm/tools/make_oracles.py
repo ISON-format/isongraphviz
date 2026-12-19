@@ -949,6 +949,43 @@ def group_v_rev4(v):
             target["x-deep"] = "__DEEP__"
             data = L.canon_bytes(s_).replace(b'"__DEEP__"', b"[" * depth + b"]" * depth)
             v(f"x- value with {depth} nested arrays on {where} ({'valid' if depth <= 64 else 'TOO_DEEP'})", data, raw=True)
+    group_v_rev5(v, base)
+
+
+def group_v_rev5(v, base):
+    """Appended after 64a7158 (design rev 5, 6.11 step 1a): x- values in the objects the projection removes, domain, order."""
+    def place(where, value_tok, extra=None):
+        s_ = json.loads(json.dumps(base))
+        tgt = {"interaction": lambda: next(n for n in s_["nodes"] if n["ref"]["id"] == "i:1")["interaction"],
+               "group": lambda: s_["groups"][1], "member": lambda: s_["groups"][1]["members"][0],
+               "layout_intent": lambda: s_["layout_intent"], "layout entry": lambda: s_["layout_intent"]["nodes"][0],
+               "node": lambda: next(n for n in s_["nodes"] if n["ref"]["id"] == "i:1"),
+               "enrichment": lambda: s_["enrichments"][0]}[where]()
+        tgt["x-deep"] = value_tok
+        if extra:
+            extra(s_)
+        return s_
+
+    def deep_bytes(s_, depth, canonical_order=True):
+        data = L.canon_bytes(L._canonical_enriched(s_) if canonical_order else s_)
+        return data.replace(b'"__DEEP__"', b"[" * depth + b"]" * depth)
+    for where in ("interaction", "group", "member", "layout_intent", "layout entry"):
+        for depth in (64, 65):
+            v(f"x- value with {depth} nested arrays inside {where} ({'valid' if depth <= 64 else 'TOO_DEEP at step 1a'})",
+              deep_bytes(place(where, "__DEEP__"), depth), raw=True)
+    for tok, note in ((None, "null -> INVALID_VALUE"), (-1, "-1 -> INVALID_NUMBER"), (1.5, "1.5 -> INVALID_NUMBER")):
+        s_ = place("group", "__VAL__")
+        data = L.canon_bytes(L._canonical_enriched(s_)).replace(b'"__VAL__"', json.dumps(tok).encode())
+        v(f"x- value {note} inside a group", data, raw=True)
+    s_ = place("node", "__DEEP__", lambda s2: next(n for n in s2["nodes"] if n["ref"]["id"] == "i:1").__setitem__("foo", "bar"))
+    v("deep x- value (65) and an unknown field in the same node -> TOO_DEEP (step 1a before step 2)", deep_bytes(s_, 65), raw=True)
+    s_ = place("group", "__DEEP__")
+    s_ = L._canonical_enriched(s_)
+    s_["groups"][1]["members"].reverse()
+    v("deep x- value (65) in a group and unsorted members -> TOO_DEEP (step 1a before step 3)", deep_bytes(s_, 65, canonical_order=False), raw=True)
+    for depth in (65, 5000):
+        v(f"x- value with {depth} nested arrays inside EnrichmentRecord -> INVALID_ENRICHMENT (step 1a skips it)",
+          deep_bytes(place("enrichment", "__DEEP__"), depth), raw=True)
 
 
 # ------------------------------------------------------------------------------------------------ write
