@@ -5,8 +5,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const CORPUS_DIGEST = "4880c01632a2f2ee2244226e25727f21c59fbe1e8233a35010c1a691486b9e2b";
-export const GROUP_COUNTS = { M: 19, H: 526, S: 61, A: 28, C: 68, V: 66 };
+export const CORPUS_DIGEST = "e55a27d15cdfcd82b27931b8fed544b8f008e5d8ca0dd19d6192fea3bf5eb1e2";
+export const GROUP_COUNTS = { M: 19, H: 585, S: 61, A: 28, C: 68, V: 92 };
 export const KNOWN_OPS = ["model", "read-hints", "read-receipt", "read-policy", "read-pins", "build-pins", "address", "qualify-policy", "consume", "api", "verify-scene"];
 
 const NONE = "-";
@@ -161,6 +161,9 @@ async function runRow(api, helpers, file, call) {
     }
     case "api": {
       const c = await consume(api, file, call.consume);
+      // the case must run on a real enriched consumption: a refusal would make the expected TypeError vacuous (audit F-07)
+      if (c.status !== "enriched") throw new Error(`api case ${call.case}: consume returned ${c.status}, not enriched`);
+      if (call.case === "stringify-admission" && c.receipt.evidence === undefined) throw new Error("api case stringify-admission: no evidence (not authorized)");
       try {
         switch (call.case) {
           case "label-lookalike": api.verificationLabel(JSON.parse(new TextDecoder().decode(file(call.object)))); break;

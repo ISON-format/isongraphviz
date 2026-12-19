@@ -117,9 +117,15 @@ export async function buildEnrichedScene(core: SceneCompilation, h: HintSet, hin
     put(e, "a11y_text", str(r, "a11y_text"));
   }
   const byNodeOrder = (a: WireNodeRef, b: WireNodeRef): number => compareNodeRef(nodeRef(a.type, a.id), nodeRef(b.type, b.id));
+  const membersOf = new Map<string, WireNodeRef[]>();                             // one pass over the memberships: linear, not groups x members (audit F-04)
+  for (const m of h.members) {
+    const gid = s(m, "group_id");
+    const list = membersOf.get(gid);
+    if (list) list.push(wire(s(m, "node_type"), s(m, "node_id"))); else membersOf.set(gid, [wire(s(m, "node_type"), s(m, "node_id"))]);
+  }
   const groups: SceneGroup[] = h.groups.map((g) => {
     const gid = s(g, "group_id");
-    const members = h.members.filter((m) => s(m, "group_id") === gid).map((m) => wire(s(m, "node_type"), s(m, "node_id"))).sort(byNodeOrder);
+    const members = (membersOf.get(gid) ?? []).sort(byNodeOrder);
     const out: SceneGroup = { id: gid, intent: s(g, "intent") as SceneGroup["intent"], members };
     put(out, "parent", str(g, "parent_group_id"));
     put(out, "display_label", str(g, "label"));

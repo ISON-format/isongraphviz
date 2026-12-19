@@ -2,7 +2,7 @@
 
 Run with CPython 3.12 (unicodedata 15.0.0), from the package directory:
     py -3.12 -I tools/gen-unicode-tables.py > src/ison/unicode-cpython312.ts
-The output's sha256 is pinned in test/unicode.test.ts; regenerating it on another CPython minor version is a re-pin (OD-14).
+The output's sha256 is pinned in test/reader.test.ts; regenerating it on another CPython minor version is a re-pin (OD-14).
 Standard library only.
 """
 import sys

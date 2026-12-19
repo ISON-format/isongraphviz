@@ -11,7 +11,8 @@ import { edgeAddress, nodeAddress, parseId, TwinGuard, untagged } from "./addres
 
 // ---------------------------------------------------------------- vocabularies (IGDM section 1.1-1.2)
 export const ROLES = ["neutral", "active", "inactive", "selected", "warning", "negative", "positive", "info", "emphasis-high", "emphasis-low"] as const;
-const VOCAB: Record<string, readonly string[]> = {
+/** Vocabularies are a Map, never a plain object: a lookup must not reach Object.prototype (audit F-03). */
+const VOCAB: ReadonlyMap<string, readonly string[]> = new Map(Object.entries({
   role: ROLES, ring: ROLES, a11y_role: ROLES,
   shape_role: ["circle", "square", "diamond", "hexagon", "triangle", "pill", "document", "person", "process"],
   pattern_role: ["solid", "dashed", "dotted", "double"],
@@ -23,8 +24,8 @@ const VOCAB: Record<string, readonly string[]> = {
   family: ["force", "layered", "radial", "grid", "geographic", "manual"],
   direction: ["TB", "BT", "LR", "RL"],
   stability: ["stable", "free"],
-};
-export const VOCABULARY: Readonly<Record<string, readonly string[]>> = VOCAB;
+}));
+export const VOCABULARY: ReadonlyMap<string, readonly string[]> = VOCAB;
 const X_COLUMNS = new Set(["role", "ring", "a11y_role", "shape_role", "pattern_role", "family"]);
 export const X_TOKEN = /^x-[a-z0-9-]+$/;
 export const KEY_TOKEN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
@@ -104,7 +105,7 @@ function vocab(v: IsonCell, col: string, where: string): void {
   if (isNull(v)) return;
   need(isStr(v), `${where}.${col}`, "string or null");
   const s = (v as { v: string }).v;
-  if (VOCAB[col]!.includes(s)) return;
+  if (VOCAB.get(col)!.includes(s)) return;
   if (X_COLUMNS.has(col) && X_TOKEN.test(s)) return;
   need(false, `${where}.${col}`, "outside the vocabulary");
 }
@@ -131,7 +132,7 @@ function igdmRules(where: string, row: Record<string, IsonCell>, cols: readonly 
   }
   for (const col of cols) {
     const v = cell(row, col);
-    if (col in VOCAB) vocab(v, col, where);
+    if (VOCAB.has(col)) vocab(v, col, where);
     else if (col === "label" || col === "a11y_text") need(isNull(v) || (isStr(v) && v.v !== ""), `${where}.${col}`, "null or non-empty string");
     else if (BOOL_COLUMNS.has(col)) continue;
     else if (col === "lod_min") need(isNull(v) || (v.t === "int" && v.v >= 0n && v.v <= LOD_MAX), `${where}.${col}`, "INT64 in [0, 1024] or null");

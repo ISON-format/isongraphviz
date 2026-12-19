@@ -29,7 +29,9 @@ const bases = [
 const ALPHA = ["0", "1", "9", "_", ".", "e", "E", "+", "-", "i", "n", "f", "a", "t", "y", "x", " ", "\t", "\u00a0", "\u0085", "\u001c", "\u001d", "\u001e", "\u001f",
   "\ufeff", "\u2028", "\u3000", "\u0663", "\uff11", "\u{10d40}", "\u{1ccf0}", "\u{1e5f1}", "#", ":", '"', "\\", "|", "~", "\u03a3", "\u0130", "\u{1f600}"];
 const WORDS = ["true", "false", "null", "~", "inf", "nan", "Infinity", "1e3", "+5", ".5", "5.", "1_0", "-0", "-0.0", "0.10", "1.0", "0.00001", "9007199254740993",
-  "9223372036854775808", "a.b", "#c", ":x", "::x", ":x:", "---", "i:007", "s:", "x-y", "x-Y"];
+  "9223372036854775808", "a.b", "#c", ":x", "::x", ":x:", "---", "i:007", "s:", "x-y", "x-Y",
+  ...Object.getOwnPropertyNames(Object.prototype)];                                 // JavaScript prototype names as cell values (audit F-03, F-07)
+const TYPES = ["int", "INT", "str", "computed", "float", "x", "\u03a3"];
 
 function prng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function spelling(r) {
@@ -43,7 +45,7 @@ function spelling(r) {
 function mutate(text, r) {
   const lines = text.split("\n");
   const pick = () => Math.floor(r() * lines.length);
-  const op = Math.floor(r() * 7);
+  const op = Math.floor(r() * 9);
   if (op === 0 || op === 1 || op === 2) {                                   // a cell of a row line
     const i = pick();
     const toks = lines[i].split(" ");
@@ -56,6 +58,18 @@ function mutate(text, r) {
   } else if (op === 4) {                                                    // a line end hazard
     const i = pick();
     lines[i] += ["\r", " ", "\u00a0", "\u001f", "\ufeff", "\u0085"][Math.floor(r() * 6)];
+  } else if (op === 6 || op === 7) {                                         // a field line gets a typed or a repeated declaration (audit F-02, F-07)
+    const idx = lines.map((l, k) => (k > 0 && /^[a-z]+\.[a-z]+$/.test(lines[k - 1] ?? "") ? k : -1)).filter((k) => k > 0);
+    if (idx.length > 0) {
+      const i = idx[Math.floor(r() * idx.length)];
+      const toks = lines[i].split(" ");
+      const j = Math.floor(r() * toks.length);
+      const typed = (t) => `${t.split(":")[0]}:${TYPES[Math.floor(r() * TYPES.length)]}`;
+      if (op === 6) toks[j] = typed(toks[j]);
+      else toks.splice(j + (r() < 0.5 ? 1 : 0), 0, r() < 0.5 ? toks[j] : typed(toks[j]));
+      lines[i] = toks.join(" ");
+      if (op === 7) for (let k = i + 1; k < lines.length && lines[k] !== ""; k++) { const c = lines[k].split(" "); if (j < c.length) { c.splice(j, 0, c[j]); lines[k] = c.join(" "); } }
+    }
   } else if (op === 5) {                                                    // swap two adjacent lines (row order, block order)
     const i = Math.max(1, pick());
     [lines[i - 1], lines[i]] = [lines[i], lines[i - 1]];

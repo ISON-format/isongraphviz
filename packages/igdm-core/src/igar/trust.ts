@@ -38,8 +38,15 @@ export interface TrustPolicyInit {
 
 const POLICIES = new WeakSet<object>();
 
+interface PolicyState {
+  verifiers: PairSet; coreCommits: ReadonlySet<string>; profiles: ReadonlySet<string>; runtime: PairSet; requireAdmission: boolean; requireFullResolution: boolean;
+}
+/** Module-private reader of a policy's state (set by the class's static block): R4 never goes through a member a caller could redefine (audit F-05). */
+let policyState: (p: TrustPolicy) => PolicyState;
+
 /** Accepted verifiers, baselines, profiles and runtimes. No permissive default: an empty set accepts none (an empty runtime set does not constrain). */
 export class TrustPolicy {
+  static { policyState = (p) => ({ verifiers: p.#verifiers, coreCommits: p.#coreCommits, profiles: p.#profiles, runtime: p.#runtime, requireAdmission: p.#requireAdmission, requireFullResolution: p.#requireFullResolution }); }
   readonly #verifiers = new PairSet();
   readonly #coreCommits = new Set<string>();
   readonly #profiles = new Set<string>();
@@ -52,7 +59,8 @@ export class TrustPolicy {
     const lists: [string, string, number][] = [["verifiers", "verifiers", 2], ["runtime", "runtime", 2], ["coreCommits", "core_commits", 1], ["profiles", "profiles", 1]];
     for (const [key, table, arity] of lists) {
       const raw = (init as unknown as Record<string, unknown>)[key];
-      const items = key === "runtime" && raw === undefined ? [] : collection(key, raw);
+      // every element is read ONCE into an owned copy, and only the copy is checked and kept (audit F-06)
+      const items: unknown[] = (key === "runtime" && raw === undefined ? [] : collection(key, raw)).map((x) => (arity === 2 && Array.isArray(x) && x.length === 2 ? [x[0], x[1]] : x));
       for (const x of items) {
         const cells = arity === 2 ? (Array.isArray(x) && x.length === 2 ? x : null) : [x];
         if (cells === null || !cells.every((c) => typeof c === "string" && c !== "")) throw policyError(`table.${table}`, "non-empty strings" + (arity === 2 ? " in pairs" : ""));
@@ -75,12 +83,6 @@ export class TrustPolicy {
     POLICIES.add(this);
   }
 
-  /** @internal R4's questions */
-  acceptsVerifier(name: string | null | undefined, version: string | null | undefined): boolean { return this.#verifiers.has(name, version); }
-  acceptsProfile(p: string | null | undefined): boolean { return typeof p === "string" && this.#profiles.has(p); }
-  acceptsCoreCommit(c: string | null | undefined): boolean { return typeof c === "string" && this.#coreCommits.has(c); }
-  constrainsRuntime(): boolean { return this.#runtime.size > 0; }
-  acceptsRuntime(g: string | null | undefined, p: string | null | undefined): boolean { return this.#runtime.has(g, p); }
   get requireAdmission(): boolean { return this.#requireAdmission; }
   get requireFullResolution(): boolean { return this.#requireFullResolution; }
 
@@ -138,14 +140,16 @@ export function qualifyPolicy(r: Receipt, p: TrustPolicy): void {
   assertReceipt(r, "r");
   assertPolicy(p);
   const v = r.verifier;
+  const st = policyState(p);
+  const inSet = (set: ReadonlySet<string>, x: string | null | undefined): boolean => typeof x === "string" && set.has(x);
   const no = (field: string, detail: string): IgdmError => new IgdmError("RECEIPT_POLICY_UNSATISFIED", "R4", { field, detail });
   if (!passed(r)) throw no("verification", "a rejection receipt is evidence of rejection, never of approval");
-  if (!p.acceptsVerifier(v["verifier"], v["verifier_version"])) throw no("verifier", "not an accepted verifier");
-  if (!p.acceptsProfile(v["profile_sha256"])) throw no("profile", "verifier profile not accepted");
-  if (!p.acceptsCoreCommit(v["core_commit"])) throw no("core_commit", "baseline not accepted");
-  if (p.constrainsRuntime() && !p.acceptsRuntime(v["runtime_ison_graph"], v["runtime_ison_py"])) throw no("runtime", "runtime versions not accepted");
-  if (p.requireAdmission && r.result["admission"] !== "admitted") throw no("admission", "not admitted");
-  if (p.requireFullResolution && !(v["semantic_verification"] === "full" && v["object_resolution"] === "full")) throw no("resolution", "verification was not full");
+  if (!st.verifiers.has(v["verifier"], v["verifier_version"])) throw no("verifier", "not an accepted verifier");
+  if (!inSet(st.profiles, v["profile_sha256"])) throw no("profile", "verifier profile not accepted");
+  if (!inSet(st.coreCommits, v["core_commit"])) throw no("core_commit", "baseline not accepted");
+  if (st.runtime.size > 0 && !st.runtime.has(v["runtime_ison_graph"], v["runtime_ison_py"])) throw no("runtime", "runtime versions not accepted");
+  if (st.requireAdmission && r.result["admission"] !== "admitted") throw no("admission", "not admitted");
+  if (st.requireFullResolution && !(v["semantic_verification"] === "full" && v["object_resolution"] === "full")) throw no("resolution", "verification was not full");
 }
 
 const PINS = new WeakSet<object>();
@@ -154,17 +158,26 @@ const pinsError = (field: string, detail: string): IgdmError => new IgdmError("M
 const SEPARATORS = /[\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029]/;
 const PIN_LINE = /^([0-9a-f]{64}) {2}([\s\S]+)$/;
 
+const PINS_MINT = Symbol("DeliveryPins");
+/** Module-private R5 membership (set by the class's static block), never a member a caller could redefine (audit F-05). */
+let pinnedDigests: (p: DeliveryPins) => ReadonlySet<string>;
+/** R5: are these receipt bytes (their digest) in the host's pin set? `pins` must be branded (assertPins). */
+export const isPinned = (pins: DeliveryPins, digest: string): boolean => pinnedDigests(pins).has(digest);
+
 /** The host's statement of which receipt bytes its controlled channel delivers: sha256 digests. A pin set an attacker can edit pins nothing. */
 export class DeliveryPins {
+  static { pinnedDigests = (p) => p.#digests; }
   readonly #digests: ReadonlySet<string>;
-  private constructor(digests: Iterable<unknown>) {
+  /** @internal minted only by DeliveryPins.of and DeliveryPins.fromSha256Sums (module-private at run time too, audit F-10) */
+  constructor(token: symbol, digests: Iterable<unknown>) {
+    if (token !== PINS_MINT) throw new TypeError("DeliveryPins are created only by DeliveryPins.of or DeliveryPins.fromSha256Sums");
     const items = collection("digests", digests);
     if (!items.every((d) => typeof d === "string" && HEX64.test(d))) throw pinsError("receipts", "every pin is 64 lowercase hex");
     this.#digests = new Set(items as string[]);
     Object.freeze(this);
     PINS.add(this);
   }
-  static of(...digests: string[]): DeliveryPins { return new DeliveryPins(digests); }
+  static of(...digests: string[]): DeliveryPins { return new DeliveryPins(PINS_MINT, digests); }
 
   /**
    * Ext `from_sha256sums`: byte budget, strict UTF-8, lines split on \r?\n with exactly one final terminator dropped; every line
@@ -190,11 +203,9 @@ export class DeliveryPins {
     }
     const missing = wanted.filter((n) => typeof n !== "string" || !found.has(n));
     if (missing.length > 0) throw pinsError("sha256sums", `no pin for ${JSON.stringify(missing)}`);
-    return new DeliveryPins(wanted.map((n) => found.get(n as string)!));
+    return new DeliveryPins(PINS_MINT, wanted.map((n) => found.get(n as string)!));
   }
 
-  /** @internal R5 */
-  has(digest: string): boolean { return this.#digests.has(digest); }
   /** The pinned digests, sorted. */
   get digests(): readonly string[] { return Object.freeze([...this.#digests].sort()); }
 }
@@ -209,11 +220,14 @@ export function assertPins(p: unknown): asserts p is DeliveryPins {
  * which would make the presence check vacuous; review N-04). A shipped receipt with no pin fails the build; pins of receipts not
  * shipped are ignored. Returns the digests and the text of the generated module compiled into the bundle.
  */
-export function buildReceiptPins(pinFile: Uint8Array, shippedReceipts: Iterable<string>): { digests: readonly string[]; moduleText: string } {
+export function buildReceiptPins(pinFile: Uint8Array, shippedReceipts: Iterable<string>, opts?: { limits?: Partial<IgdmLimits> }): { digests: readonly string[]; moduleText: string } {
   const shipped = collection("shippedReceipts", shippedReceipts);
-  const pins = DeliveryPins.fromSha256Sums(pinFile, shipped as string[]);
+  const pins = DeliveryPins.fromSha256Sums(pinFile, shipped as string[], opts);
   const digests = pins.digests;
   const moduleText = "// GENERATED at application build time from igdm-receipts.sha256 (design 39 section 11.1). Do not edit.\n"
     + `export const RECEIPT_PINS: readonly string[] = Object.freeze(${JSON.stringify(digests)});\n`;
   return { digests, moduleText };
 }
+
+// Classes and prototypes are frozen: no caller can redefine a member the trust checks or the label could read (audit F-05).
+for (const c of [TrustPolicy, DeliveryPins]) { Object.freeze(c.prototype); Object.freeze(c); }

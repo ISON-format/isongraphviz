@@ -4,19 +4,41 @@ V1b of ISONGraph Visualize: the qualified extension **`igs-igdm/1`**. It reads a
 optionally, an admission receipt (`<graph>.igar.ison`, IGAR/1) in TypeScript, checks them, and adds the hints to the IGS/1 scene as
 hash-bearing presentation intent: roles, emphasis, badges, rings, display labels, declared visibility and `lod_min`, interaction and
 accessibility overrides, groups (hulls, hierarchies, collapse and aggregate groups) and layout intent. It implements
-`docs/isongraph-visualize-blueprint/39-V1B-IGS-IGDM-DESIGN.md` (DRAFT rev 3, owner rulings OD-1 to OD-14 approved as recommended).
+`docs/isongraph-visualize-blueprint/39-V1B-IGS-IGDM-DESIGN.md` (DRAFT rev 5, owner rulings OD-1 to OD-14 approved as recommended).
 
 ## Status
 
-**DRAFT: implemented and tested, NOT frozen, NOT audited.**
+**DRAFT: implemented and tested, audited once (`reviews/39-implementation-audit.md`, F-01 to F-12 addressed), NOT frozen.**
 
-- Independent oracle corpus `fixtures/oracles-igdm/` (768 rows): **768 / 768** pass (`npm test`, and `npm run corpus` against the built dist).
-- Mutation matrix of design section 11.4 plus the oracle's D01, D02 (47 mutants): **47 / 47 killed by the corpus** (`npm run mutants`).
+- Independent oracle corpus `fixtures/oracles-igdm/` (853 rows, digest `e55a27d1…`): **853 / 853** pass (`npm test`, and `npm run corpus` against the built dist).
+- Mutation matrix: design section 11.4 (M01-M45), the oracle's D01-D09 and the audit's X04, X05 (56 mutants), each run against the corpus, then
+  the qualification record, then the package tests: **56 / 56 killed** (`npm run mutants`). Not mutated, by decision: the second canonical checks
+  of design section 5.4 (`igdc/hints.ts`, `igar/receipt.ts`) are unreachable once C1/R1 pass (the typed model re-emits the parsed document exactly,
+  as in Ext); they are kept as defence in depth. M41 and M43 are written for the module-private reader: weakening only the brand check of
+  `verificationLabel` is equivalent now (the `#private` read throws `TypeError` for any unbranded object), so each mutant adds the lenient path it names.
 - Route B qualification over the vendored Ext manifests (design section 11.2): **296 / 296 claimed rows** and 14 / 14 cross-checks pass;
   40 Python-only rows are listed, not claimed. The record is [`test/QUALIFICATION.md`](test/QUALIFICATION.md).
 - `scene-core` (frozen V1a) is a dependency and is not changed. With no hint document the result **is** the V1a compilation, byte for byte.
-- Not done: the adoption of enriched scenes by layout, LOD and renderer packages (OD-8, a separate tranche); measuring the limits of design
-  section 12 (all are provisional and unmeasured); a browser smoke run.
+- Not done: the adoption of enriched scenes by layout, LOD and renderer packages (OD-8, a separate tranche); a browser smoke run and a browser
+  measurement (section 12 asks for one browser too).
+
+## Limits: measured in Node, and the 64 MiB default is NOT defensible for an interactive main thread
+
+`node scripts/measure.mjs` (Node 24.18.0, Windows x64, one process per point, `--max-old-space-size=8192`), `allow-unverified`, no admission data:
+
+| Hint document | Bytes | `readHintSet` (C0-C3) | `consume` (incl. V1a compile, B0-B5) | Peak RSS |
+|---|---|---|---|---|
+| node rows, about 1 MiB (6,168 rows) | 1,035,028 | 0.41 s | 0.64 s | 247 MiB |
+| node rows, about 8 MiB (49,344 rows) | 8,367,286 | 2.9 s | 3.6 s | 933 MiB |
+| node rows, just under 64 MiB (381,300 rows) | 65,362,408 | 23.8 s | 36.3 s | 4,718 MiB |
+| one bare label token, about 1 MiB | 1,045,615 | 0.02 s | 0.04 s | 77 MiB |
+| one bare label token, about 8 MiB | 8,385,647 | 0.12 s | 0.25 s | 195 MiB |
+| one bare label token, just under 64 MiB | 67,105,903 | 0.77 s | 1.8 s | 893 MiB |
+
+Time and memory grow linearly. At the default `maxPayloadBytes` (64 MiB, IGDM's own `max_payload_bytes`) a row-heavy document costs about 36 s of
+main-thread time and close to 5 GB in Node, which is not acceptable for a browser tab. **The default is therefore not defended here.** It is
+left unchanged (it is Ext's value and the design's provisional default, section 12); a host that reads untrusted hint documents should lower
+`limits.maxPayloadBytes` (for example to 1-8 MiB) or read off the main thread. Changing the default is an owner decision. No browser was measured.
 
 ## Route B and the reader
 
@@ -40,7 +62,16 @@ engine's `\p{Nd}`, `\s`, `trim()` or `toLowerCase()`. Integers are `bigint`, nev
 - `presentation: "authorized-only"` refuses unauthorized hints (and never parses them); `"allow-unverified"` shows them, labelled unverified.
   There is no default.
 
-## API (design section 9)
+## API (design section 9) and its deviations
+
+Deviations from the design text, all accepted by the audit (F-10) and reflected in design rev 4/5: `tagId` takes a raw INT64 `bigint` or a
+well-formed string (and a `NodeId`); R4's `field` names are Ext's (`verification`, `verifier`, `profile`, `core_commit`, `runtime`,
+`admission`, `resolution`); a limit that is not a non-negative integer is a `TypeError`, one raised above its default a `RangeError`;
+`verifyEnrichedScene` uses scene-core's own `SCHEMA` and `MISSING_FIELD` for containers; `x-` keys are allowed inside `interaction` as in every
+IGS/1 object. `DeliveryPins`, `Receipt`, `TrustedAdmission` and `EnrichmentReceipt` are minted only by their factories (a module-private token
+refuses `new` at run time); their classes and prototypes are frozen, and the trust checks and `verificationLabel` read module-private state,
+never a member a caller could redefine.
+
 
 `createIgdmConsumer({ pins, policy, presentation, limits? }).consume(source, "ison-v1", { hints, admission? } | undefined)` returns
 `absent` (the V1a compilation), `enriched` (scene, bytes, hash, in-process receipt, record bytes) or `refused` (with the V1a compilation and
@@ -54,10 +85,11 @@ an `IgdmError`); a V1a failure is scene-core's `IgsError`, rethrown. Also: `read
 - `npm run check`: typecheck, the vitest suite (unit tests, the whole corpus against `src`, the qualification record, the vendored-vector
   proofs), build.
 - `npm run corpus`: every corpus row against the built `dist` (`npm run build` first); exits 1 on any mismatch; nothing is skipped.
-- `npm run mutants`: the 47 mutants, each applied to a scratch copy of `src`, built and run against the corpus; the repository is never
-  written; exits 1 on any survivor. M31 (`\p{Nd}` instead of the pinned digits) is visible only on an engine whose Unicode is newer than
+- `npm run mutants`: the 56 mutants, each applied to a scratch copy of the package, built and run against the corpus, the qualification record
+  and the package tests; the repository is never written; exits 1 on any survivor (`--fixtures <dir>` runs against a corpus snapshot). M31 (`\p{Nd}` instead of the pinned digits) is visible only on an engine whose Unicode is newer than
   15.0 (Node 24 here).
-- `npm run qualify`: regenerates `test/QUALIFICATION.md` from the built `dist`.
+- `npm run qualify`: regenerates `test/QUALIFICATION.md` from the built `dist` (`-- --check` compares only).
+- `node scripts/measure.mjs [MiB ...]`: the section 12 measurements above (built `dist`; not part of the suite).
 - `npm run differential -- --ext <isongraph-ext/src> <seed> ...`: the seeded differential tier (group D) against Ext's own reader; needs
   CPython 3.12 with ison-py 1.2.0 and an Ext source tree; offline only, not part of `npm test` or CI.
 

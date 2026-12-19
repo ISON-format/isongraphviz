@@ -7,11 +7,14 @@ const F_RE = /^ *[+-]?(?:(?:[iI][nN][fF](?:[iI][nN][iI][tT][yY])?|[nN][aA][nN])|
  * Predicate F: Python `float(s)` succeeds under CPython 3.12. FLOATSPACE maps to a space and DECIMAL to its ASCII digit (pinned
  * tables, section 5.0); U+001C..U+001F stay as they are and so make F false (A-01); any other non-ASCII code point makes F false.
  */
+/** ASCII characters that can occur in a string float() accepts; any other ASCII character makes F false at once (audit F-09). */
+const FLOAT_ASCII = new Set([..."0123456789+-._eEiInNfFtTyYaA"].map((c) => c.charCodeAt(0)));
 export function floatAccepts(s: string): boolean {
   let t = "";
   for (const ch of s) {
     const cp = ch.codePointAt(0)!;
     if (isFloatSpace(cp)) { t += " "; continue; }
+    if (cp <= 0x7f && !FLOAT_ASCII.has(cp)) return false;                          // early exit: no mapped copy of a long label is built
     const d = decimalValue(cp);
     if (d >= 0) { t += String.fromCharCode(0x30 + d); continue; }
     if (cp > 0x7f) return false;

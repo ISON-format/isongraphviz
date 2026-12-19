@@ -17,17 +17,17 @@ beforeAll(async () => {
 }, 300_000);
 
 describe("oracle corpus fixtures/oracles-igdm", () => {
-  it("is intact: SHA256SUMS verifies every file and sha256(SHA256SUMS) is the pinned digest 4880c016...", () => {
+  it("is intact: SHA256SUMS verifies every file and sha256(SHA256SUMS) is the pinned digest e55a27d1...", () => {
     expect(verifyCorpusSums(CORPUS)).toEqual([]);
   });
-  it("has the pinned 768 rows (M 19, H 526, S 61, A 28, C 68, V 66), only known ops, and 39 field-claimed rows", () => {
+  it("has the pinned 853 rows (M 19, H 585, S 61, A 28, C 68, V 92), only known ops, and 98 field-claimed rows", () => {
     const rows = readRows(CORPUS);
     const counts: Record<string, number> = {};
     for (const r of rows) counts[r["group"]!] = (counts[r["group"]!] ?? 0) + 1;
     expect(counts).toEqual(GROUP_COUNTS);
-    expect(rows.length).toBe(768);
-    expect(rows.filter((r) => r["field_claimed"] === "yes").length).toBe(39);
-    expect(results.length).toBe(768);
+    expect(rows.length).toBe(853);
+    expect(rows.filter((r) => r["field_claimed"] === "yes").length).toBe(98);
+    expect(results.length).toBe(853);
     expect([...new Set(results.map((r) => r.op))].filter((op) => !KNOWN_OPS.includes(op))).toEqual([]);
   });
   for (const group of Object.keys(GROUP_COUNTS)) {

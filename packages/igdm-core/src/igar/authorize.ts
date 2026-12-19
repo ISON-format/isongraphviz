@@ -4,7 +4,7 @@ import { sha256Hex, snapshotBytes } from "isongraph-visualize-scene-core/primiti
 import { IgdmError } from "../errors.js";
 import { type IgdmLimits, resolveLimits } from "../limits.js";
 import { checkSubject, inspectReceipt } from "./receipt.js";
-import { assertPins, assertPolicy, type DeliveryPins, qualifyPolicy, type TrustPolicy } from "./trust.js";
+import { assertPins, assertPolicy, type DeliveryPins, isPinned, qualifyPolicy, type TrustPolicy } from "./trust.js";
 
 const MINT = Symbol("TrustedAdmission");
 /** Every TrustedAdmission this module minted (the brand; section 5.8 "JavaScript mechanism"). */
@@ -65,7 +65,7 @@ export async function authorizeHints(receipt: Uint8Array, a: {
   const raw = snapshotBytes(receipt), target = snapshotBytes(a.target), binding = snapshotBytes(a.binding), payload = snapshotBytes(a.payload), igdc = snapshotBytes(a.igdc);
   if (raw.length > limits.maxPayloadBytes) throw new IgdmError("RECEIPT_LIMIT_EXCEEDED", "R0", { field: "max_payload_bytes", detail: `${raw.length} bytes > ${limits.maxPayloadBytes}` });
   const digest = await sha256Hex(raw);
-  if (!a.pins.has(digest)) throw new IgdmError("RECEIPT_NOT_PINNED", "R5", { field: "receipt", detail: "these receipt bytes are not in the host's pinned delivery set" });
+  if (!isPinned(a.pins, digest)) throw new IgdmError("RECEIPT_NOT_PINNED", "R5", { field: "receipt", detail: "these receipt bytes are not in the host's pinned delivery set" });
   const r = inspectReceipt(raw, { limits });                                     // R0-R2
   await checkSubject(r, { target, binding, payload, igdc });                     // R3
   qualifyPolicy(r, a.policy);                                                    // R4
@@ -76,3 +76,6 @@ export async function authorizeHints(receipt: Uint8Array, a: {
     verifier: v["verifier"]!, verifier_version: v["verifier_version"]!, core_commit: v["core_commit"] ?? null,
   });
 }
+
+Object.freeze(TrustedAdmission.prototype);
+Object.freeze(TrustedAdmission);

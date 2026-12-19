@@ -41,7 +41,11 @@ const RECEIPTS = new WeakSet<object>();
  * toJSON and a module-private WeakSet brand. JSON.stringify of it (or of a whole IgdmConsumption) throws; structuredClone yields an
  * empty, unbranded object. A caller that wants to log the result logs `recordBytes`.
  */
+/** Module-private reader of a receipt's admission (set by the class's static block): the label never goes through a redefinable getter (audit F-05). */
+let admissionOf: (r: EnrichmentReceipt) => Admission;
+
 export class EnrichmentReceipt {
+  static { admissionOf = (r) => r.#f.admission; }
   readonly #f: Readonly<ReceiptFields>;
   /** @internal minted only by consume */
   constructor(token: symbol, fields: ReceiptFields) {
@@ -67,10 +71,13 @@ export class EnrichmentReceipt {
   toJSON(): never { throw new TypeError("EnrichmentReceipt is not serializable; log recordBytes instead"); }
 }
 
+Object.freeze(EnrichmentReceipt.prototype);
+Object.freeze(EnrichmentReceipt);
+
 /** The one function a UI may use to show a verification label. Throws TypeError for any object this module did not mint. */
 export function verificationLabel(r: EnrichmentReceipt): "verified" | "unverified" {
   if (typeof r !== "object" || r === null || !RECEIPTS.has(r)) throw new TypeError("verificationLabel accepts only an EnrichmentReceipt minted by consume");
-  return r.admission === "authorized" ? "verified" : "unverified";
+  return admissionOf(r) === "authorized" ? "verified" : "unverified";
 }
 
 const isBytes = (v: unknown): v is Uint8Array => v instanceof Uint8Array;
@@ -78,10 +85,11 @@ const isBytes = (v: unknown): v is Uint8Array => v instanceof Uint8Array;
 /** Host configuration is copied and frozen here; pins and policy are never taken from per-input data (section 3.1). */
 export function createIgdmConsumer(config: IgdmHostConfig): IgdmConsumer {
   if (typeof config !== "object" || config === null) throw new TypeError("createIgdmConsumer needs a host configuration");
-  assertPins(config.pins);
-  assertPolicy(config.policy);
-  if (config.presentation !== "authorized-only" && config.presentation !== "allow-unverified") throw new TypeError('presentation must be "authorized-only" or "allow-unverified" (no default, OD-3)');
-  const host = Object.freeze({ pins: config.pins, policy: config.policy, presentation: config.presentation, limits: resolveLimits(config.limits) });
+  const { pins, policy, presentation, limits } = config;                          // read ONCE; only these copies are validated and kept (audit F-06)
+  assertPins(pins);
+  assertPolicy(policy);
+  if (presentation !== "authorized-only" && presentation !== "allow-unverified") throw new TypeError('presentation must be "authorized-only" or "allow-unverified" (no default, OD-3)');
+  const host = Object.freeze({ pins, policy, presentation, limits: resolveLimits(limits) });
 
   async function consume(source: Uint8Array, profile: "ison-v1", input: IgdmInput | undefined): Promise<IgdmConsumption> {
     // every input is snapshotted before the first await

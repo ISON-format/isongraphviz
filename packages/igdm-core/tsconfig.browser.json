@@ -1,0 +1,6 @@
+{
+  "//": "Browser-readiness guard (audit F-11): src type-checks with the ES2022 and DOM libraries and WITHOUT @types/node. Checked by test/audit.test.ts.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "types": [], "noEmit": true },
+  "include": ["src"]
+}

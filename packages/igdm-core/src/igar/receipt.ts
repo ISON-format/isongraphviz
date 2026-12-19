@@ -31,12 +31,13 @@ const STATUS = new Map<string | null, readonly [string, string, string]>([
   ...(["V0", "V2", "V3", "V4", "V5", "D0"].map((c) => [c, ["valid", "not_evaluated", "rejected"]] as const)),
   ...(["D2", "D3", "D4"].map((c) => [c, ["valid", "valid", "rejected"]] as const)),
 ]);
-const ADMISSION_STEP: Record<string, string> = { STALE_BINDING: "A1", IDENTITY_CLAIM_INADMISSIBLE: "A2" };
+/** Vocabularies are Maps and arrays, never plain objects: a lookup must not reach Object.prototype (audit F-03). */
+const ADMISSION_STEP = new Map<string, string>([["STALE_BINDING", "A1"], ["IDENTITY_CLAIM_INADMISSIBLE", "A2"]]);
 const POSTURES = ["OK", "CORE_LOSSY", "CORE_BLOCKING_DIVERGENCE", "INADMISSIBLE"];
-const RESULT_VOCAB: Record<string, readonly string[]> = {
+const RESULT_VOCAB: readonly (readonly [string, readonly string[]])[] = Object.entries({
   binding_schema: ["valid", "invalid", "not_evaluated"], payload_schema: ["valid", "invalid", "not_evaluated"],
   verification: ["verified", "rejected", "not_evaluated"], admission: ["admitted", "denied", "not_evaluated"], consumption: ["derived", "failed", "absent"],
-};
+});
 
 type Rec = Readonly<Record<string, string | null>>;
 const MINT = Symbol("Receipt");
@@ -62,6 +63,9 @@ export class Receipt {
     RECEIPTS.add(this);
   }
 }
+
+Object.freeze(Receipt.prototype);
+Object.freeze(Receipt);
 
 export function assertReceipt(r: unknown, name = "receipt"): asserts r is Receipt {
   if (typeof r !== "object" || r === null || !RECEIPTS.has(r)) throw new TypeError(`${name} must be a Receipt returned by inspectReceipt`);
@@ -92,7 +96,7 @@ function checkShape(b: (n: string) => StrictRow, reasons: readonly IsonCell[], u
   if (!(isNull(sem) || str(sem) === "full" || str(sem) === "limited") || !(isNull(obj) || str(obj) === "full" || str(obj) === "skipped")) {
     throw r1("meta.verifier", "semantic_verification/object_resolution outside vocabulary");
   }
-  for (const [col, allowed] of Object.entries(RESULT_VOCAB)) { const x = str(res[col]); if (x === undefined || !allowed.includes(x)) throw r1(`meta.result.${col}`, "outside the vocabulary"); }
+  for (const [col, allowed] of RESULT_VOCAB) { const x = str(res[col]); if (x === undefined || !allowed.includes(x)) throw r1(`meta.result.${col}`, "outside the vocabulary"); }
   if (!isNull(f["check"]) && !CHECKS.includes(str(f["check"]) ?? "")) throw r1("meta.failure.check", "not a known check");
   for (const [blk, cols] of [["failure", ["code", "field"]], ["consumption", ["code", "step", "field"]], ["admission", ["code"]]] as const) {
     for (const col of cols) if (!nonEmptyOrNull(b(blk)[col])) throw r1(`meta.${blk}.${col}`, "null or non-empty string");
@@ -101,7 +105,7 @@ function checkShape(b: (n: string) => StrictRow, reasons: readonly IsonCell[], u
   if (!(isNull(step) || str(step) === "A1" || str(step) === "A2") || !(isNull(posture) || POSTURES.includes(str(posture) ?? ""))) {
     throw r1("meta.admission", "step/receipt_posture outside vocabulary");
   }
-  if (!isNull(a["code"]) && !(str(a["code"])! in ADMISSION_STEP)) throw r1("meta.admission.code", "not a known admission code");
+  if (!isNull(a["code"]) && !ADMISSION_STEP.has(str(a["code"]) ?? "")) throw r1("meta.admission.code", "not a known admission code");
   for (const x of [...reasons, ...unrecognized]) if ((str(x) ?? "") === "") throw r1("table", "rows must be non-empty strings");
 }
 
@@ -121,7 +125,7 @@ function checkConsistency(r: Receipt): void {
       throw r2("meta.admission", "admission, reasons and unrecognized are empty unless verification passed");
     }
   } else {
-    if ((a["code"] === null) !== (a["step"] === null) || (a["code"] !== null && ADMISSION_STEP[a["code"]!] !== a["step"])) throw r2("meta.admission", "code and step must be a matching pair or both null");
+    if ((a["code"] === null) !== (a["step"] === null) || (a["code"] !== null && ADMISSION_STEP.get(a["code"]!) !== a["step"])) throw r2("meta.admission", "code and step must be a matching pair or both null");
     const denied = a["code"] !== null;
     if (res["admission"] !== (denied ? "denied" : "admitted")) throw r2("meta.result.admission", "denied exactly when meta.admission.code is set");
     if (a["receipt_posture"] === null || denied !== (a["receipt_posture"] === "INADMISSIBLE")) throw r2("meta.admission.receipt_posture", "INADMISSIBLE exactly when denied");

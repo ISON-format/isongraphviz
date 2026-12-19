@@ -86,7 +86,11 @@ function writeBlock(b: Block): string {
   for (const f of infos) checkFieldName(f.name);
   const sorted = [...infos.filter((f) => f.name === "id"), ...infos.filter((f) => f.name !== "id").sort((x, y) => compareCodePoints(x.name, y.name))];  // W3
   const names = sorted.map((f) => f.name);
-  const lines = [`${b.kind}.${b.name}`, sorted.map((f) => (f.type ? `${f.name}:${f.type}` : f.name)).join(" ")];
+  // ison-py 1.2.0 writes, for every occurrence of a name, the type of the FIRST declaration of that name (audit F-02): so a repeated column
+  // declared with different types re-emits differently and fails C0/R0 canonical_form, as in Ext
+  const firstType = new Map<string, string | null>();
+  for (const f of infos) if (!firstType.has(f.name)) firstType.set(f.name, f.type);
+  const lines = [`${b.kind}.${b.name}`, sorted.map((f) => { const t = firstType.get(f.name); return t ? `${f.name}:${t}` : f.name; }).join(" ")];
   const keyed = b.rows.map((r) => ({ r, k: rowKey(r, names) }));
   keyed.sort((x, y) => compareKeys(x.k, y.k));                                            // stable, like Python's sorted
   for (const { r } of keyed) lines.push(pyRstrip(names.map((f) => format(get(r, f))).join(" ")));   // W6

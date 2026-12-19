@@ -23,20 +23,20 @@ describe("corpus-check.mjs", () => {
   }, 120_000);
   it("passes every row of the real corpus and says so", () => {
     const r = run();
-    expect(r.out).toContain("rows 768: ok 768, mismatch 0, skipped 0");
+    expect(r.out).toContain("rows 853: ok 853, mismatch 0, skipped 0");
     expect(r.status).toBe(0);
   }, 120_000);
-  it("a scratch copy passes 768/768; with one expected file perturbed it reports exactly that row, the broken SHA256SUMS, and exits 1", () => {
+  it("a scratch copy passes 853/853; with one expected file perturbed it reports exactly that row, the broken SHA256SUMS, and exits 1", () => {
     const root = mkdtempSync(join(tmpdir(), "igdm-corpus-"));
     const tmp = join(root, "oracles-igdm");
     try {
       cpSync(CORPUS, tmp, { recursive: true });
       cpSync(ORACLES, join(root, "oracles"), { recursive: true });
-      expect(run("--corpus", tmp).out).toContain("rows 768: ok 768, mismatch 0, skipped 0");
+      expect(run("--corpus", tmp).out).toContain("rows 853: ok 853, mismatch 0, skipped 0");
       writeFileSync(join(tmp, "expected", "S01.record.json"), "{}");
       const r = run("--corpus", tmp);
       expect(r.out).toMatch(/MISMATCH S01 /);
-      expect(r.out).toContain("rows 768: ok 767, mismatch 1, skipped 0");
+      expect(r.out).toContain("rows 853: ok 852, mismatch 1, skipped 0");
       expect(r.out).toMatch(/SHA256SUMS: 1 problem/);
       expect(r.status).toBe(1);
     } finally { rmSync(root, { recursive: true, force: true }); }

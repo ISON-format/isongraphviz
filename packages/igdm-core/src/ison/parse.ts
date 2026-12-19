@@ -9,7 +9,7 @@ export const MAX_INT_DIGITS = 4300;
 
 interface Token { text: string; quoted: boolean }
 
-const ESCAPES: Record<string, string> = { '"': '"', "\\": "\\", n: "\n", t: "\t", r: "\r", "|": "|" };
+const ESCAPES = new Map<string, string>([['"', '"'], ["\\", "\\"], ["n", "\n"], ["t", "\t"], ["r", "\r"], ["|", "|"]]);
 
 /** T1: split on space and tab only; a token starting with `"` is quoted and ends at its closing quote. */
 function tokenize(line: string): Token[] {
@@ -28,7 +28,7 @@ function tokenize(line: string): Token[] {
         if (ch === "\\") {
           if (i + 1 >= n) throw new IsonSyntaxError("backslash at end of line");
           const nx = line[i + 1]!;
-          buf += ESCAPES[nx] ?? nx;               // any other escaped character stands for itself
+          buf += ESCAPES.get(nx) ?? nx;               // any other escaped character stands for itself
           i += 2;
           continue;
         }

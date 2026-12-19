@@ -2,7 +2,7 @@
 // First failure wins; errors are scene-core's IgsError with the IGS/1 codes. A scene that passes says nothing about authorization.
 import { IgsError, verifyScene, type WireNodeRef } from "isongraph-visualize-scene-core";
 import {
-  canonicalBytes, canonicalize, type CJValue, cjViolation, compareNodeRef, compareUtf8, IDENTIFIER, nodeKey, nodeRefFromWire, sha256Hex, snapshotBytes,
+  cjViolation, compareNodeRef, compareUtf8, IDENTIFIER, nodeKey, nodeRefFromWire, sha256Hex, snapshotBytes,
 } from "isongraph-visualize-scene-core/primitives";
 import { KEY_TOKEN, ROLES, VOCABULARY, X_TOKEN } from "../igdc/hints.js";
 import { codePointLength } from "../ison/unicode.js";
@@ -10,6 +10,8 @@ import { relationViolation } from "./relations.js";
 import { type EnrichedScene, EXTENSION, type LayoutIntent, RESERVED_ITEM, RESERVED_TOP, type SceneGroup } from "./types.js";
 
 type Obj = Record<string, unknown>;
+/** Own-property test: `in` would also see Object.prototype's names (audit F-03). */
+const has = (o: Obj, k: string): boolean => Object.hasOwn(o, k);
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const bad = (reason: string, path?: string, detail?: string): IgsError => new IgsError("INVALID_SCENE", reason, path, detail);
 const XKEY = /^x-[a-z0-9][a-z0-9._-]*$/;
@@ -25,21 +27,21 @@ function xValue(v: unknown, path: string): void {
   const viol = cjViolation(v, path, { signed: false, maxDepth: 64 });
   if (viol !== null) throw bad(viol.reason, viol.path);
 }
-/** A closed object: the listed keys, x- keys after a domain check, anything else UNKNOWN_FIELD; required keys MISSING_FIELD. */
+/** A closed object: the listed keys, x- keys (their values are step 1a's), anything else UNKNOWN_FIELD; required keys MISSING_FIELD. */
 function closed(v: unknown, path: string, keys: readonly string[], required: readonly string[] = []): Obj {
   if (!isObj(v)) throw bad("SCHEMA", path, "object expected");
   for (const k of Object.keys(v)) {
     if (keys.includes(k)) continue;
-    if (XKEY.test(k)) { xValue(v[k], `${path}.${k}`); continue; }
+    if (XKEY.test(k)) continue;                                                     // its value was checked at step 1a
     throw bad("UNKNOWN_FIELD", `${path}.${k}`);
   }
-  for (const k of required) if (!(k in v)) throw bad("MISSING_FIELD", `${path}.${k}`);
+  for (const k of required) if (!has(v, k)) throw bad("MISSING_FIELD", `${path}.${k}`);
   return v;
 }
 
 const hint = (cond: boolean, path: string, detail: string): void => { if (!cond) throw bad("INVALID_HINT_VALUE", path, detail); };
 const nonEmpty = (v: unknown): boolean => typeof v === "string" && v !== "";
-const inVocab = (col: string, v: unknown, xOk: boolean): boolean => typeof v === "string" && (VOCABULARY[col]!.includes(v) || (xOk && X_TOKEN.test(v)));
+const inVocab = (col: string, v: unknown, xOk: boolean): boolean => typeof v === "string" && (VOCABULARY.get(col)!.includes(v) || (xOk && X_TOKEN.test(v)));
 const isLod = (v: unknown): boolean => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1024 && !Object.is(v, -0);
 const isCc = (cp: number): boolean => cp <= 0x1f || (cp >= 0x7f && cp <= 0x9f);
 const badgeOk = (v: unknown): boolean => {
@@ -63,7 +65,7 @@ function wireNode(v: unknown, path: string): WireNodeRef {
 /** Step 2, per node or edge: the reserved names with their section 6.2 / 6.3 domains. */
 function itemHints(o: Obj, path: string, isEdge: boolean): void {
   for (const k of RESERVED_ITEM) {
-    if (!(k in o)) continue;
+    if (!has(o, k)) continue;
     const v = o[k], p = `${path}.${k}`;
     if (isEdge && (k === "badge" || k === "ring" || k === "a11y_role")) throw bad("RESERVED_FIELD", p);
     switch (k) {
@@ -76,7 +78,7 @@ function itemHints(o: Obj, path: string, isEdge: boolean): void {
         hint(isObj(v), p, "object");
         const allowed = isEdge ? ["selectable", "focusable"] : ["selectable", "focusable", "expandable", "drilldown"];
         for (const [ik, iv] of Object.entries(v as Obj)) {
-          if (XKEY.test(ik)) { xValue(iv, `${p}.${ik}`); continue; }
+          if (XKEY.test(ik)) continue;                                            // step 1a
           hint(allowed.includes(ik), `${p}.${ik}`, "not an interaction member here");
           hint(typeof iv === "boolean", `${p}.${ik}`, "boolean");
         }
@@ -92,29 +94,29 @@ function groupSchema(v: unknown, path: string): void {
   hint(inVocab("intent", g["intent"], false), `${path}.intent`, "outside the vocabulary");
   if (!Array.isArray(g["members"])) throw bad("SCHEMA", `${path}.members`, "array expected");
   g["members"].forEach((m, i) => wireNode(m, `${path}.members[${i}]`));
-  if ("parent" in g) hint(typeof g["parent"] === "string" && KEY_TOKEN.test(g["parent"]), `${path}.parent`, "key token");
-  if ("display_label" in g) hint(nonEmpty(g["display_label"]), `${path}.display_label`, "non-empty string");
-  if ("role" in g) hint(inVocab("role", g["role"], true), `${path}.role`, "ROLE or an x- token");
-  if ("collapsed" in g) hint(typeof g["collapsed"] === "boolean", `${path}.collapsed`, "boolean");
-  if ("visibility" in g) hint(inVocab("visibility", g["visibility"], false), `${path}.visibility`, "outside the vocabulary");
-  if ("lod_min" in g) hint(isLod(g["lod_min"]), `${path}.lod_min`, "integer 0..1024");
-  if ("a11y_text" in g) hint(nonEmpty(g["a11y_text"]), `${path}.a11y_text`, "non-empty string");
+  if (has(g, "parent")) hint(typeof g["parent"] === "string" && KEY_TOKEN.test(g["parent"]), `${path}.parent`, "key token");
+  if (has(g, "display_label")) hint(nonEmpty(g["display_label"]), `${path}.display_label`, "non-empty string");
+  if (has(g, "role")) hint(inVocab("role", g["role"], true), `${path}.role`, "ROLE or an x- token");
+  if (has(g, "collapsed")) hint(typeof g["collapsed"] === "boolean", `${path}.collapsed`, "boolean");
+  if (has(g, "visibility")) hint(inVocab("visibility", g["visibility"], false), `${path}.visibility`, "outside the vocabulary");
+  if (has(g, "lod_min")) hint(isLod(g["lod_min"]), `${path}.lod_min`, "integer 0..1024");
+  if (has(g, "a11y_text")) hint(nonEmpty(g["a11y_text"]), `${path}.a11y_text`, "non-empty string");
 }
 
 function layoutSchema(v: unknown, path: string): void {
   const l = closed(v, path, ["family", "direction", "stability", "nodes"]);
-  if ("family" in l) hint(inVocab("family", l["family"], true), `${path}.family`, "outside the vocabulary");
-  if ("direction" in l) hint(inVocab("direction", l["direction"], false), `${path}.direction`, "outside the vocabulary");
-  if ("stability" in l) hint(inVocab("stability", l["stability"], false), `${path}.stability`, "outside the vocabulary");
-  hint(!("direction" in l) || "family" in l, `${path}.direction`, "direction needs a family");
-  if ("nodes" in l) {
+  if (has(l, "family")) hint(inVocab("family", l["family"], true), `${path}.family`, "outside the vocabulary");
+  if (has(l, "direction")) hint(inVocab("direction", l["direction"], false), `${path}.direction`, "outside the vocabulary");
+  if (has(l, "stability")) hint(inVocab("stability", l["stability"], false), `${path}.stability`, "outside the vocabulary");
+  hint(!has(l, "direction") || has(l, "family"), `${path}.direction`, "direction needs a family");
+  if (has(l, "nodes")) {
     if (!Array.isArray(l["nodes"])) throw bad("SCHEMA", `${path}.nodes`, "array expected");
     l["nodes"].forEach((e, i) => {
       const p = `${path}.nodes[${i}]`;
       const o = closed(e, p, ["ref", "rank", "anchor"], ["ref"]);
       wireNode(o["ref"], `${p}.ref`);
-      if ("rank" in o) hint(typeof o["rank"] === "string" && RANK.test(o["rank"]) && BigInt(o["rank"]) <= INT64_MAX, `${p}.rank`, "canonical decimal string of an INT64 >= 0");
-      if ("anchor" in o) hint(typeof o["anchor"] === "boolean", `${p}.anchor`, "boolean");
+      if (has(o, "rank")) hint(typeof o["rank"] === "string" && RANK.test(o["rank"]) && BigInt(o["rank"]) <= INT64_MAX, `${p}.rank`, "canonical decimal string of an INT64 >= 0");
+      if (has(o, "anchor")) hint(typeof o["anchor"] === "boolean", `${p}.anchor`, "boolean");
     });
   }
 }
@@ -137,36 +139,78 @@ const edgeCmp = (a: Obj, b: Obj): number => {
     || wireCmp(x["tgt"] as WireNodeRef, y["tgt"] as WireNodeRef) || compareUtf8(x["ord"] as string, y["ord"] as string);
 };
 
-/** Step 3: section 6.9 and IGS/1 section 5.5 ordering plus the omission rules; returns the canonical text. */
-function recanonical(parsed: Obj): string {
-  const c = structuredClone(parsed) as Obj;
-  const nodes = c["nodes"] as Obj[], edges = c["edges"] as Obj[];
-  nodes.sort((a, b) => wireCmp(a["ref"] as WireNodeRef, b["ref"] as WireNodeRef));
-  edges.sort(edgeCmp);
-  for (const o of [...nodes, ...edges]) if (isObj(o["interaction"]) && Object.keys(o["interaction"]).length === 0) delete o["interaction"];
-  if (Array.isArray(c["groups"])) {
-    const groups = c["groups"] as Obj[];
-    for (const g of groups) (g["members"] as WireNodeRef[]).sort(wireCmp);
-    groups.sort((a, b) => compareUtf8(a["id"] as string, b["id"] as string));
-    if (groups.length === 0) delete c["groups"];
-  }
-  if (isObj(c["layout_intent"])) {
-    const l = c["layout_intent"];
-    if (Array.isArray(l["nodes"])) {
-      const entries = (l["nodes"] as Obj[]).filter((e) => "rank" in e || "anchor" in e).sort((a, b) => wireCmp(a["ref"] as WireNodeRef, b["ref"] as WireNodeRef));
-      if (entries.length > 0) l["nodes"] = entries; else delete l["nodes"];
+/**
+ * JSON text with keys in IGS-CJ/1 order (UTF-16, as scene-core's canonicalize), produced ITERATIVELY so that no input depth can overflow the
+ * stack (audit F-01). For values inside the IGS-CJ/1 domain it is byte for byte scene-core's canonicalize; any other JSON value (null, a negative
+ * or fractional number) is written as JSON, so that scene-core's verifyScene sees the value itself and gives its own verdict.
+ */
+export function sortedJson(root: unknown): string {
+  const out: string[] = [];
+  type Frame = { t: "arr"; arr: unknown[]; i: number } | { t: "obj"; obj: Obj; keys: string[]; i: number };
+  const stack: Frame[] = [];
+  const emit = (v: unknown): void => {
+    if (v === null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") { out.push(JSON.stringify(v)); return; }
+    if (Array.isArray(v)) { out.push("["); stack.push({ t: "arr", arr: v, i: 0 }); return; }
+    if (typeof v === "object") { out.push("{"); stack.push({ t: "obj", obj: v as Obj, keys: Object.keys(v).sort(), i: 0 }); return; }
+    throw bad("INVALID_VALUE");
+  };
+  emit(root);
+  while (stack.length > 0) {
+    const top = stack[stack.length - 1]!;
+    if (top.t === "arr") {
+      if (top.i >= top.arr.length) { out.push("]"); stack.pop(); continue; }
+      if (top.i > 0) out.push(",");
+      emit(top.arr[top.i++]);
+    } else {
+      if (top.i >= top.keys.length) { out.push("}"); stack.pop(); continue; }
+      const k = top.keys[top.i]!;
+      out.push(`${top.i > 0 ? "," : ""}${JSON.stringify(k)}:`);
+      top.i++;
+      emit(top.obj[k]);
     }
-    if (Object.keys(l).length === 0) delete c["layout_intent"];
   }
-  return canonicalize(c as CJValue);
+  return out.join("");
 }
 
-/** Step 4: delete every igs-igdm/1 name and canonicalize: the V1a projection. */
+const without = (o: Obj, keys: readonly string[]): Obj => { const c: Obj = { ...o }; for (const k of keys) delete c[k]; return c; };
+
+/**
+ * Step 3: section 6.9 and IGS/1 section 5.5 ordering plus the omission rules; returns the canonical text, or null when a V1a part cannot be
+ * ordered (not arrays, malformed refs): step 4 then reports V1a's own error. Only the containers that change are copied (no deep clone).
+ */
+function recanonical(parsed: Obj): string | null {
+  const nodes = parsed["nodes"], edges = parsed["edges"];
+  if (!Array.isArray(nodes) || !Array.isArray(edges) || ![...nodes, ...edges].every(isObj)) return null;
+  const c: Obj = { ...parsed };
+  const dropEmpty = (o: Obj): Obj => (isObj(o["interaction"]) && Object.keys(o["interaction"]).length === 0 ? without(o, ["interaction"]) : o);
+  try {
+    c["nodes"] = (nodes as Obj[]).map(dropEmpty).sort((a, b) => wireCmp(a["ref"] as WireNodeRef, b["ref"] as WireNodeRef));
+    c["edges"] = (edges as Obj[]).map(dropEmpty).sort(edgeCmp);
+  } catch (e) {
+    if (e instanceof IgsError || e instanceof TypeError) return null;              // a ref V1a refuses: its verdict comes from step 4
+    throw e;
+  }
+  if (Array.isArray(c["groups"])) {                                                // step 2 has checked every group and member ref
+    const groups: Obj[] = (c["groups"] as Obj[]).map((g) => ({ ...g, members: [...(g["members"] as WireNodeRef[])].sort(wireCmp) }));
+    groups.sort((a, b) => compareUtf8(a["id"] as string, b["id"] as string));
+    if (groups.length > 0) c["groups"] = groups; else delete c["groups"];
+  }
+  if (isObj(c["layout_intent"])) {
+    const l: Obj = { ...c["layout_intent"] };
+    if (Array.isArray(l["nodes"])) {
+      const entries = (l["nodes"] as Obj[]).filter((e) => has(e, "rank") || has(e, "anchor")).sort((a, b) => wireCmp(a["ref"] as WireNodeRef, b["ref"] as WireNodeRef));
+      if (entries.length > 0) l["nodes"] = entries; else delete l["nodes"];
+    }
+    if (Object.keys(l).length > 0) c["layout_intent"] = l; else delete c["layout_intent"];
+  }
+  return sortedJson(c);
+}
+
+/** Step 4: delete every igs-igdm/1 name: the V1a projection, serialized without recursion. */
 function projection(parsed: Obj): Uint8Array {
-  const c = structuredClone(parsed) as Obj;
-  for (const k of ["extensions", ...RESERVED_TOP]) delete c[k];
-  for (const list of [c["nodes"], c["edges"]]) if (Array.isArray(list)) for (const o of list) if (isObj(o)) for (const k of RESERVED_ITEM) delete o[k];
-  return canonicalBytes(c as CJValue);
+  const c = without(parsed, ["extensions", ...RESERVED_TOP]);
+  for (const k of ["nodes", "edges"]) { const list = c[k]; if (Array.isArray(list)) c[k] = list.map((o) => (isObj(o) ? without(o, RESERVED_ITEM) : o)); }
+  return new TextEncoder().encode(sortedJson(c));
 }
 
 /** Step 5: extension integrity, in the listed order. */
@@ -209,6 +253,41 @@ function integrity(scene: EnrichedScene): void {
   if (v !== null) throw bad(v.reason, v.reason === "UNREACHABLE_GROUP" ? `$.groups.${v.group}` : `$.groups.${v.membership.gid}.members`);
 }
 
+type Kind = "plain" | "top" | "node" | "edge" | "eref" | "group" | "layout" | "entry";
+/** The objects of the scene schema in which IGS/1 section 3 allows x- keys, and where their schema children sit (EnrichmentRecord excluded). */
+const CHILDREN: Readonly<Record<Kind, ReadonlyMap<string, { kind: Kind; list: boolean }>>> = {
+  plain: new Map(),
+  top: new Map([["source", { kind: "plain", list: false }], ["graph", { kind: "plain", list: false }], ["nodes", { kind: "node", list: true }],
+    ["edges", { kind: "edge", list: true }], ["groups", { kind: "group", list: true }], ["layout_intent", { kind: "layout", list: false }]]),
+  node: new Map([["ref", { kind: "plain", list: false }], ["interaction", { kind: "plain", list: false }]]),
+  edge: new Map([["ref", { kind: "eref", list: false }], ["interaction", { kind: "plain", list: false }]]),
+  eref: new Map([["src", { kind: "plain", list: false }], ["tgt", { kind: "plain", list: false }]]),
+  group: new Map([["members", { kind: "plain", list: true }]]),
+  layout: new Map([["nodes", { kind: "entry", list: true }]]),
+  entry: new Map([["ref", { kind: "plain", list: false }]]),
+};
+
+/**
+ * Step 1a (design rev 5, oracle A-27): every x- value of the scene schema gets V1a's extension-value check (IGS-CJ/1 domain, at most 64 nested
+ * containers per value), depth-first in document order, before steps 2 and 3, including the objects the step-4 projection removes and
+ * excluding EnrichmentRecord. The schema walk is bounded (a handful of levels); each value check stops at depth 64, so no input depth can
+ * overflow the stack (audit F-01).
+ */
+function xValuesStep(top: Obj): void {
+  const visit = (o: Obj, kind: Kind, path: string): void => {
+    const children = CHILDREN[kind];
+    for (const k of Object.keys(o)) {
+      const v = o[k];
+      if (XKEY.test(k)) { xValue(v, `${path}.${k}`); continue; }
+      const c = children.get(k);
+      if (c === undefined) continue;
+      if (c.list) { if (Array.isArray(v)) v.forEach((x, i) => { if (isObj(x)) visit(x, c.kind, `${path}.${k}[${i}]`); }); }
+      else if (isObj(v)) visit(v, c.kind, `${path}.${k}`);
+    }
+  };
+  visit(top, "top", "$");
+}
+
 /** Verification of an exchanged scene (section 6.11). Returns the scene, its digest, and the V1a projection's bytes (step 4). */
 export async function verifyEnrichedScene(bytes: Uint8Array): Promise<{ scene: EnrichedScene; sceneSha256: string; coreSceneBytes: Uint8Array }> {
   const input = snapshotBytes(bytes);
@@ -226,25 +305,27 @@ export async function verifyEnrichedScene(bytes: Uint8Array): Promise<{ scene: E
   const ext = parsed["extensions"];
   if (ext.length !== 1 || ext[0] !== EXTENSION) throw new IgsError("UNSUPPORTED_EXTENSION", undefined, "$.extensions");
 
+  // 1a. every x- value, before steps 2 and 3
+  xValuesStep(parsed);
+
   // 2. schema of the igs-igdm/1 names (V1a's own fields are checked by the projection, step 4)
   for (const k of Object.keys(parsed)) {
     if (V1A_TOP.includes(k) || k === "extensions" || (RESERVED_TOP as readonly string[]).includes(k)) continue;
-    if (XKEY.test(k)) { xValue(parsed[k], `$.${k}`); continue; }
+    if (XKEY.test(k)) continue;                                                     // step 1a
     throw bad("UNKNOWN_FIELD", `$.${k}`);
   }
   enrichmentSchema(parsed["enrichments"]);
   for (const [list, isEdge] of [[parsed["nodes"], false], [parsed["edges"], true]] as const) {
     if (Array.isArray(list)) list.forEach((o, i) => { if (isObj(o)) itemHints(o, `$.${isEdge ? "edges" : "nodes"}[${i}]`, isEdge); });
   }
-  if ("groups" in parsed) {
+  if (has(parsed, "groups")) {
     if (!Array.isArray(parsed["groups"])) throw bad("SCHEMA", "$.groups", "array expected");
     parsed["groups"].forEach((g, i) => groupSchema(g, `$.groups[${i}]`));
   }
-  if ("layout_intent" in parsed) layoutSchema(parsed["layout_intent"], "$.layout_intent");
+  if (has(parsed, "layout_intent")) layoutSchema(parsed["layout_intent"], "$.layout_intent");
 
-  // 3. canonical form (a V1a field that cannot be ordered is left to the projection, step 4)
-  let canonical: string | null = null;
-  try { canonical = recanonical(parsed); } catch { canonical = null; }
+  // 3. canonical form (a V1a field that cannot be ordered is left to the projection, step 4); nothing here recurses on input depth
+  const canonical = recanonical(parsed);
   if (canonical !== null && canonical !== text) throw bad("NON_CANONICAL");
 
   // 4. the V1a projection must pass scene-core's verifyScene; its error is returned unchanged
