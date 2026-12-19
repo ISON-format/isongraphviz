@@ -39,6 +39,9 @@ MUTANTS = [
     ("M45", "build-time pin names taken from the pin file", "11.1"),
     ("D01", "oracle-added: predicate F maps U+001C-U+001F to a space, as the 5.3 text says (CPython float() does not)", "5.3, AMBIGUITIES A-01"),
     ("D02", "oracle-added: field line stripped of PYSPACE before T1 (ison-py tokenizes the raw line)", "5.2 P4, AMBIGUITIES A-02"),
+    ("D03", "oracle-added (rev 4, F-02): W3 writes each declaration's own type for a repeated column", "5.3 W3 rev 4"),
+    ("D04", "oracle-added (F-03): vocabulary membership by JavaScript object lookup (Object.prototype names are members)", "5.5, 5.8"),
+    ("D05", "oracle-added (F-01): depth of x- values not checked (deep nesting reaches recursive canonicalization)", "6.11 step 1/4, AMBIGUITIES A-27"),
 ]
 SUFFIX = {"scene.json": "scene", "record.json": "record", "receipt.json": "receipt", "core.json": "core", "model.json": "model",
           "value.json": "value", "label.txt": "label"}

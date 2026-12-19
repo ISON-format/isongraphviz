@@ -34,6 +34,7 @@ RCPT = f"{IGAR}/receipts/ok--with-igdc.igar.ison"
 ADM = {"receipt": RCPT, "binding": f"{IGAR}/inputs/ok--with-igdc.igx.ison", "payload": f"{IGAR}/inputs/ok--with-igdc.igdm.ison"}
 
 ROWS: list[dict] = []
+APPENDED = [False]          # rows added after the 9a5a5bc corpus are written after every earlier row
 DISAGREE: list[str] = []
 
 
@@ -69,7 +70,8 @@ def add(rid, group, call, expected=None, claim_field=False, note="", source="mod
             DISAGREE.append(f"{rid}\tmodel={key(mine)}:{mine['field']}\texpected={key(expected)}:{expected['field']}\t{note}")
     ROWS.append({"id": rid, "group": group, "op": call["op"], "call": f"calls/{rid}.json", "status": exp["status"],
                  "code": exp["code"], "step": exp["step"], "reason": exp["reason"], "field": exp["field"],
-                 "field_claimed": "yes" if claim_field else "no", "expected": ",".join(files) or None, "source": source, "note": note})
+                 "field_claimed": "yes" if claim_field else "no", "expected": ",".join(files) or None, "source": source, "note": note,
+                 "appended": APPENDED[0]})
 
 
 def ext_outcome(v):
@@ -518,9 +520,70 @@ def group_h():
                           ("pins for unshipped receipts ignored", [])):
         h("build-pins", "build-pins", good, call_extra={"shipped": shipped}, note=note, suffix="sha256")
 
+    group_h_rev4(base, rcpt, pol)
+
+
+def group_h_rev4(base, rcpt, pol):
+    """Appended after the 9a5a5bc corpus (design rev 4, implementation audit F-02, F-03). New ids only."""
+    APPENDED[0] = True
+    # F-02 / W3: repeated column declarations with different types, and the same-typed control
+    variants = [("a a:T", lambda c: f"{c} {c}:int"), ("a:T a", lambda c: f"{c}:int {c}"), ("a:T a:U", lambda c: f"{c}:int {c}:string"),
+                ("a:T a:T (control)", lambda c: f"{c}:int {c}:int")]
+    docs = [("igdc", "read-hints", "igdc.ison", base, "direction family family_x stability\nLR layered null stable", "stability", "stable"),
+            ("receipt", "read-receipt", "igar.ison", rcpt, "receipt_spec\nIGAR/1", "receipt_spec", "IGAR/1"),
+            ("policy", "read-policy", "policy.ison", pol, "policy_spec require_admission require_full_resolution\nIGAR-POLICY/1 \"true\" \"true\"",
+             "require_full_resolution", '"true"')]
+    for schema, op, suf, text, old, col, cell in docs:
+        assert old in text, schema
+        head, row = old.split("\n")
+        for vname, fn in variants:
+            new = head[: len(head) - len(col)] + fn(col) + "\n" + row + " " + cell
+            h("W3-repeated-typed", op, text.replace(old, new, 1), note=f"{schema}: repeated column {vname} on {col}", suffix=suf, claim_field=True)
+    # F-03: Object.prototype names as values of every vocabulary column
+    names = ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]
+    for i, nm in enumerate(names):
+        bl = blocks_of(rcpt)
+        blk(bl, "meta", "admission").rows[0]["code"] = nm
+        h("prototype-names", "read-receipt", emit(bl), note=f"receipt meta.admission.code {nm}", suffix="igar.ison", claim_field=True)
+    rvocab = [("meta", "admission", "step"), ("meta", "admission", "receipt_posture"), ("meta", "verifier", "semantic_verification"),
+              ("meta", "verifier", "object_resolution"), ("meta", "result", "binding_schema"), ("meta", "result", "payload_schema"),
+              ("meta", "result", "verification"), ("meta", "result", "admission"), ("meta", "result", "consumption"), ("meta", "failure", "check")]
+    for i, (k, n, c) in enumerate(rvocab):
+        nm = names[i % len(names)]
+        bl = blocks_of(rcpt)
+        blk(bl, k, n).rows[0][c] = nm
+        h("prototype-names", "read-receipt", emit(bl), note=f"receipt {k}.{n}.{c} {nm}", suffix="igar.ison", claim_field=True)
+    for i, c in enumerate(("require_admission", "require_full_resolution")):
+        bl = blocks_of(pol)
+        blk(bl, "meta", "policy").rows[0][c] = names[i]
+        h("prototype-names", "read-policy", emit(bl), note=f"policy meta.policy.{c} {names[i]}", suffix="policy.ison", claim_field=True)
+    hv = [("meta", "igdc", None, "target_serialization_profile"), ("meta", "igdc", None, "target_directed"), ("meta", "igdc", None, "target_multigraph"),
+          ("meta", "layout", None, "family"), ("meta", "layout", None, "direction"), ("meta", "layout", None, "stability"),
+          ("table", "nodes", "i:1", "role"), ("table", "nodes", "i:1", "shape_role"), ("table", "nodes", "i:1", "emphasis"),
+          ("table", "nodes", "s:s1", "ring"), ("table", "nodes", "i:1", "visibility"), ("table", "nodes", "i:1", "temporal_state"),
+          ("table", "nodes", "s:s1", "a11y_role"), ("table", "nodes", "i:1", "selectable"), ("table", "nodes", "i:1", "focusable"),
+          ("table", "nodes", "i:1", "expandable"), ("table", "nodes", "i:1", "drilldown"), ("table", "nodes", "i:1", "layout_anchor"),
+          ("table", "edges", 0, "role"), ("table", "edges", 0, "pattern_role"), ("table", "edges", 0, "emphasis"),
+          ("table", "edges", 0, "direction_display"), ("table", "edges", 0, "visibility"), ("table", "edges", 0, "temporal_state"),
+          ("table", "edges", 0, "selectable"), ("table", "edges", 0, "focusable"),
+          ("table", "groups", 0, "intent"), ("table", "groups", 0, "role"), ("table", "groups", 0, "visibility"), ("table", "groups", 0, "collapsed")]
+    for i, (k, n, which, c) in enumerate(hv):
+        nm = names[i % len(names)]
+        bl = blocks_of(base)
+        b = blk(bl, k, n)
+        if which is None or isinstance(which, int):
+            row = b.rows[which or 0]
+        else:
+            row = next(r for r in b.rows if r["node_id"] == which)
+        row[c] = nm
+        if c in ("role", "family", "shape_role", "pattern_role", "ring", "a11y_role") and (c + "_x") in row:
+            row[c + "_x"] = None
+        h("prototype-names", "read-hints", emit(bl), note=f"hints {k}.{n}.{c} {nm}", claim_field=True)
+
 
 def address_rows():
     """Address API rows (design 5.6; M34). Verdict from Ext's parse_id / tag_id."""
+    APPENDED[0] = False
     n = 0
     for fn, lit in (("parseId", "tagged:i:7"), ("parseId", "tagged:s:"), ("parseId", "tagged-lone:d800"), ("parseId", "tagged-lone:dfff"),
                     ("parseId", "tagged:i:-0"), ("parseId", "tagged:i:+5"), ("parseId", "tagged:i:\u0663"), ("parseId", "tagged:I:7"),
@@ -872,13 +935,27 @@ def group_v():
     v("projection: node label replaced by its display label", m(lambda s_: node(s_, "i:1").__setitem__("label", "Order #1")))
     v("projection: category differs from type", m(lambda s_: node(s_, "i:2").__setitem__("category", "other")))
     v("scene_sha256 key in the scene", m(lambda s_: s_.__setitem__("scene_sha256", "0" * 64)))
+    group_v_rev4(v)
+
+
+def group_v_rev4(v):
+    """Appended after the 9a5a5bc corpus (implementation audit F-01): deep x- values on an S-scene (S15 = Appendix B)."""
+    APPENDED[0] = True
+    base = json.loads(runner.rd("expected/S15.scene.json"))
+    for where in ("graph", "node", "edge"):
+        for depth in (64, 65, 5000):
+            s_ = json.loads(json.dumps(base))
+            target = {"graph": s_["graph"], "node": s_["nodes"][1], "edge": s_["edges"][0]}[where]
+            target["x-deep"] = "__DEEP__"
+            data = L.canon_bytes(s_).replace(b'"__DEEP__"', b"[" * depth + b"]" * depth)
+            v(f"x- value with {depth} nested arrays on {where} ({'valid' if depth <= 64 else 'TOO_DEEP'})", data, raw=True)
 
 
 # ------------------------------------------------------------------------------------------------ write
 def write_expect():
     cols = ["id", "group", "op", "call", "status", "code", "step", "reason", "field", "field_claimed", "expected", "source", "note"]
     out = ["\t".join(cols)]
-    for r in ROWS:
+    for r in sorted(ROWS, key=lambda r: r["appended"]):           # stable: original order, then the appended rows
         out.append("\t".join(runner.tsv(r[c]) for c in cols))
     w("EXPECT.tsv", ("\n".join(out) + "\n").encode("utf-8"))
     w("reports/H-DISAGREE.tsv", ("id\tmodel\texpected\tnote\n" + "".join(runner.tsv(d).replace("\\u0009", "\t") + "\n" for d in DISAGREE)).encode("utf-8"))

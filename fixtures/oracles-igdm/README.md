@@ -22,16 +22,16 @@ Before anything else the worked example was rebuilt from the text alone: target 
 
 `status` values: `ok`/`reject` (reader, address, policy and verify calls), `enriched`/`refused`/`absent` (consume), `throws` (S0 `IgsError` rethrown, with step `S0`; or `TypeError` for API rows). Claimed per row: `status code step reason` and every `expected` file; `field` only where `field_claimed = yes` (A-03). `source`: `model` (this author's Python from the design), `ext` (Ext's reference at the pin, OD-9), `ison-py` (group M), `frozen` (V1a frozen oracles and fixtures), `design` (the two rows the design pins against Ext, A-17).
 
-## Row counts (768)
+## Row counts (836: 768 from 9a5a5bc, 68 appended after design rev 4)
 
 | Group | Rows | Content |
 |---|---|---|
 | M | 19 | typed-cell model of every `consume · ok` hint file (ison-py's parse; A-12) |
-| H | 526 | reader parity, verdict from Ext's reader: 190 C0/C1/R0/R1 constructs in every block of the three schemas (+1 unexpected block), 80 quoted/bare spellings (quoting list, post-Unicode-15.0 digits, the U+001C-U+001F float() trap of A-01), 53 A.5/A.6 hazards, 38 number tokens (magnitude, `lod_min`, 4,300/4,301 digits, INT64 boundaries), 30 multi-fault order rows (5.5 per-block order, C1 field order, C2 interleave and twins, C3 order and cycle, R1 across the nine receipt blocks, R2, policy file order), 25 pin-file rows, 3 build-time pin rows (11.1, N-04), 22 identifier rows (Python `isspace` versus JavaScript `\s`), 21 tagged-id rows, 19 address-API rows (`parseId`/`tagId`, lone surrogates), 18 boolean-token rows, 10 row-order rows, 9 badge rows, 7 undirected-order traps |
+| H | 585 | reader parity, verdict from Ext's reader: 190 C0/C1/R0/R1 constructs in every block of the three schemas (+1 unexpected block), 80 quoted/bare spellings (quoting list, post-Unicode-15.0 digits, the U+001C-U+001F float() trap of A-01), 53 A.5/A.6 hazards, 38 number tokens (magnitude, `lod_min`, 4,300/4,301 digits, INT64 boundaries), 30 multi-fault order rows (5.5 per-block order, C1 field order, C2 interleave and twins, C3 order and cycle, R1 across the nine receipt blocks, R2, policy file order), 25 pin-file rows, 3 build-time pin rows (11.1, N-04), 22 identifier rows (Python `isspace` versus JavaScript `\s`), 21 tagged-id rows, 19 address-API rows (`parseId`/`tagId`, lone surrogates), 18 boolean-token rows, 10 row-order rows, 9 badge rows, 7 undirected-order traps; **appended (rev 4, implementation audit)**: H508-H519 repeated column declarations with different types (`a a:T`, `a:T a`, `a:T a:U` → C0/R0 `canonical_form`; control `a:T a:T` → C1/R1) in a hint document, a receipt and a policy file (W3 erratum, F-02), H520-H566 `Object.prototype` names (`constructor`, `toString`, `__proto__`, `hasOwnProperty`, `valueOf`) as values of `meta.admission.code`, every other receipt vocabulary column, both policy tokens and every vocabulary or token column of a hint document (F-03); all field-claimed, verdicts from Ext |
 | S | 61 | 16 `consume · ok` scenes + records, 3 S0 rethrows, B0 (3), B1, B2 (2), B3 (9, order rows field-claimed), B4 (7), member order, first-failure pairs, the four rows of section 8's foreign-document table (+1), step H under both policies with and without admission data, budgets from host limits |
 | A | 28 | authorization outcomes over Ext's `authorize` inputs under both policies (A01-A13 and A20 share one scene and one record), smuggled per-input pins, host pins from `igdm-receipts.sha256`, API rows (look-alike, clone, stringify), three `qualifyPolicy` rows |
 | C | 68 | every V1a oracle (O1, O2, O4) and fixture (n01-n17, p01-p06) and every IGDC target through `consume(…, undefined)`; strip law over every enriched S/A scene (33 `verifyEnrichedScene` projections equal the V1a bytes) |
-| V | 66 | `verifyEnrichedScene`: every 6.11 reason, delegation (`SCHEMA`, `[]`), `UNSUPPORTED_EXTENSION`, `RESERVED_FIELD`, `INVALID_ENRICHMENT`, `INVALID_HINT_VALUE`, `NON_CANONICAL` (each empty container, order, whitespace), depth 64/65, integrity reasons, projection failures |
+| V | 75 | `verifyEnrichedScene`: every 6.11 reason, delegation (`SCHEMA`, `[]`), `UNSUPPORTED_EXTENSION`, `RESERVED_FIELD`, `INVALID_ENRICHMENT`, `INVALID_HINT_VALUE`, `NON_CANONICAL` (each empty container, order, whitespace), depth 64/65, integrity reasons, projection failures; **appended**: V67-V75 an `x-` value of 64 (valid), 65 and 5,000 nested arrays on `graph`, on a node and on an edge of S15 (= Appendix B) → `INVALID_SCENE`/`TOO_DEEP` (F-01, A-27) |
 | D | seeded | `tools/gen_d.py <seed> [n]`, not stored (below) |
 
 ## How it was produced
@@ -58,10 +58,11 @@ Needs CPython 3.12 (unicodedata 15.0.0, asserted), ison-py 1.2.0 and, for `extre
 
 ## Self-check results (this run)
 
+* The first 768 rows of `EXPECT.tsv` and every file of 9a5a5bc's corpus outside `tools/`, `README.md`, `AMBIGUITIES.md`, `EXPECT.tsv`, `MUTANTS.tsv`, `reports/` and `SHA256SUMS` are byte-identical after the append.
 * Two full regenerations (`v1a.mjs compile`, `make_oracles`, `mutants`, `make_sums`) produce byte-identical trees; `sha256sum -c SHA256SUMS` passes.
-* Unmutated model: 768 of 768 rows. Mutants: **47 of 47 killed** (the 45 of section 11.4 plus D01, D02 for A-01, A-02). M33 is killed only by a field-claimed row (A-03); M05 is killed by a CR inside a summary line, the one place re-emission alone would accept a CR.
+* Unmutated model: 836 of 836 rows. Mutants: **50 of 50 killed** (the 45 of section 11.4, D01 and D02 for A-01 and A-02, and for the appended rows D03 W3 per-declaration type (9 rows), D04 vocabulary membership by JavaScript object lookup (45 rows), D05 no depth check on `x-` values (6 rows)). M33 is killed only by a field-claimed row (A-03); M05 is killed by a CR inside a summary line, the one place re-emission alone would accept a CR.
 * The model agrees with Ext on every H and M row (`reports/H-DISAGREE.tsv` empty) except the two rows the design pins (Ext crashes), and with Ext and the manifests on 168 vendored rows, fields included.
-* `crosscheck_v1a.py`: 191 dist verdicts (V inputs, delegated rows, every projection) equal the model's.
+* `crosscheck_v1a.py`: 209 dist verdicts (V inputs, delegated rows, every projection, including the nine deep-`x-` projections) equal the model's.
 * Group D: seeds 0 to 7, 3,000 cases each, **0 disagreements** after A-01 and A-02 were applied; before them, seeds 0 to 3 gave 13 disagreements, all explained by those two findings. Predicate F additionally agrees with CPython `float()` on 6,672,384 strings.
 
 ## Digests

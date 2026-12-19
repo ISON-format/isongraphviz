@@ -18,6 +18,38 @@ import runner  # noqa: E402
 ROOT = runner.ROOT
 
 
+def _pure_nest(v):
+    d = 0
+    while isinstance(v, list) and len(v) <= 1:
+        d += 1
+        if not v:
+            return d
+        v = v[0]
+    return None
+
+
+def canon_deep(obj):
+    """canon_bytes, with x- values made only of nested empty arrays (rows V67-V75) written by text to stay off the C stack."""
+    subst = {}
+    stack = [obj]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict):
+            for k in list(x):
+                d = _pure_nest(x[k]) if k.startswith("x-") else None
+                if d is not None and d > 100:
+                    tok = f"__DEEP{len(subst)}__"
+                    subst[tok], x[k] = d, tok
+                else:
+                    stack.append(x[k])
+        elif isinstance(x, list):
+            stack.extend(x)
+    b = L.canon_bytes(obj)
+    for tok, d in subst.items():
+        b = b.replace(f'"{tok}"'.encode(), b"[" * d + b"]" * d)
+    return b
+
+
 def main(dist):
     rows = [ln.split("\t") for ln in open(os.path.join(ROOT, "EXPECT.tsv"), encoding="utf-8").read().split("\n")[1:-1]]
     tmp = tempfile.mkdtemp()
@@ -29,6 +61,8 @@ def main(dist):
         data = runner.rd(call["scene"])
         try:
             s = json.loads(data)
+        except RecursionError:
+            s = L._json_iter(data.decode("utf-8"))
         except ValueError:
             s = None
         r = r + [not (isinstance(s, dict) and s.get("extensions") == ["igs-igdm/1"])]
@@ -41,7 +75,7 @@ def main(dist):
         try:
             proj["nodes"] = [{k: v for k, v in n.items() if k not in L.RESERVED_OBJ} for n in s["nodes"]]
             proj["edges"] = [{k: v for k, v in e.items() if k not in L.RESERVED_OBJ} for e in s["edges"]]
-            pb = L.canon_bytes(proj)
+            pb = canon_deep(proj)
         except (L.IgsError, KeyError, TypeError):
             continue
         p = os.path.join(tmp, f"{r[0]}.proj.json")

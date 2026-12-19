@@ -46,3 +46,6 @@ M44	hint bytes hashed (step A) before the byte budget	8 step H	2	S55,S56
 M45	build-time pin names taken from the pin file	11.1	1	H506
 D01	oracle-added: predicate F maps U+001C-U+001F to a space, as the 5.3 text says (CPython float() does not)	5.3, AMBIGUITIES A-01	6	H250,H251,H252,H253,H254,H255
 D02	oracle-added: field line stripped of PYSPACE before T1 (ison-py tokenizes the raw line)	5.2 P4, AMBIGUITIES A-02	3	H432,H433,H434
+D03	oracle-added (rev 4, F-02): W3 writes each declaration's own type for a repeated column	5.3 W3 rev 4	9	H508,H509,H510,H512,H513,H514,H516,H517,H518
+D04	oracle-added (F-03): vocabulary membership by JavaScript object lookup (Object.prototype names are members)	5.5, 5.8	45	H520,H521,H522,H523,H524,H525,H526,H527,H528,H529,H530,H531
+D05	oracle-added (F-01): depth of x- values not checked (deep nesting reaches recursive canonicalization)	6.11 step 1/4, AMBIGUITIES A-27	6	V68,V69,V71,V72,V74,V75

@@ -433,7 +433,13 @@ def emit_block(b: Block) -> str:
     for fn, _ in b.fields:
         _validate_name(fn, "field")
     fields = sorted(b.fields, key=lambda f: (f[0] != "id", f[0]))
-    head = " ".join(f"{fn}:{ft}" if ft else fn for fn, ft in fields)
+    first_type = {}
+    for fn, ft in b.fields:
+        first_type.setdefault(fn, ft)
+    if "D03" in MUT:                                   # per-declaration type (the rev 2 reading of W3)
+        head = " ".join(f"{fn}:{ft}" if ft else fn for fn, ft in fields)
+    else:                                              # rev 4 W3: type of the FIRST declaration, for every occurrence
+        head = " ".join(f"{fn}:{first_type[fn]}" if first_type[fn] else fn for fn, _ft in fields)
     names = [fn for fn, _ in fields]
     rows = []
     for r in b.rows:
@@ -612,12 +618,21 @@ def _merge(row, xs, where):
     return m
 
 
+JS_PROTO = frozenset(["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf", "isPrototypeOf",
+                      "propertyIsEnumerable", "toLocaleString", "__defineGetter__", "__lookupGetter__"])
+
+
+def member(v, allowed) -> bool:
+    """Set membership; mutant D04 models a JavaScript plain-object lookup (`v in obj`), where Object.prototype names are members."""
+    return v in allowed or ("D04" in MUT and isinstance(v, str) and v in JS_PROTO)
+
+
 def _vocab(v, allowed, xok, where):
     if v is None:
         return
     if not isinstance(v, str):
         raise c1(where)
-    if v in allowed:
+    if member(v, allowed):
         return
     if xok and X_RE.fullmatch(v):
         return
@@ -627,7 +642,7 @@ def _vocab(v, allowed, xok, where):
 def _tok(v, where):
     if v is None:
         return
-    if v not in ("true", "false") or not isinstance(v, str):
+    if not member(v, ("true", "false")) or not isinstance(v, str):
         raise c1(where)
 
 
@@ -710,7 +725,7 @@ def check_fields(t):
     for c in ("igdm_payload_sha256", "target_artifact_sha256"):
         if not (isinstance(m[c], str) and HEX64.fullmatch(m[c])):
             raise c1(f"meta.igdc.{c}")
-    if m["target_serialization_profile"] not in ("ison-v1", "isonl-v1") or not isinstance(m["target_serialization_profile"], str):
+    if not member(m["target_serialization_profile"], ("ison-v1", "isonl-v1")) or not isinstance(m["target_serialization_profile"], str):
         raise c1("meta.igdc.target_serialization_profile")
     for c in ("target_directed", "target_multigraph"):
         if not (isinstance(m[c], str) and m[c] in ("true", "false")):
@@ -745,7 +760,7 @@ def check_fields(t):
         p = mr["parent_group_id"]
         if p is not None and not (isinstance(p, str) and KEY_TOKEN.fullmatch(p)):
             raise c1(f"{where}.parent_group_id")
-        if mr["intent"] is None or mr["intent"] not in ("hull", "hierarchy", "collapse", "aggregate") or not isinstance(mr["intent"], str):
+        if mr["intent"] is None or not member(mr["intent"], ("hull", "hierarchy", "collapse", "aggregate")) or not isinstance(mr["intent"], str):
             raise c1(f"{where}.intent")
         for col in ("label", "role", "collapsed", "visibility", "lod_min", "a11y_text"):
             _hint_col(col, mr[col], where)
@@ -1051,18 +1066,18 @@ def inspect_receipt(data: bytes, limits=None) -> Receipt:
             raise r1(f"meta.verifier.{c}")
     if v["core_commit"] is not None and not (_s(v["core_commit"]) and HEX40.fullmatch(v["core_commit"])):
         raise r1("meta.verifier.core_commit")
-    if v["semantic_verification"] not in (None, "full", "limited"):
-        raise r1("meta.verifier.semantic_verification")
-    if v["object_resolution"] not in (None, "full", "skipped"):
-        raise r1("meta.verifier.object_resolution")
+    if v["semantic_verification"] is not None and not member(v["semantic_verification"], ("full", "limited")):
+        raise r1("meta.verifier")
+    if v["object_resolution"] is not None and not member(v["object_resolution"], ("full", "skipped")):
+        raise r1("meta.verifier")
     res = R.result
     for c, dom in (("binding_schema", ("valid", "invalid", "not_evaluated")), ("payload_schema", ("valid", "invalid", "not_evaluated")),
                    ("verification", ("verified", "rejected", "not_evaluated")), ("admission", ("admitted", "denied", "not_evaluated")),
                    ("consumption", ("derived", "failed", "absent"))):
-        if not (_s(res[c]) and res[c] in dom):
+        if not (_s(res[c]) and member(res[c], dom)):
             raise r1(f"meta.result.{c}")
     f = R.failure
-    if f["check"] is not None and f["check"] not in STATUS:
+    if f["check"] is not None and not member(f["check"], STATUS):
         raise r1("meta.failure.check")
     for blk, row, cols in (("failure", f, ("code", "field")), ("consumption", R.consumption, ("code", "step", "field")),
                            ("admission", R.admission, ("code",))):
@@ -1070,11 +1085,11 @@ def inspect_receipt(data: bytes, limits=None) -> Receipt:
             if row[c] is not None and not (_s(row[c]) and row[c] != ""):
                 raise r1(f"meta.{blk}.{c}")
     a = R.admission
-    if a["step"] not in (None, "A1", "A2"):
-        raise r1("meta.admission.step")
-    if a["receipt_posture"] not in (None, "OK", "CORE_LOSSY", "CORE_BLOCKING_DIVERGENCE", "INADMISSIBLE"):
-        raise r1("meta.admission.receipt_posture")
-    if a["code"] not in (None, "STALE_BINDING", "IDENTITY_CLAIM_INADMISSIBLE"):
+    if a["step"] is not None and not member(a["step"], ("A1", "A2")):
+        raise r1("meta.admission")
+    if a["receipt_posture"] is not None and not member(a["receipt_posture"], ("OK", "CORE_LOSSY", "CORE_BLOCKING_DIVERGENCE", "INADMISSIBLE")):
+        raise r1("meta.admission")
+    if a["code"] is not None and not member(a["code"], ("STALE_BINDING", "IDENTITY_CLAIM_INADMISSIBLE")):
         raise r1("meta.admission.code")
     for r in R.reasons:
         if not (_s(r["reason"]) and r["reason"] != ""):
@@ -1180,7 +1195,7 @@ def policy_from_ison(data: bytes, limits=None) -> TrustPolicy:
     if m["policy_spec"] != "IGAR-POLICY/1":
         raise bad("meta.policy.policy_spec")
     for c in ("require_admission", "require_full_resolution"):
-        if not (_s(m[c]) and m[c] in ("true", "false")):
+        if not (_s(m[c]) and member(m[c], ("true", "false"))):
             raise bad(f"meta.policy.{c}")
 
     def strs(tbl, cols):
@@ -1709,6 +1724,38 @@ def _js_identifier(s):
     return s != "" and not any(ord(c) in JS_SPACE or c in ':|"\\' for c in s)   # scene-core IDENTIFIER uses JavaScript \s (design Q4)
 
 
+MAX_X_DEPTH = 64
+
+
+def _value_depth(v) -> int:
+    """Nesting of arrays/objects in a value ([] is 1), computed iteratively."""
+    best, stack = 0, [(v, 1)]
+    while stack:
+        x, d = stack.pop()
+        if isinstance(x, (list, dict)):
+            best = max(best, d)
+            stack.extend((y, d + 1) for y in (x.values() if isinstance(x, dict) else x))
+    return best
+
+
+def check_x_depth(s):
+    """Every x- value anywhere in the scene has at most MAX_X_DEPTH nested containers (AMBIGUITIES A-27)."""
+    if "D05" in MUT:
+        return
+    stack = [s]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if X_KEY.fullmatch(k):
+                    if _value_depth(v) > MAX_X_DEPTH:
+                        raise _scene_err("TOO_DEEP")
+                else:
+                    stack.append(v)
+        elif isinstance(x, list):
+            stack.extend(x)
+
+
 def decode_json(data: bytes):
     try:
         text = data.decode("utf-8")
@@ -1717,8 +1764,101 @@ def decode_json(data: bytes):
     if text.startswith("\ufeff"):
         raise _scene_err("SCHEMA")
     try:
-        return json.loads(text)
+        v = json.loads(text)
+    except RecursionError:                            # CPython's C recursion limit; parse deep documents iteratively
+        v = _json_iter(text)
     except ValueError:
+        raise _scene_err("SCHEMA")
+    check_x_depth(v)
+    return v
+
+
+_WS = re.compile(r"[ \t\n\r]*")
+_NUM = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+
+
+def _json_iter(text: str):
+    """Iterative RFC 8259 parser with json.loads semantics (used only when json.loads exceeds the C recursion limit)."""
+    from json.decoder import scanstring
+    i = _WS.match(text, 0).end()
+    stack, cur_key, result, done = [], [], None, False
+
+    def put(val):
+        nonlocal result, done
+        if not stack:
+            result, done = val, True
+        elif isinstance(stack[-1], list):
+            stack[-1].append(val)
+        else:
+            stack[-1][cur_key.pop()] = val
+    try:
+        while True:
+            i = _WS.match(text, i).end()
+            if done:
+                break
+            c = text[i]
+            if c == "[":
+                j = _WS.match(text, i + 1).end()
+                if text[j] != "]":
+                    stack.append([])
+                    i = j
+                    continue
+                val, i = [], j + 1
+            elif c == "{":
+                j = _WS.match(text, i + 1).end()
+                if text[j] != "}":
+                    if text[j] != '"':
+                        raise ValueError
+                    k, i = scanstring(text, j + 1)
+                    i = _WS.match(text, i).end()
+                    if text[i] != ":":
+                        raise ValueError
+                    stack.append({})
+                    cur_key.append(k)
+                    i += 1
+                    continue
+                val, i = {}, j + 1
+            elif c == '"':
+                val, i = scanstring(text, i + 1)
+            elif text.startswith("true", i):
+                val, i = True, i + 4
+            elif text.startswith("false", i):
+                val, i = False, i + 5
+            elif text.startswith("null", i):
+                val, i = None, i + 4
+            else:
+                m = _NUM.match(text, i)
+                if not m:
+                    raise ValueError
+                tok = m.group(0)
+                val = float(tok) if any(ch in tok for ch in ".eE") else int(tok)
+                i = m.end()
+            put(val)
+            while stack:                               # after a value: ',' or a closer
+                i = _WS.match(text, i).end()
+                c = text[i]
+                if c == ",":
+                    i += 1
+                    if isinstance(stack[-1], dict):
+                        i = _WS.match(text, i).end()
+                        if text[i] != '"':
+                            raise ValueError
+                        k, i = scanstring(text, i + 1)
+                        i = _WS.match(text, i).end()
+                        if text[i] != ":":
+                            raise ValueError
+                        cur_key.append(k)
+                        i += 1
+                    break
+                if c in "]}" and (c == "]") == isinstance(stack[-1], list):
+                    i += 1
+                    put(stack.pop())
+                    continue
+                raise ValueError
+        if i != len(text):
+            raise ValueError
+        return result
+    except (ValueError, IndexError):
         raise _scene_err("SCHEMA")
 
 

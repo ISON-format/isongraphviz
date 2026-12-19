@@ -767,3 +767,71 @@ V63	V	verify-scene	calls/V63.json	ok	-	-	-	-	no	expected/V63.core.json	model	emp
 V64	V	verify-scene	calls/V64.json	reject	INVALID_SCENE	-	LABEL_MISMATCH	-	no	-	model	projection: node label replaced by its display label
 V65	V	verify-scene	calls/V65.json	reject	INVALID_SCENE	-	CATEGORY_MISMATCH	-	no	-	model	projection: category differs from type
 V66	V	verify-scene	calls/V66.json	reject	INVALID_SCENE	-	UNKNOWN_FIELD	-	no	-	model	scene_sha256 key in the scene
+H508	H	read-hints	calls/H508.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	yes	-	ext	[W3-repeated-typed] igdc: repeated column a a:T on stability
+H509	H	read-hints	calls/H509.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	yes	-	ext	[W3-repeated-typed] igdc: repeated column a:T a on stability
+H510	H	read-hints	calls/H510.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	yes	-	ext	[W3-repeated-typed] igdc: repeated column a:T a:U on stability
+H511	H	read-hints	calls/H511.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.stability	yes	-	ext	[W3-repeated-typed] igdc: repeated column a:T a:T (control) on stability
+H512	H	read-receipt	calls/H512.json	reject	MALFORMED_RECEIPT	R0	-	canonical_form	yes	-	ext	[W3-repeated-typed] receipt: repeated column a a:T on receipt_spec
+H513	H	read-receipt	calls/H513.json	reject	MALFORMED_RECEIPT	R0	-	canonical_form	yes	-	ext	[W3-repeated-typed] receipt: repeated column a:T a on receipt_spec
+H514	H	read-receipt	calls/H514.json	reject	MALFORMED_RECEIPT	R0	-	canonical_form	yes	-	ext	[W3-repeated-typed] receipt: repeated column a:T a:U on receipt_spec
+H515	H	read-receipt	calls/H515.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	yes	-	ext	[W3-repeated-typed] receipt: repeated column a:T a:T (control) on receipt_spec
+H516	H	read-policy	calls/H516.json	reject	MALFORMED_POLICY	R4	-	canonical_form	yes	-	ext	[W3-repeated-typed] policy: repeated column a a:T on require_full_resolution
+H517	H	read-policy	calls/H517.json	reject	MALFORMED_POLICY	R4	-	canonical_form	yes	-	ext	[W3-repeated-typed] policy: repeated column a:T a on require_full_resolution
+H518	H	read-policy	calls/H518.json	reject	MALFORMED_POLICY	R4	-	canonical_form	yes	-	ext	[W3-repeated-typed] policy: repeated column a:T a:U on require_full_resolution
+H519	H	read-policy	calls/H519.json	reject	MALFORMED_POLICY	R4	-	meta.policy.require_full_resolution	yes	-	ext	[W3-repeated-typed] policy: repeated column a:T a:T (control) on require_full_resolution
+H520	H	read-receipt	calls/H520.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	yes	-	ext	[prototype-names] receipt meta.admission.code constructor
+H521	H	read-receipt	calls/H521.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	yes	-	ext	[prototype-names] receipt meta.admission.code toString
+H522	H	read-receipt	calls/H522.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	yes	-	ext	[prototype-names] receipt meta.admission.code __proto__
+H523	H	read-receipt	calls/H523.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	yes	-	ext	[prototype-names] receipt meta.admission.code hasOwnProperty
+H524	H	read-receipt	calls/H524.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	yes	-	ext	[prototype-names] receipt meta.admission.code valueOf
+H525	H	read-receipt	calls/H525.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	yes	-	ext	[prototype-names] receipt meta.admission.step constructor
+H526	H	read-receipt	calls/H526.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	yes	-	ext	[prototype-names] receipt meta.admission.receipt_posture toString
+H527	H	read-receipt	calls/H527.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	yes	-	ext	[prototype-names] receipt meta.verifier.semantic_verification __proto__
+H528	H	read-receipt	calls/H528.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	yes	-	ext	[prototype-names] receipt meta.verifier.object_resolution hasOwnProperty
+H529	H	read-receipt	calls/H529.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.binding_schema	yes	-	ext	[prototype-names] receipt meta.result.binding_schema valueOf
+H530	H	read-receipt	calls/H530.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.payload_schema	yes	-	ext	[prototype-names] receipt meta.result.payload_schema constructor
+H531	H	read-receipt	calls/H531.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.verification	yes	-	ext	[prototype-names] receipt meta.result.verification toString
+H532	H	read-receipt	calls/H532.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.admission	yes	-	ext	[prototype-names] receipt meta.result.admission __proto__
+H533	H	read-receipt	calls/H533.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.consumption	yes	-	ext	[prototype-names] receipt meta.result.consumption hasOwnProperty
+H534	H	read-receipt	calls/H534.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure.check	yes	-	ext	[prototype-names] receipt meta.failure.check valueOf
+H535	H	read-policy	calls/H535.json	reject	MALFORMED_POLICY	R4	-	meta.policy.require_admission	yes	-	ext	[prototype-names] policy meta.policy.require_admission constructor
+H536	H	read-policy	calls/H536.json	reject	MALFORMED_POLICY	R4	-	meta.policy.require_full_resolution	yes	-	ext	[prototype-names] policy meta.policy.require_full_resolution toString
+H537	H	read-hints	calls/H537.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.target_serialization_profile	yes	-	ext	[prototype-names] hints meta.igdc.target_serialization_profile constructor
+H538	H	read-hints	calls/H538.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.target_directed	yes	-	ext	[prototype-names] hints meta.igdc.target_directed toString
+H539	H	read-hints	calls/H539.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.target_multigraph	yes	-	ext	[prototype-names] hints meta.igdc.target_multigraph __proto__
+H540	H	read-hints	calls/H540.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.family	yes	-	ext	[prototype-names] hints meta.layout.family hasOwnProperty
+H541	H	read-hints	calls/H541.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.direction	yes	-	ext	[prototype-names] hints meta.layout.direction valueOf
+H542	H	read-hints	calls/H542.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.stability	yes	-	ext	[prototype-names] hints meta.layout.stability constructor
+H543	H	read-hints	calls/H543.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.role	yes	-	ext	[prototype-names] hints table.nodes.role toString
+H544	H	read-hints	calls/H544.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.shape_role	yes	-	ext	[prototype-names] hints table.nodes.shape_role __proto__
+H545	H	read-hints	calls/H545.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.emphasis	yes	-	ext	[prototype-names] hints table.nodes.emphasis hasOwnProperty
+H546	H	read-hints	calls/H546.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.ring	yes	-	ext	[prototype-names] hints table.nodes.ring valueOf
+H547	H	read-hints	calls/H547.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.visibility	yes	-	ext	[prototype-names] hints table.nodes.visibility constructor
+H548	H	read-hints	calls/H548.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.temporal_state	yes	-	ext	[prototype-names] hints table.nodes.temporal_state toString
+H549	H	read-hints	calls/H549.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.a11y_role	yes	-	ext	[prototype-names] hints table.nodes.a11y_role __proto__
+H550	H	read-hints	calls/H550.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.selectable	yes	-	ext	[prototype-names] hints table.nodes.selectable hasOwnProperty
+H551	H	read-hints	calls/H551.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.focusable	yes	-	ext	[prototype-names] hints table.nodes.focusable valueOf
+H552	H	read-hints	calls/H552.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.expandable	yes	-	ext	[prototype-names] hints table.nodes.expandable constructor
+H553	H	read-hints	calls/H553.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.drilldown	yes	-	ext	[prototype-names] hints table.nodes.drilldown toString
+H554	H	read-hints	calls/H554.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.layout_anchor	yes	-	ext	[prototype-names] hints table.nodes.layout_anchor __proto__
+H555	H	read-hints	calls/H555.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.role	yes	-	ext	[prototype-names] hints table.edges.role hasOwnProperty
+H556	H	read-hints	calls/H556.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.pattern_role	yes	-	ext	[prototype-names] hints table.edges.pattern_role valueOf
+H557	H	read-hints	calls/H557.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.emphasis	yes	-	ext	[prototype-names] hints table.edges.emphasis constructor
+H558	H	read-hints	calls/H558.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.direction_display	yes	-	ext	[prototype-names] hints table.edges.direction_display toString
+H559	H	read-hints	calls/H559.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.visibility	yes	-	ext	[prototype-names] hints table.edges.visibility __proto__
+H560	H	read-hints	calls/H560.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.temporal_state	yes	-	ext	[prototype-names] hints table.edges.temporal_state hasOwnProperty
+H561	H	read-hints	calls/H561.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.selectable	yes	-	ext	[prototype-names] hints table.edges.selectable valueOf
+H562	H	read-hints	calls/H562.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.focusable	yes	-	ext	[prototype-names] hints table.edges.focusable constructor
+H563	H	read-hints	calls/H563.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.region.intent	yes	-	ext	[prototype-names] hints table.groups.intent toString
+H564	H	read-hints	calls/H564.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.region.role	yes	-	ext	[prototype-names] hints table.groups.role __proto__
+H565	H	read-hints	calls/H565.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.region.visibility	yes	-	ext	[prototype-names] hints table.groups.visibility hasOwnProperty
+H566	H	read-hints	calls/H566.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.region.collapsed	yes	-	ext	[prototype-names] hints table.groups.collapsed valueOf
+V67	V	verify-scene	calls/V67.json	ok	-	-	-	-	no	expected/V67.core.json	model	x- value with 64 nested arrays on graph (valid)
+V68	V	verify-scene	calls/V68.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays on graph (TOO_DEEP)
+V69	V	verify-scene	calls/V69.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 5000 nested arrays on graph (TOO_DEEP)
+V70	V	verify-scene	calls/V70.json	ok	-	-	-	-	no	expected/V70.core.json	model	x- value with 64 nested arrays on node (valid)
+V71	V	verify-scene	calls/V71.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays on node (TOO_DEEP)
+V72	V	verify-scene	calls/V72.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 5000 nested arrays on node (TOO_DEEP)
+V73	V	verify-scene	calls/V73.json	ok	-	-	-	-	no	expected/V73.core.json	model	x- value with 64 nested arrays on edge (valid)
+V74	V	verify-scene	calls/V74.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 65 nested arrays on edge (TOO_DEEP)
+V75	V	verify-scene	calls/V75.json	reject	INVALID_SCENE	-	TOO_DEEP	-	no	-	model	x- value with 5000 nested arrays on edge (TOO_DEEP)
