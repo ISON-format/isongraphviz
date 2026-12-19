@@ -1,0 +1,7 @@
+{
+ "hints": "inputs/h/H465.igdc.ison",
+ "limits": {
+  "maxGroupDepth": 0
+ },
+ "op": "read-hints"
+}

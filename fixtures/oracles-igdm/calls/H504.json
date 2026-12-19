@@ -1,0 +1,10 @@
+{
+ "limits": {
+  "maxPayloadBytes": 64
+ },
+ "names": [
+  "receipts/a.igar.ison"
+ ],
+ "op": "read-pins",
+ "pins": "inputs/h/H504.sha256"
+}

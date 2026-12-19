@@ -1,0 +1,7 @@
+{
+ "names": [
+  "receipts/a.igar.ison"
+ ],
+ "op": "read-pins",
+ "pins": "inputs/h/H491.sha256"
+}

@@ -1,0 +1,1 @@
+{"address_scheme":"igs-addr/1","edges":[],"graph":{"directed":true,"profile":"simple"},"igs":"IGS/1","nodes":[{"category":"p","label":"1","ref":{"id":"i:1","type":"p"}}],"source":{"artifact_sha256":"1b71927f6bae41c32782d3ade0e57b3968c0e60712dc7500b3716a1144c45d7e","serialization_profile":"ison-v1"}}

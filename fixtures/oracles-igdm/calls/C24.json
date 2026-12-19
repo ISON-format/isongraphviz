@@ -1,0 +1,13 @@
+{
+ "host": {
+  "pins": {
+   "digests": []
+  },
+  "policy": "ext/86c463f/vectors/igar1/policies/accept.policy.ison",
+  "presentation": "allow-unverified"
+ },
+ "input": null,
+ "op": "consume",
+ "profile": "ison-v1",
+ "source": "../oracles/fixtures/p04-safe-boundaries.source.ison"
+}

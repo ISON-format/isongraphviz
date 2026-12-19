@@ -1,0 +1,7 @@
+{
+ "limits": {
+  "maxRowsPerTable": 1
+ },
+ "op": "read-receipt",
+ "receipt": "inputs/h/H468.igar.ison"
+}

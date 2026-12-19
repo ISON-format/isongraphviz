@@ -1,0 +1,48 @@
+mutant	rule	design	killed_by_rows	example_rows
+M01	integers read into number	5.2 P6	7	M10,H313,H320,H321,H322,H323,S10
+M02	ison-ts quoting rule (-?\d+(\.\d+)? only)	5.3 W5	54	H210,H211,H212,H213,H214,H215,H216,H217,H218,H219,H220,H221
+M03	float row-sort key String(number)	5.3 W4	2	H444,H445
+M04	default TextDecoder (BOM stripped)	5.1	1	H408
+M05	no CR check	5.1	2	H430,H431
+M06	summary detected after re-emission (wrong step)	5.2 P5, 5.5	22	H002,H012,H022,H031,H040,H049,H058,H068,H078,H088,H098,H108
+M07	repeated column not refused	5.5	20	H001,H011,H021,H030,H039,H048,H057,H067,H077,H087,H097,H107
+M08	typed declaration type not lower-cased	5.2 P4	3	H421,H424,H425
+M09	no 4,300-digit limit	5.2 P6	1	H314
+M10	JavaScript \s in the identifier rule	5.6	12	H349,H350,H351,H352,H353,H354,H355,H356,H357,H358,H359,H360
+M11	UTF-16 order in semantic comparisons	5.6, 6.9	3	H380,H381,C48
+M12	twins not checked across members	5.6	1	H459
+M13	undirected endpoint check off	5.6	3	H381,H383,H386
+M14	float repr exponent threshold at 1e-6 (JavaScript's)	5.3 W5	2	H296,H303
+M15	predicate F without underscores or Unicode digits	5.3	20	H224,H225,H228,H229,H230,H231,H240,H241,H272,H273,H274,H275
+M16	R5 after R0 (unpinned bytes parsed)	5.8	1	A10
+M17	R3 checks the hint document in one direction only	5.8	4	A08,A09,A16,A18
+M18	rejection receipt policy-fit	5.8 R4	1	A26
+M19	admission status changes a scene byte	7, Law 2	3	A01,A13,A20
+M20	extensions/enrichments emitted with no hint document	6.12	14	C01,C02,C21,C22,C23,C24,C25,C26,C27,C28,C29,C30
+M21	a V1a field touched by the build (label replaced by display_label)	6.12	21	S01,S04,S05,S06,S15,S38,S57,A01,A02,A03,A04,A05
+M22	rank as a JSON number	6.5, 6.7	22	S04,S05,S06,S10,S12,S15,S38,S57,A01,A02,A03,A04
+M23	verified label without authorization	7, Law 4	10	A02,A03,A04,A05,A06,A08,A09,A10,A11,A12
+M24	B1 skipped	8	4	S23,S43,S47,S48
+M25	unresolved member accepted	8 B3	1	S33
+M26	collapse exclusivity unchecked	8 B4	5	S35,S36,S40,S41,V60
+M27	group members unsorted / file-ordered	6.9	2	S07,S42
+M28	x- token mapped into a closed role	6.7, 6.10	2	S18,S19
+M29	IGDC null mapped to an explicit default (selectable: true)	6.2, OD-10	31	S01,S02,S04,S05,S06,S07,S08,S10,S12,S15,S16,S17
+M30	not_carried omitted	7 (b), 6.8	24	S02,S04,S05,S06,S10,S15,S18,S19,S38,S57,A01,A02
+M31	predicate F using \p{Nd} (engine Unicode)	5.0, 5.3	14	H232,H233,H234,H235,H236,H237,H238,H239,H278,H279,H280,H281
+M32	C1 checks as global phases	5.5	2	H450,H453
+M33	C3 groups in file order	5.7	1	H462
+M34	lone surrogate accepted by parseId	5.6	3	H-ADDR03,H-ADDR04,H-ADDR18
+M35	admission fields serialized into the record	7 (b), OD-11	33	S01,S02,S03,S04,S05,S06,S07,S08,S10,S12,S13,S15
+M36	pins taken from the per-input data	3.1	1	A19
+M37	hint document parsed before step A under authorized-only	8	1	S45
+M38	x- key accepted in EnrichmentRecord	6.6, 6.11	1	V13
+M39	extensions: [] reported as UNSUPPORTED_EXTENSION	6.11	2	V03,V04
+M40	pin names compared with JavaScript \S	5.8 R5	2	H482,H483
+M41	verificationLabel accepts an unbranded look-alike object	7 (a)	3	A21,A22,A25
+M42	JSON.stringify of an EnrichmentReceipt/TrustedAdmission succeeds	5.8, 7	2	A23,A24
+M43	structuredClone yields an object a branded API accepts	5.8, 7	1	A22
+M44	hint bytes hashed (step A) before the byte budget	8 step H	2	S55,S56
+M45	build-time pin names taken from the pin file	11.1	1	H506
+D01	oracle-added: predicate F maps U+001C-U+001F to a space, as the 5.3 text says (CPython float() does not)	5.3, AMBIGUITIES A-01	6	H250,H251,H252,H253,H254,H255
+D02	oracle-added: field line stripped of PYSPACE before T1 (ison-py tokenizes the raw line)	5.2 P4, AMBIGUITIES A-02	3	H432,H433,H434

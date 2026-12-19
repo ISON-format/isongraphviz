@@ -1,0 +1,7 @@
+{
+ "names": [
+  "a b"
+ ],
+ "op": "read-pins",
+ "pins": "inputs/h/H501.sha256"
+}

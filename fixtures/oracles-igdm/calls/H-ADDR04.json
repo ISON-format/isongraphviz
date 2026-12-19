@@ -1,0 +1,5 @@
+{
+ "fn": "parseId",
+ "literal": "tagged-lone:dfff",
+ "op": "address"
+}

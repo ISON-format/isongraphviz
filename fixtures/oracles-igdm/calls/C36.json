@@ -1,0 +1,4 @@
+{
+ "op": "verify-scene",
+ "scene": "expected/S01.scene.json"
+}

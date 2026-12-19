@@ -1,0 +1,7 @@
+{
+ "hints": "inputs/h/H450.igdc.ison",
+ "limits": {
+  "maxRowsPerTable": 1
+ },
+ "op": "read-hints"
+}

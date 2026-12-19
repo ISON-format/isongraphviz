@@ -1,0 +1,22 @@
+{
+ "host": {
+  "pins": {
+   "digests": [
+    "0000000000000000000000000000000000000000000000000000000000000000"
+   ]
+  },
+  "policy": "ext/86c463f/vectors/igar1/policies/accept.policy.ison",
+  "presentation": "allow-unverified"
+ },
+ "input": {
+  "admission": {
+   "binding": "ext/86c463f/vectors/igar1/inputs/ok--with-igdc.igx.ison",
+   "payload": "ext/86c463f/vectors/igar1/inputs/ok--with-igdc.igdm.ison",
+   "receipt": "ext/86c463f/vectors/igar1/receipts/ok--with-igdc.igar.ison"
+  },
+  "hints": "inputs/s/noncanonical.igdc.ison"
+ },
+ "op": "consume",
+ "profile": "ison-v1",
+ "source": "ext/86c463f/vectors/igdc1/targets/2b0bd5b0e74e8e92.ison"
+}

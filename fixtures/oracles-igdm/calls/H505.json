@@ -1,0 +1,7 @@
+{
+ "op": "build-pins",
+ "pins": "inputs/h/H505.sha256",
+ "shipped": [
+  "receipts/a.igar.ison"
+ ]
+}

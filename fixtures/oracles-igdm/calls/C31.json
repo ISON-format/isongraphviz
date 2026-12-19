@@ -1,0 +1,13 @@
+{
+ "host": {
+  "pins": {
+   "digests": []
+  },
+  "policy": "ext/86c463f/vectors/igar1/policies/accept.policy.ison",
+  "presentation": "allow-unverified"
+ },
+ "input": null,
+ "op": "consume",
+ "profile": "ison-v1",
+ "source": "ext/86c463f/vectors/igdc1/targets/9facbb42cea37a78.ison"
+}

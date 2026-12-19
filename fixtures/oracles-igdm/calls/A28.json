@@ -1,0 +1,5 @@
+{
+ "op": "qualify-policy",
+ "policy": "ext/86c463f/vectors/igar1/policies/accept.policy.ison",
+ "receipt": "ext/86c463f/vectors/igar1/receipts/ok--verified-limited-resolution.igar.ison"
+}

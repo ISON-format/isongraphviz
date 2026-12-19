@@ -1,0 +1,769 @@
+id	group	op	call	status	code	step	reason	field	field_claimed	expected	source	note
+M01	M	model	calls/M01.json	ok	-	-	-	-	no	expected/M01.model.json	ison-py	ok/accessibility-fields
+M02	M	model	calls/M02.json	ok	-	-	-	-	no	expected/M02.model.json	ison-py	ok/edge-hints
+M03	M	model	calls/M03.json	ok	-	-	-	-	no	expected/M03.model.json	ison-py	ok/empty-datamatics
+M04	M	model	calls/M04.json	ok	-	-	-	-	no	expected/M04.model.json	ison-py	ok/empty-hull-group
+M05	M	model	calls/M05.json	ok	-	-	-	-	no	expected/M05.model.json	ison-py	ok/groups-members-resolved
+M06	M	model	calls/M06.json	ok	-	-	-	-	no	expected/M06.model.json	ison-py	ok/hierarchy-chain
+M07	M	model	calls/M07.json	ok	-	-	-	-	no	expected/M07.model.json	ison-py	ok/id-types-distinct
+M08	M	model	calls/M08.json	ok	-	-	-	-	no	expected/M08.model.json	ison-py	ok/int-id-ordering-trap
+M09	M	model	calls/M09.json	ok	-	-	-	-	no	expected/M09.model.json	ison-py	ok/int64-extremes
+M10	M	model	calls/M10.json	ok	-	-	-	-	no	expected/M10.model.json	ison-py	ok/int64-hint-values
+M11	M	model	calls/M11.json	ok	-	-	-	-	no	expected/M11.model.json	ison-py	ok/isonl-profile-carried
+M12	M	model	calls/M12.json	ok	-	-	-	-	no	expected/M12.model.json	ison-py	ok/layout-intent
+M13	M	model	calls/M13.json	ok	-	-	-	-	no	expected/M13.model.json	ison-py	ok/layout-only
+M14	M	model	calls/M14.json	ok	-	-	-	-	no	expected/M14.model.json	ison-py	ok/multigraph-ordinals
+M15	M	model	calls/M15.json	ok	-	-	-	-	no	expected/M15.model.json	ison-py	ok/node-hints-full-row
+M16	M	model	calls/M16.json	ok	-	-	-	-	no	expected/M16.model.json	ison-py	ok/string-ids-digit-like-and-unicode
+M17	M	model	calls/M17.json	ok	-	-	-	-	no	expected/M17.model.json	ison-py	ok/undirected-canonical-endpoints
+M18	M	model	calls/M18.json	ok	-	-	-	-	no	expected/M18.model.json	ison-py	ok/x-roles-all-columns
+M19	M	model	calls/M19.json	ok	-	-	-	-	no	expected/M19.model.json	ison-py	ok/x-roles-preserved
+H001	H	read-hints	calls/H001.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.address_scheme	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in meta.igdc
+H002	H	read-hints	calls/H002.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in meta.igdc
+H003	H	read-hints	calls/H003.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.address_scheme	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in meta.igdc
+H004	H	read-hints	calls/H004.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.address_scheme	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in meta.igdc
+H005	H	read-hints	calls/H005.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.address_scheme	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in meta.igdc
+H006	H	read-hints	calls/H006.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in meta.igdc
+H007	H	read-hints	calls/H007.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in meta.igdc
+H008	H	read-hints	calls/H008.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in meta.igdc
+H009	H	read-hints	calls/H009.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in meta.igdc
+H010	H	read-hints	calls/H010.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc	no	-	ext	[C0C1R0R1-constructs] igdc meta-extra-row in meta.igdc
+H011	H	read-hints	calls/H011.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.direction	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in meta.layout
+H012	H	read-hints	calls/H012.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in meta.layout
+H013	H	read-hints	calls/H013.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.direction	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in meta.layout
+H014	H	read-hints	calls/H014.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.direction	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in meta.layout
+H015	H	read-hints	calls/H015.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.direction	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in meta.layout
+H016	H	read-hints	calls/H016.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in meta.layout
+H017	H	read-hints	calls/H017.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in meta.layout
+H018	H	read-hints	calls/H018.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in meta.layout
+H019	H	read-hints	calls/H019.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in meta.layout
+H020	H	read-hints	calls/H020.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[C0C1R0R1-constructs] igdc meta-extra-row in meta.layout
+H021	H	read-hints	calls/H021.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.a11y_role	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in table.nodes
+H022	H	read-hints	calls/H022.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in table.nodes
+H023	H	read-hints	calls/H023.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.a11y_role	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in table.nodes
+H024	H	read-hints	calls/H024.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.a11y_role	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in table.nodes
+H025	H	read-hints	calls/H025.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.a11y_role	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in table.nodes
+H026	H	read-hints	calls/H026.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in table.nodes
+H027	H	read-hints	calls/H027.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in table.nodes
+H028	H	read-hints	calls/H028.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in table.nodes
+H029	H	read-hints	calls/H029.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in table.nodes
+H030	H	read-hints	calls/H030.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in table.edges
+H031	H	read-hints	calls/H031.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in table.edges
+H032	H	read-hints	calls/H032.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in table.edges
+H033	H	read-hints	calls/H033.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in table.edges
+H034	H	read-hints	calls/H034.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in table.edges
+H035	H	read-hints	calls/H035.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in table.edges
+H036	H	read-hints	calls/H036.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in table.edges
+H037	H	read-hints	calls/H037.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in table.edges
+H038	H	read-hints	calls/H038.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in table.edges
+H039	H	read-hints	calls/H039.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in table.groups
+H040	H	read-hints	calls/H040.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in table.groups
+H041	H	read-hints	calls/H041.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in table.groups
+H042	H	read-hints	calls/H042.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in table.groups
+H043	H	read-hints	calls/H043.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.a11y_text	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in table.groups
+H044	H	read-hints	calls/H044.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in table.groups
+H045	H	read-hints	calls/H045.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in table.groups
+H046	H	read-hints	calls/H046.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in table.groups
+H047	H	read-hints	calls/H047.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in table.groups
+H048	H	read-hints	calls/H048.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members.group_id	no	-	ext	[C0C1R0R1-constructs] igdc repeated-column in table.members
+H049	H	read-hints	calls/H049.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members	no	-	ext	[C0C1R0R1-constructs] igdc summary-row in table.members
+H050	H	read-hints	calls/H050.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members.group_id	no	-	ext	[C0C1R0R1-constructs] igdc typed-column in table.members
+H051	H	read-hints	calls/H051.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members.group_id	no	-	ext	[C0C1R0R1-constructs] igdc computed-column in table.members
+H052	H	read-hints	calls/H052.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members.group_id	no	-	ext	[C0C1R0R1-constructs] igdc reference-cell in table.members
+H053	H	read-hints	calls/H053.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members	no	-	ext	[C0C1R0R1-constructs] igdc missing-column in table.members
+H054	H	read-hints	calls/H054.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members	no	-	ext	[C0C1R0R1-constructs] igdc extra-column in table.members
+H055	H	read-hints	calls/H055.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members	no	-	ext	[C0C1R0R1-constructs] igdc missing-block in table.members
+H056	H	read-hints	calls/H056.json	reject	MALFORMED_CONSUMPTION	C1	-	table.members	no	-	ext	[C0C1R0R1-constructs] igdc duplicate-block in table.members
+H057	H	read-receipt	calls/H057.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.igar
+H058	H	read-receipt	calls/H058.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.igar
+H059	H	read-receipt	calls/H059.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.igar
+H060	H	read-receipt	calls/H060.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.igar
+H061	H	read-receipt	calls/H061.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.igar
+H062	H	read-receipt	calls/H062.json	reject	MALFORMED_RECEIPT	R0	-	document	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.igar
+H063	H	read-receipt	calls/H063.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.igar
+H064	H	read-receipt	calls/H064.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.igar
+H065	H	read-receipt	calls/H065.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.igar
+H066	H	read-receipt	calls/H066.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.igar
+H067	H	read-receipt	calls/H067.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject.binding_sha256	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.subject
+H068	H	read-receipt	calls/H068.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.subject
+H069	H	read-receipt	calls/H069.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject.binding_sha256	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.subject
+H070	H	read-receipt	calls/H070.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject.binding_sha256	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.subject
+H071	H	read-receipt	calls/H071.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject.binding_sha256	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.subject
+H072	H	read-receipt	calls/H072.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.subject
+H073	H	read-receipt	calls/H073.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.subject
+H074	H	read-receipt	calls/H074.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.subject
+H075	H	read-receipt	calls/H075.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.subject
+H076	H	read-receipt	calls/H076.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.subject
+H077	H	read-receipt	calls/H077.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier.core_commit	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.verifier
+H078	H	read-receipt	calls/H078.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.verifier
+H079	H	read-receipt	calls/H079.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier.core_commit	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.verifier
+H080	H	read-receipt	calls/H080.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier.core_commit	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.verifier
+H081	H	read-receipt	calls/H081.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier.core_commit	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.verifier
+H082	H	read-receipt	calls/H082.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.verifier
+H083	H	read-receipt	calls/H083.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.verifier
+H084	H	read-receipt	calls/H084.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.verifier
+H085	H	read-receipt	calls/H085.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.verifier
+H086	H	read-receipt	calls/H086.json	reject	MALFORMED_RECEIPT	R1	-	meta.verifier	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.verifier
+H087	H	read-receipt	calls/H087.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.admission	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.result
+H088	H	read-receipt	calls/H088.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.result
+H089	H	read-receipt	calls/H089.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.admission	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.result
+H090	H	read-receipt	calls/H090.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.admission	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.result
+H091	H	read-receipt	calls/H091.json	reject	MALFORMED_RECEIPT	R1	-	meta.result.admission	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.result
+H092	H	read-receipt	calls/H092.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.result
+H093	H	read-receipt	calls/H093.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.result
+H094	H	read-receipt	calls/H094.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.result
+H095	H	read-receipt	calls/H095.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.result
+H096	H	read-receipt	calls/H096.json	reject	MALFORMED_RECEIPT	R1	-	meta.result	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.result
+H097	H	read-receipt	calls/H097.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure.check	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.failure
+H098	H	read-receipt	calls/H098.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.failure
+H099	H	read-receipt	calls/H099.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure.check	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.failure
+H100	H	read-receipt	calls/H100.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure.check	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.failure
+H101	H	read-receipt	calls/H101.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure.check	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.failure
+H102	H	read-receipt	calls/H102.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.failure
+H103	H	read-receipt	calls/H103.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.failure
+H104	H	read-receipt	calls/H104.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.failure
+H105	H	read-receipt	calls/H105.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.failure
+H106	H	read-receipt	calls/H106.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.failure
+H107	H	read-receipt	calls/H107.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.admission
+H108	H	read-receipt	calls/H108.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.admission
+H109	H	read-receipt	calls/H109.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.admission
+H110	H	read-receipt	calls/H110.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.admission
+H111	H	read-receipt	calls/H111.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission.code	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.admission
+H112	H	read-receipt	calls/H112.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.admission
+H113	H	read-receipt	calls/H113.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.admission
+H114	H	read-receipt	calls/H114.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.admission
+H115	H	read-receipt	calls/H115.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.admission
+H116	H	read-receipt	calls/H116.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.admission
+H117	H	read-receipt	calls/H117.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption.code	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in meta.consumption
+H118	H	read-receipt	calls/H118.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in meta.consumption
+H119	H	read-receipt	calls/H119.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption.code	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in meta.consumption
+H120	H	read-receipt	calls/H120.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption.code	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in meta.consumption
+H121	H	read-receipt	calls/H121.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption.code	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in meta.consumption
+H122	H	read-receipt	calls/H122.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in meta.consumption
+H123	H	read-receipt	calls/H123.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in meta.consumption
+H124	H	read-receipt	calls/H124.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in meta.consumption
+H125	H	read-receipt	calls/H125.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in meta.consumption
+H126	H	read-receipt	calls/H126.json	reject	MALFORMED_RECEIPT	R1	-	meta.consumption	no	-	ext	[C0C1R0R1-constructs] receipt meta-extra-row in meta.consumption
+H127	H	read-receipt	calls/H127.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons.reason	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in table.reasons
+H128	H	read-receipt	calls/H128.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in table.reasons
+H129	H	read-receipt	calls/H129.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons.reason	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in table.reasons
+H130	H	read-receipt	calls/H130.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons.reason	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in table.reasons
+H131	H	read-receipt	calls/H131.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons.reason	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in table.reasons
+H132	H	read-receipt	calls/H132.json	reject	MALFORMED_RECEIPT	R0	-	canonical_form	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in table.reasons
+H133	H	read-receipt	calls/H133.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in table.reasons
+H134	H	read-receipt	calls/H134.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in table.reasons
+H135	H	read-receipt	calls/H135.json	reject	MALFORMED_RECEIPT	R1	-	table.reasons	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in table.reasons
+H136	H	read-receipt	calls/H136.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized.entry	no	-	ext	[C0C1R0R1-constructs] receipt repeated-column in table.unrecognized
+H137	H	read-receipt	calls/H137.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized	no	-	ext	[C0C1R0R1-constructs] receipt summary-row in table.unrecognized
+H138	H	read-receipt	calls/H138.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized.entry	no	-	ext	[C0C1R0R1-constructs] receipt typed-column in table.unrecognized
+H139	H	read-receipt	calls/H139.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized.entry	no	-	ext	[C0C1R0R1-constructs] receipt computed-column in table.unrecognized
+H140	H	read-receipt	calls/H140.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized.entry	no	-	ext	[C0C1R0R1-constructs] receipt reference-cell in table.unrecognized
+H141	H	read-receipt	calls/H141.json	reject	MALFORMED_RECEIPT	R0	-	document	no	-	ext	[C0C1R0R1-constructs] receipt missing-column in table.unrecognized
+H142	H	read-receipt	calls/H142.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized	no	-	ext	[C0C1R0R1-constructs] receipt extra-column in table.unrecognized
+H143	H	read-receipt	calls/H143.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized	no	-	ext	[C0C1R0R1-constructs] receipt missing-block in table.unrecognized
+H144	H	read-receipt	calls/H144.json	reject	MALFORMED_RECEIPT	R1	-	table.unrecognized	no	-	ext	[C0C1R0R1-constructs] receipt duplicate-block in table.unrecognized
+H145	H	read-policy	calls/H145.json	reject	MALFORMED_POLICY	R4	-	meta.policy.policy_spec	no	-	ext	[C0C1R0R1-constructs] policy repeated-column in meta.policy
+H146	H	read-policy	calls/H146.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy summary-row in meta.policy
+H147	H	read-policy	calls/H147.json	reject	MALFORMED_POLICY	R4	-	meta.policy.policy_spec	no	-	ext	[C0C1R0R1-constructs] policy typed-column in meta.policy
+H148	H	read-policy	calls/H148.json	reject	MALFORMED_POLICY	R4	-	meta.policy.policy_spec	no	-	ext	[C0C1R0R1-constructs] policy computed-column in meta.policy
+H149	H	read-policy	calls/H149.json	reject	MALFORMED_POLICY	R4	-	meta.policy.policy_spec	no	-	ext	[C0C1R0R1-constructs] policy reference-cell in meta.policy
+H150	H	read-policy	calls/H150.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy missing-column in meta.policy
+H151	H	read-policy	calls/H151.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy extra-column in meta.policy
+H152	H	read-policy	calls/H152.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy missing-block in meta.policy
+H153	H	read-policy	calls/H153.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy duplicate-block in meta.policy
+H154	H	read-policy	calls/H154.json	reject	MALFORMED_POLICY	R4	-	meta.policy	no	-	ext	[C0C1R0R1-constructs] policy meta-extra-row in meta.policy
+H155	H	read-policy	calls/H155.json	reject	MALFORMED_POLICY	R4	-	table.verifiers.verifier	no	-	ext	[C0C1R0R1-constructs] policy repeated-column in table.verifiers
+H156	H	read-policy	calls/H156.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	no	-	ext	[C0C1R0R1-constructs] policy summary-row in table.verifiers
+H157	H	read-policy	calls/H157.json	reject	MALFORMED_POLICY	R4	-	table.verifiers.verifier	no	-	ext	[C0C1R0R1-constructs] policy typed-column in table.verifiers
+H158	H	read-policy	calls/H158.json	reject	MALFORMED_POLICY	R4	-	table.verifiers.verifier	no	-	ext	[C0C1R0R1-constructs] policy computed-column in table.verifiers
+H159	H	read-policy	calls/H159.json	reject	MALFORMED_POLICY	R4	-	table.verifiers.verifier	no	-	ext	[C0C1R0R1-constructs] policy reference-cell in table.verifiers
+H160	H	read-policy	calls/H160.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	no	-	ext	[C0C1R0R1-constructs] policy missing-column in table.verifiers
+H161	H	read-policy	calls/H161.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	no	-	ext	[C0C1R0R1-constructs] policy extra-column in table.verifiers
+H162	H	read-policy	calls/H162.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	no	-	ext	[C0C1R0R1-constructs] policy missing-block in table.verifiers
+H163	H	read-policy	calls/H163.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	no	-	ext	[C0C1R0R1-constructs] policy duplicate-block in table.verifiers
+H164	H	read-policy	calls/H164.json	reject	MALFORMED_POLICY	R4	-	table.core_commits.core_commit	no	-	ext	[C0C1R0R1-constructs] policy repeated-column in table.core_commits
+H165	H	read-policy	calls/H165.json	reject	MALFORMED_POLICY	R4	-	table.core_commits	no	-	ext	[C0C1R0R1-constructs] policy summary-row in table.core_commits
+H166	H	read-policy	calls/H166.json	reject	MALFORMED_POLICY	R4	-	table.core_commits.core_commit	no	-	ext	[C0C1R0R1-constructs] policy typed-column in table.core_commits
+H167	H	read-policy	calls/H167.json	reject	MALFORMED_POLICY	R4	-	table.core_commits.core_commit	no	-	ext	[C0C1R0R1-constructs] policy computed-column in table.core_commits
+H168	H	read-policy	calls/H168.json	reject	MALFORMED_POLICY	R4	-	table.core_commits.core_commit	no	-	ext	[C0C1R0R1-constructs] policy reference-cell in table.core_commits
+H169	H	read-policy	calls/H169.json	reject	MALFORMED_POLICY	R4	-	canonical_form	no	-	ext	[C0C1R0R1-constructs] policy missing-column in table.core_commits
+H170	H	read-policy	calls/H170.json	reject	MALFORMED_POLICY	R4	-	table.core_commits	no	-	ext	[C0C1R0R1-constructs] policy extra-column in table.core_commits
+H171	H	read-policy	calls/H171.json	reject	MALFORMED_POLICY	R4	-	table.core_commits	no	-	ext	[C0C1R0R1-constructs] policy missing-block in table.core_commits
+H172	H	read-policy	calls/H172.json	reject	MALFORMED_POLICY	R4	-	table.core_commits	no	-	ext	[C0C1R0R1-constructs] policy duplicate-block in table.core_commits
+H173	H	read-policy	calls/H173.json	reject	MALFORMED_POLICY	R4	-	table.profiles.profile_sha256	no	-	ext	[C0C1R0R1-constructs] policy repeated-column in table.profiles
+H174	H	read-policy	calls/H174.json	reject	MALFORMED_POLICY	R4	-	table.profiles	no	-	ext	[C0C1R0R1-constructs] policy summary-row in table.profiles
+H175	H	read-policy	calls/H175.json	reject	MALFORMED_POLICY	R4	-	table.profiles.profile_sha256	no	-	ext	[C0C1R0R1-constructs] policy typed-column in table.profiles
+H176	H	read-policy	calls/H176.json	reject	MALFORMED_POLICY	R4	-	table.profiles.profile_sha256	no	-	ext	[C0C1R0R1-constructs] policy computed-column in table.profiles
+H177	H	read-policy	calls/H177.json	reject	MALFORMED_POLICY	R4	-	table.profiles.profile_sha256	no	-	ext	[C0C1R0R1-constructs] policy reference-cell in table.profiles
+H178	H	read-policy	calls/H178.json	reject	MALFORMED_POLICY	R4	-	document	no	-	ext	[C0C1R0R1-constructs] policy missing-column in table.profiles
+H179	H	read-policy	calls/H179.json	reject	MALFORMED_POLICY	R4	-	table.profiles	no	-	ext	[C0C1R0R1-constructs] policy extra-column in table.profiles
+H180	H	read-policy	calls/H180.json	reject	MALFORMED_POLICY	R4	-	table.profiles	no	-	ext	[C0C1R0R1-constructs] policy missing-block in table.profiles
+H181	H	read-policy	calls/H181.json	reject	MALFORMED_POLICY	R4	-	table.profiles	no	-	ext	[C0C1R0R1-constructs] policy duplicate-block in table.profiles
+H182	H	read-policy	calls/H182.json	reject	MALFORMED_POLICY	R4	-	table.runtime.runtime_ison_graph	no	-	ext	[C0C1R0R1-constructs] policy repeated-column in table.runtime
+H183	H	read-policy	calls/H183.json	reject	MALFORMED_POLICY	R4	-	table.runtime	no	-	ext	[C0C1R0R1-constructs] policy summary-row in table.runtime
+H184	H	read-policy	calls/H184.json	reject	MALFORMED_POLICY	R4	-	table.runtime.runtime_ison_graph	no	-	ext	[C0C1R0R1-constructs] policy typed-column in table.runtime
+H185	H	read-policy	calls/H185.json	reject	MALFORMED_POLICY	R4	-	table.runtime.runtime_ison_graph	no	-	ext	[C0C1R0R1-constructs] policy computed-column in table.runtime
+H186	H	read-policy	calls/H186.json	reject	MALFORMED_POLICY	R4	-	table.runtime.runtime_ison_graph	no	-	ext	[C0C1R0R1-constructs] policy reference-cell in table.runtime
+H187	H	read-policy	calls/H187.json	reject	MALFORMED_POLICY	R4	-	table.runtime	no	-	ext	[C0C1R0R1-constructs] policy missing-column in table.runtime
+H188	H	read-policy	calls/H188.json	reject	MALFORMED_POLICY	R4	-	table.runtime	no	-	ext	[C0C1R0R1-constructs] policy extra-column in table.runtime
+H189	H	read-policy	calls/H189.json	reject	MALFORMED_POLICY	R4	-	table.runtime	no	-	ext	[C0C1R0R1-constructs] policy missing-block in table.runtime
+H190	H	read-policy	calls/H190.json	reject	MALFORMED_POLICY	R4	-	table.runtime	no	-	ext	[C0C1R0R1-constructs] policy duplicate-block in table.runtime
+H191	H	read-hints	calls/H191.json	reject	MALFORMED_CONSUMPTION	C1	-	table.zz	no	-	ext	[constructs] igdc unexpected block
+H192	H	read-hints	calls/H192.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.selectable	no	-	ext	[booleans] nodes.selectable bare true
+H193	H	read-hints	calls/H193.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.selectable	no	-	ext	[booleans] nodes.selectable bare false
+H194	H	read-hints	calls/H194.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.focusable	no	-	ext	[booleans] nodes.focusable bare true
+H195	H	read-hints	calls/H195.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.focusable	no	-	ext	[booleans] nodes.focusable bare false
+H196	H	read-hints	calls/H196.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.expandable	no	-	ext	[booleans] nodes.expandable bare true
+H197	H	read-hints	calls/H197.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.expandable	no	-	ext	[booleans] nodes.expandable bare false
+H198	H	read-hints	calls/H198.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.drilldown	no	-	ext	[booleans] nodes.drilldown bare true
+H199	H	read-hints	calls/H199.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.drilldown	no	-	ext	[booleans] nodes.drilldown bare false
+H200	H	read-hints	calls/H200.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.layout_anchor	no	-	ext	[booleans] nodes.layout_anchor bare true
+H201	H	read-hints	calls/H201.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.layout_anchor	no	-	ext	[booleans] nodes.layout_anchor bare false
+H202	H	read-hints	calls/H202.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.selectable	no	-	ext	[booleans] edges.selectable bare true
+H203	H	read-hints	calls/H203.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.focusable	no	-	ext	[booleans] edges.focusable bare true
+H204	H	read-hints	calls/H204.json	reject	MALFORMED_CONSUMPTION	C1	-	table.groups.region.collapsed	no	-	ext	[booleans] groups.collapsed bare false
+H205	H	read-hints	calls/H205.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.target_directed	no	-	ext	[booleans] meta.igdc.target_directed bare
+H206	H	read-hints	calls/H206.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.target_multigraph	no	-	ext	[booleans] meta.igdc.target_multigraph bare
+H207	H	read-policy	calls/H207.json	reject	MALFORMED_POLICY	R4	-	meta.policy.require_admission	no	-	ext	[booleans] policy require_admission bare true
+H208	H	read-policy	calls/H208.json	reject	MALFORMED_POLICY	R4	-	meta.policy.require_full_resolution	no	-	ext	[booleans] policy require_full_resolution bare true
+H209	H	read-hints	calls/H209.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.selectable	no	-	ext	[booleans] nodes.selectable token TRUE
+H210	H	read-hints	calls/H210.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '1e3' canonical spelling
+H211	H	read-hints	calls/H211.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '1e3' other spelling (bare)
+H212	H	read-hints	calls/H212.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '+5' canonical spelling
+H213	H	read-hints	calls/H213.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '+5' other spelling (bare)
+H214	H	read-hints	calls/H214.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label 'inf' canonical spelling
+H215	H	read-hints	calls/H215.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label 'inf' other spelling (bare)
+H216	H	read-hints	calls/H216.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label 'nan' canonical spelling
+H217	H	read-hints	calls/H217.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label 'nan' other spelling (bare)
+H218	H	read-hints	calls/H218.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label 'Infinity' canonical spelling
+H219	H	read-hints	calls/H219.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label 'Infinity' other spelling (bare)
+H220	H	read-hints	calls/H220.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '.5' canonical spelling
+H221	H	read-hints	calls/H221.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '.5' other spelling (bare)
+H222	H	read-hints	calls/H222.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '5.' canonical spelling
+H223	H	read-hints	calls/H223.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '5.' other spelling (bare)
+H224	H	read-hints	calls/H224.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '1_0' canonical spelling
+H225	H	read-hints	calls/H225.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '1_0' other spelling (bare)
+H226	H	read-hints	calls/H226.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '1E5' canonical spelling
+H227	H	read-hints	calls/H227.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '1E5' other spelling (bare)
+H228	H	read-hints	calls/H228.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\u0661' canonical spelling
+H229	H	read-hints	calls/H229.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\u0661' other spelling (bare)
+H230	H	read-hints	calls/H230.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\uff11' canonical spelling
+H231	H	read-hints	calls/H231.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\uff11' other spelling (bare)
+H232	H	read-hints	calls/H232.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\U00010d40' canonical spelling
+H233	H	read-hints	calls/H233.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\U00010d40' other spelling (quoted)
+H234	H	read-hints	calls/H234.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\U0001ccf0' canonical spelling
+H235	H	read-hints	calls/H235.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\U0001ccf0' other spelling (quoted)
+H236	H	read-hints	calls/H236.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\U0001e5f1' canonical spelling
+H237	H	read-hints	calls/H237.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\U0001e5f1' other spelling (quoted)
+H238	H	read-hints	calls/H238.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '1\\U00010d40' canonical spelling
+H239	H	read-hints	calls/H239.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '1\\U00010d40' other spelling (quoted)
+H240	H	read-hints	calls/H240.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '1_000' canonical spelling
+H241	H	read-hints	calls/H241.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '1_000' other spelling (bare)
+H242	H	read-hints	calls/H242.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '-0' canonical spelling
+H243	H	read-hints	calls/H243.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '-0' other spelling (bare)
+H244	H	read-hints	calls/H244.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '007' canonical spelling
+H245	H	read-hints	calls/H245.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '007' other spelling (bare)
+H246	H	read-hints	calls/H246.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '0x10' canonical spelling
+H247	H	read-hints	calls/H247.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '0x10' other spelling (quoted)
+H248	H	read-hints	calls/H248.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label 'Reference(u:7)' canonical spelling
+H249	H	read-hints	calls/H249.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label 'Reference(u:7)' other spelling (quoted)
+H250	H	read-hints	calls/H250.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\x1c' canonical spelling
+H251	H	read-hints	calls/H251.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\x1c' other spelling (quoted)
+H252	H	read-hints	calls/H252.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\x1f' canonical spelling
+H253	H	read-hints	calls/H253.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\x1f' other spelling (quoted)
+H254	H	read-hints	calls/H254.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\x1c9' canonical spelling
+H255	H	read-hints	calls/H255.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\x1c9' other spelling (quoted)
+H256	H	read-hints	calls/H256.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\x85' canonical spelling
+H257	H	read-hints	calls/H257.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\x85' other spelling (bare)
+H258	H	read-hints	calls/H258.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\xa0' canonical spelling
+H259	H	read-hints	calls/H259.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\xa0' other spelling (bare)
+H260	H	read-hints	calls/H260.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\u2028' canonical spelling
+H261	H	read-hints	calls/H261.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\u2028' other spelling (bare)
+H262	H	read-hints	calls/H262.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '\\u30009' canonical spelling
+H263	H	read-hints	calls/H263.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '\\u30009' other spelling (bare)
+H264	H	read-hints	calls/H264.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.label '9\\x0b' canonical spelling
+H265	H	read-hints	calls/H265.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.label '9\\x0b' other spelling (bare)
+H266	H	read-hints	calls/H266.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.badge '+5' canonical spelling
+H267	H	read-hints	calls/H267.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.badge '+5' other spelling (bare)
+H268	H	read-hints	calls/H268.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.a11y_text '+5' canonical spelling
+H269	H	read-hints	calls/H269.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.a11y_text '+5' other spelling (bare)
+H270	H	read-hints	calls/H270.json	ok	-	-	-	-	no	-	ext	[quoting] groups.label '+5' canonical spelling
+H271	H	read-hints	calls/H271.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] groups.label '+5' other spelling (bare)
+H272	H	read-hints	calls/H272.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.badge '\\u0661' canonical spelling
+H273	H	read-hints	calls/H273.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.badge '\\u0661' other spelling (bare)
+H274	H	read-hints	calls/H274.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.a11y_text '\\u0661' canonical spelling
+H275	H	read-hints	calls/H275.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.a11y_text '\\u0661' other spelling (bare)
+H276	H	read-hints	calls/H276.json	ok	-	-	-	-	no	-	ext	[quoting] groups.label '\\u0661' canonical spelling
+H277	H	read-hints	calls/H277.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] groups.label '\\u0661' other spelling (bare)
+H278	H	read-hints	calls/H278.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.badge '\\U00010d40' canonical spelling
+H279	H	read-hints	calls/H279.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.badge '\\U00010d40' other spelling (quoted)
+H280	H	read-hints	calls/H280.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.a11y_text '\\U00010d40' canonical spelling
+H281	H	read-hints	calls/H281.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.a11y_text '\\U00010d40' other spelling (quoted)
+H282	H	read-hints	calls/H282.json	ok	-	-	-	-	no	-	ext	[quoting] groups.label '\\U00010d40' canonical spelling
+H283	H	read-hints	calls/H283.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] groups.label '\\U00010d40' other spelling (quoted)
+H284	H	read-hints	calls/H284.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.badge '1_0' canonical spelling
+H285	H	read-hints	calls/H285.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.badge '1_0' other spelling (bare)
+H286	H	read-hints	calls/H286.json	ok	-	-	-	-	no	-	ext	[quoting] nodes.a11y_text '1_0' canonical spelling
+H287	H	read-hints	calls/H287.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] nodes.a11y_text '1_0' other spelling (bare)
+H288	H	read-hints	calls/H288.json	ok	-	-	-	-	no	-	ext	[quoting] groups.label '1_0' canonical spelling
+H289	H	read-hints	calls/H289.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[quoting] groups.label '1_0' other spelling (bare)
+H290	H	read-hints	calls/H290.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 0
+H291	H	read-hints	calls/H291.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 1
+H292	H	read-hints	calls/H292.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 1.0
+H293	H	read-hints	calls/H293.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 0.0
+H294	H	read-hints	calls/H294.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 0.5
+H295	H	read-hints	calls/H295.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token 0.0001
+H296	H	read-hints	calls/H296.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 0.00001
+H297	H	read-hints	calls/H297.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 0.10
+H298	H	read-hints	calls/H298.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.magnitude	no	-	ext	[numbers] nodes.magnitude token 1.5
+H299	H	read-hints	calls/H299.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.magnitude token -0.0
+H300	H	read-hints	calls/H300.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token -0
+H301	H	read-hints	calls/H301.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 1e-05
+H302	H	read-hints	calls/H302.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 9.999999999999999e-05
+H303	H	read-hints	calls/H303.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 0.00009999999999999999
+H304	H	read-hints	calls/H304.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.magnitude	no	-	ext	[numbers] nodes.magnitude token 1000000000000000.0
+H305	H	read-hints	calls/H305.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.magnitude token 10000000000000000.0
+H306	H	read-hints	calls/H306.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.magnitude	no	-	ext	[numbers] nodes.magnitude token "0.8"
+H307	H	read-hints	calls/H307.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.magnitude	no	-	ext	[numbers] nodes.magnitude token true
+H308	H	read-hints	calls/H308.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.lod_min token 1024 (4 chars)
+H309	H	read-hints	calls/H309.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[numbers] nodes.lod_min token 1025 (4 chars)
+H310	H	read-hints	calls/H310.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[numbers] nodes.lod_min token -0 (2 chars)
+H311	H	read-hints	calls/H311.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[numbers] nodes.lod_min token -1 (2 chars)
+H312	H	read-hints	calls/H312.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[numbers] nodes.lod_min token "5" (3 chars)
+H313	H	read-hints	calls/H313.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[numbers] nodes.lod_min token 100000000000... (4300 chars)
+H314	H	read-hints	calls/H314.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[numbers] nodes.lod_min token 100000000000... (4301 chars)
+H315	H	read-hints	calls/H315.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[numbers] nodes.lod_min token 1.0 (3 chars)
+H316	H	read-hints	calls/H316.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.layout_rank 9007199254740991
+H317	H	read-hints	calls/H317.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.temporal_order 9007199254740991
+H318	H	read-hints	calls/H318.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.layout_rank 9007199254740992
+H319	H	read-hints	calls/H319.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.temporal_order 9007199254740992
+H320	H	read-hints	calls/H320.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.layout_rank 9007199254740993
+H321	H	read-hints	calls/H321.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.temporal_order 9007199254740993
+H322	H	read-hints	calls/H322.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.layout_rank 9223372036854775807
+H323	H	read-hints	calls/H323.json	ok	-	-	-	-	no	-	ext	[numbers] nodes.temporal_order 9223372036854775807
+H324	H	read-hints	calls/H324.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.layout_rank	no	-	ext	[numbers] nodes.layout_rank 9223372036854775808
+H325	H	read-hints	calls/H325.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.temporal_order	no	-	ext	[numbers] nodes.temporal_order 9223372036854775808
+H326	H	read-hints	calls/H326.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.layout_rank	no	-	ext	[numbers] nodes.layout_rank -1
+H327	H	read-hints	calls/H327.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.temporal_order	no	-	ext	[numbers] nodes.temporal_order -1
+H328	H	read-hints	calls/H328.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:٣.node_id	no	-	ext	[ids] nodes.node_id 'i:\\u0663' (3 chars)
+H329	H	read-hints	calls/H329.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:１.node_id	no	-	ext	[ids] nodes.node_id 'i:\\uff11' (3 chars)
+H330	H	read-hints	calls/H330.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:+5.node_id	no	-	ext	[ids] nodes.node_id 'i:+5' (4 chars)
+H331	H	read-hints	calls/H331.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:-0.node_id	no	-	ext	[ids] nodes.node_id 'i:-0' (4 chars)
+H332	H	read-hints	calls/H332.json	ok	-	-	-	-	no	-	ext	[ids] nodes.node_id 's:' (2 chars)
+H333	H	read-hints	calls/H333.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:I:1.node_id	no	-	ext	[ids] nodes.node_id 'I:1' (3 chars)
+H334	H	read-hints	calls/H334.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:s1.node_id	no	-	ext	[ids] nodes.node_id 's1' (2 chars)
+H335	H	read-hints	calls/H335.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:x:1.node_id	no	-	ext	[ids] nodes.node_id 'x:1' (3 chars)
+H336	H	read-hints	calls/H336.json	ok	-	-	-	-	no	-	ext	[ids] nodes.node_id 'i:9223372036854775807' (21 chars)
+H337	H	read-hints	calls/H337.json	ok	-	-	-	-	no	-	ext	[ids] nodes.node_id 'i:-9223372036854775808' (22 chars)
+H338	H	read-hints	calls/H338.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:9223372036854775808.node_id	no	-	ext	[ids] nodes.node_id 'i:9223372036854775808' (21 chars)
+H339	H	read-hints	calls/H339.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:1111111111111111111111111.node_id	no	-	ext	[ids] nodes.node_id 'i:1111111111111111111111111' (27 chars)
+H340	H	read-hints	calls/H340.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.node_id	no	-	ext	[ids] nodes.node_id 'i:11111111111111111111111111' (4302 chars)
+H341	H	read-hints	calls/H341.json	ok	-	-	-	-	no	-	ext	[ids] nodes.node_id 's:\\xe9' (3 chars)
+H342	H	read-hints	calls/H342.json	ok	-	-	-	-	no	-	ext	[ids] nodes.node_id 's:e\\u0301' (4 chars)
+H343	H	read-hints	calls/H343.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:1 .node_id	no	-	ext	[ids] nodes.node_id 'i:1 ' (4 chars)
+H344	H	read-hints	calls/H344.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:1.0.node_id	no	-	ext	[ids] nodes.node_id 'i:1.0' (5 chars)
+H345	H	read-hints	calls/H345.json	reject	INVALID_ADDRESS	C2	-	table.nodes.order:i:11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.node_id	no	-	design	[ids] nodes.node_id i: + 4301 digits; Ext gives ('crash', 'ValueError'); design 5.6 pins this verdict
+H346	H	read-hints	calls/H346.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:7	no	-	ext	[ids] nodes.node_id bare integer 7
+H347	H	read-hints	calls/H347.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges.order:i:1/knows/order:s:s1/0.ordinal	no	-	ext	[ids] edges.ordinal bare integer 0
+H348	H	read-hints	calls/H348.json	ok	-	-	-	-	no	-	ext	[ids] NFC and NFD ids are two nodes
+H349	H	read-hints	calls/H349.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u001cder:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+001C
+H350	H	read-hints	calls/H350.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u001cows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+001C
+H351	H	read-hints	calls/H351.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u001dder:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+001D
+H352	H	read-hints	calls/H352.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u001dows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+001D
+H353	H	read-hints	calls/H353.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u001eder:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+001E
+H354	H	read-hints	calls/H354.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u001eows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+001E
+H355	H	read-hints	calls/H355.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u001fder:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+001F
+H356	H	read-hints	calls/H356.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u001fows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+001F
+H357	H	read-hints	calls/H357.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u0085der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+0085
+H358	H	read-hints	calls/H358.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u0085ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+0085
+H359	H	read-hints	calls/H359.json	ok	-	-	-	-	no	-	ext	[identifiers] nodes.node_type with U+FEFF
+H360	H	read-hints	calls/H360.json	ok	-	-	-	-	no	-	ext	[identifiers] edges.relation with U+FEFF
+H361	H	read-hints	calls/H361.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+00A0
+H362	H	read-hints	calls/H362.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+00A0
+H363	H	read-hints	calls/H363.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or\u2028der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+2028
+H364	H	read-hints	calls/H364.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn\u2028ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+2028
+H365	H	read-hints	calls/H365.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or　der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+3000
+H366	H	read-hints	calls/H366.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn　ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+3000
+H367	H	read-hints	calls/H367.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or|der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+007C
+H368	H	read-hints	calls/H368.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn|ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+007C
+H369	H	read-hints	calls/H369.json	reject	INVALID_ADDRESS	C2	-	table.nodes.or:der:s:s1.node_type	no	-	ext	[identifiers] nodes.node_type with U+003A
+H370	H	read-hints	calls/H370.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:1/kn:ows/order:s:s1/0.relation	no	-	ext	[identifiers] edges.relation with U+003A
+H371	H	read-hints	calls/H371.json	ok	-	-	-	-	no	-	ext	[badge] nodes.badge 16 astral scalars
+H372	H	read-hints	calls/H372.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge 17 astral scalars
+H373	H	read-hints	calls/H373.json	ok	-	-	-	-	no	-	ext	[badge] nodes.badge 16 ASCII
+H374	H	read-hints	calls/H374.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge 17 ASCII
+H375	H	read-hints	calls/H375.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge U+0085
+H376	H	read-hints	calls/H376.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge U+007F
+H377	H	read-hints	calls/H377.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge U+009F
+H378	H	read-hints	calls/H378.json	ok	-	-	-	-	no	-	ext	[badge] nodes.badge U+00A0
+H379	H	read-hints	calls/H379.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.badge	no	-	ext	[badge] nodes.badge empty
+H380	H	read-hints	calls/H380.json	ok	-	-	-	-	no	-	ext	[order] undirected edge s:U+FF5E before s:U+1F600 (UTF-8)
+H381	H	read-hints	calls/H381.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:s:😀/knows/order:s:～/0.source_id	no	-	ext	[order] undirected edge s:U+1F600 before s:U+FF5E
+H382	H	read-hints	calls/H382.json	ok	-	-	-	-	no	-	ext	[order] undirected edge i:2 before i:10
+H383	H	read-hints	calls/H383.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:10/knows/order:i:2/0.source_id	no	-	ext	[order] undirected edge i:10 before i:2
+H384	H	read-hints	calls/H384.json	ok	-	-	-	-	no	-	ext	[order] undirected edge i:-1 before i:0
+H385	H	read-hints	calls/H385.json	ok	-	-	-	-	no	-	ext	[order] undirected edge self-loop
+H386	H	read-hints	calls/H386.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:s:1/knows/order:i:2/0.source_id	no	-	ext	[order] undirected edge string before int
+H387	H	read-hints	calls/H387.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] label ~ (null)
+H388	H	read-hints	calls/H388.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] unknown escape
+H389	H	read-hints	calls/H389.json	ok	-	-	-	-	no	-	ext	[hazard] quoted header look-alike
+H390	H	read-hints	calls/H390.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] bare header look-alike token
+H391	H	read-hints	calls/H391.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.label	no	-	ext	[hazard] empty label
+H392	H	read-hints	calls/H392.json	ok	-	-	-	-	no	-	ext	[hazard] U+2028 inside a token
+H393	H	read-hints	calls/H393.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] inline comment
+H394	H	read-hints	calls/H394.json	ok	-	-	-	-	no	-	ext	[hazard] # inside a token
+H395	H	read-hints	calls/H395.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.label	no	-	ext	[hazard] reference cell
+H396	H	read-hints	calls/H396.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] reference with empty type
+H397	H	read-hints	calls/H397.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[hazard] reference with empty id
+H398	H	read-hints	calls/H398.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] lone colon
+H399	H	read-hints	calls/H399.json	ok	-	-	-	-	no	-	ext	[hazard] TRUE
+H400	H	read-hints	calls/H400.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] bare backslash
+H401	H	read-hints	calls/H401.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] backslash at end of line
+H402	H	read-hints	calls/H402.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] unterminated quote
+H403	H	read-hints	calls/H403.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[hazard] quoted then text
+H404	H	read-hints	calls/H404.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] trailing newline
+H405	H	read-hints	calls/H405.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] two trailing newlines
+H406	H	read-hints	calls/H406.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] CRLF
+H407	H	read-hints	calls/H407.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] CR at end
+H408	H	read-hints	calls/H408.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] BOM
+H409	H	read-hints	calls/H409.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] tab delimiter
+H410	H	read-hints	calls/H410.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] trailing space on a row
+H411	H	read-hints	calls/H411.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] trailing NBSP
+H412	H	read-hints	calls/H412.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] trailing U+001F
+H413	H	read-hints	calls/H413.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] trailing U+0085
+H414	H	read-hints	calls/H414.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.visibility	no	-	ext	[hazard] trailing U+FEFF
+H415	H	read-hints	calls/H415.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:s:s1.a11y_role	no	-	ext	[hazard] leading U+001C on a row
+H416	H	read-hints	calls/H416.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] comment line between rows
+H417	H	read-hints	calls/H417.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[hazard] blank line between rows
+H418	H	read-hints	calls/H418.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] comment line between blocks
+H419	H	read-hints	calls/H419.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] extra blank line between blocks
+H420	H	read-hints	calls/H420.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] quoted field name
+H421	H	read-hints	calls/H421.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] field a:INT
+H422	H	read-hints	calls/H422.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout.stability	no	-	ext	[hazard] field a:int
+H423	H	read-hints	calls/H423.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] field a:
+H424	H	read-hints	calls/H424.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] field a:Σ
+H425	H	read-hints	calls/H425.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] field a:İ
+H426	H	read-hints	calls/H426.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[hazard] field line a b #c
+H427	H	read-hints	calls/H427.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[hazard] dotted field name
+H428	H	read-hints	calls/H428.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] ---x summary start
+H429	H	read-hints	calls/H429.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] rows after a summary
+H430	H	read-hints	calls/H430.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] CR inside a summary line (re-emission alone would pass it)
+H431	H	read-hints	calls/H431.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] CR inside a field name
+H432	H	read-hints	calls/H432.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[hazard] trailing NBSP on a field line
+H433	H	read-hints	calls/H433.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[hazard] trailing U+001F on a field line
+H434	H	read-hints	calls/H434.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.layout	no	-	ext	[hazard] leading U+001C on a field line
+H435	H	read-hints	calls/H435.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] leading spaces on a field line
+H436	H	read-hints	calls/H436.json	reject	MALFORMED_CONSUMPTION	C0	-	document	no	-	ext	[hazard] invalid UTF-8
+H437	H	read-hints	calls/H437.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] unsorted blocks
+H438	H	read-hints	calls/H438.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] unsorted rows
+H439	H	read-hints	calls/H439.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[hazard] unsorted fields
+H440	H	read-hints	calls/H440.json	ok	-	-	-	-	no	-	ext	[row-order] labels U+FF5E / U+1F600 (UTF-8 vs UTF-16): canonical order
+H441	H	read-hints	calls/H441.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[row-order] labels U+FF5E / U+1F600 (UTF-8 vs UTF-16): other order
+H442	H	read-hints	calls/H442.json	ok	-	-	-	-	no	-	ext	[row-order] lod_min 10 / 9 (text order): canonical order
+H443	H	read-hints	calls/H443.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[row-order] lod_min 10 / 9 (text order): other order
+H444	H	read-hints	calls/H444.json	ok	-	-	-	-	no	-	ext	[row-order] magnitude 1.0 / 1 tie (float row-sort key): canonical order
+H445	H	read-hints	calls/H445.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[row-order] magnitude 1.0 / 1 tie (float row-sort key): other order
+H446	H	read-hints	calls/H446.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.label	no	-	ext	[row-order] reference cell keyed by repr: canonical order
+H447	H	read-hints	calls/H447.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[row-order] reference cell keyed by repr: other order
+H448	H	read-hints	calls/H448.json	ok	-	-	-	-	no	-	ext	[row-order] null sorts last: canonical order
+H449	H	read-hints	calls/H449.json	reject	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	ext	[row-order] null sorts last: other order
+H450	H	read-hints	calls/H450.json	reject	DATAMATICS_LIMIT_EXCEEDED	C1	-	max_rows_per_table	yes	-	ext	[multi-fault] table.members missing and table.nodes over row budget 1
+H451	H	read-hints	calls/H451.json	reject	DATAMATICS_LIMIT_EXCEEDED	C1	-	max_rows_per_table	yes	-	ext	[multi-fault] summary in table.edges and table.nodes over row budget 1
+H452	H	read-hints	calls/H452.json	reject	MALFORMED_CONSUMPTION	C1	-	table.edges	yes	-	ext	[multi-fault] summary in table.edges, default budget
+H453	H	read-hints	calls/H453.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes	yes	-	ext	[multi-fault] table.members missing and summary in table.nodes
+H454	H	read-hints	calls/H454.json	reject	MALFORMED_CONSUMPTION	C1	-	table.zz	yes	-	ext	[multi-fault] unexpected block and missing block
+H455	H	read-hints	calls/H455.json	reject	MALFORMED_CONSUMPTION	C1	-	meta.igdc.address_scheme	yes	-	ext	[multi-fault] C1 field rules: meta before rows
+H456	H	read-hints	calls/H456.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.emphasis	yes	-	ext	[multi-fault] C1 field rules: nodes before edges
+H457	H	read-hints	calls/H457.json	reject	MALFORMED_CONSUMPTION	C1	-	table.nodes.order:i:1.lod_min	no	-	ext	[multi-fault] C1: row-key check of a later row versus cell of an earlier row
+H458	H	read-hints	calls/H458.json	reject	TWIN_IDS	C2	-	table.nodes.order:i:7.node_id	yes	-	ext	[multi-fault] C2 interleave: node twin before a later edge INVALID_ADDRESS
+H459	H	read-hints	calls/H459.json	reject	TWIN_IDS	C2	-	table.members.region/order:s:7.node_id	yes	-	ext	[multi-fault] C2 twin across a node row (i:7) and a membership (s:7)
+H460	H	read-hints	calls/H460.json	reject	TWIN_IDS	C2	-	table.edges.order:i:1/knows/order:s:1/0.target_id	yes	-	ext	[multi-fault] C2 twin within one edge row (i:1 -> s:1)
+H461	H	read-hints	calls/H461.json	reject	INVALID_ADDRESS	C2	-	table.edges.order:i:007/knows/order:s:s1/0.source_id	yes	-	ext	[multi-fault] C2: edges before members
+H462	H	read-hints	calls/H462.json	reject	UNRESOLVED_REFERENCE	C3	-	table.groups.a.parent_group_id	yes	-	ext	[multi-fault] C3: file order b, a, both with unknown parents -> reported at a (UTF-8 group order)
+H463	H	read-hints	calls/H463.json	reject	GROUP_CYCLE	C3	-	table.groups.m.parent_group_id	yes	-	ext	[multi-fault] C3: cycle m<->z reached from a, reported at the smallest id of the cycle
+H464	H	read-hints	calls/H464.json	reject	UNRESOLVED_REFERENCE	C3	-	table.members.q/order:1.group_id	yes	-	ext	[multi-fault] C3: unknown member group reported before a cycle
+H465	H	read-hints	calls/H465.json	reject	DATAMATICS_LIMIT_EXCEEDED	C3	-	max_group_depth	yes	-	ext	[multi-fault] C3 depth: chain depth 1 at max_group_depth 0
+H466	H	read-hints	calls/H466.json	ok	-	-	-	-	yes	-	ext	[multi-fault] C3 depth: chain depth 1 at max_group_depth 1
+H467	H	read-receipt	calls/H467.json	reject	RECEIPT_LIMIT_EXCEEDED	R1	-	max_rows_per_table	yes	-	ext	[multi-fault] table.reasons over budget 1, summary in table.unrecognized
+H468	H	read-receipt	calls/H468.json	reject	MALFORMED_RECEIPT	R1	-	meta.admission	yes	-	ext	[multi-fault] table.reasons over budget 1, summary in meta.admission
+H469	H	read-receipt	calls/H469.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject	yes	-	ext	[multi-fault] summaries in meta.admission and meta.subject
+H470	H	read-receipt	calls/H470.json	reject	MALFORMED_RECEIPT	R1	-	meta.failure	yes	-	ext	[multi-fault] summaries in meta.consumption and meta.failure
+H471	H	read-receipt	calls/H471.json	reject	MALFORMED_RECEIPT	R1	-	meta.igar.receipt_spec	yes	-	ext	[multi-fault] R1 field order: receipt_spec before verifier
+H472	H	read-receipt	calls/H472.json	reject	MALFORMED_RECEIPT	R1	-	meta.subject.binding_sha256	yes	-	ext	[multi-fault] R1 field order: subject before verifier
+H473	H	read-receipt	calls/H473.json	reject	INCONSISTENT_RECEIPT	R2	-	meta.result	yes	-	ext	[multi-fault] R2: status table
+H474	H	read-receipt	calls/H474.json	reject	INCONSISTENT_RECEIPT	R2	-	meta.result.consumption	yes	-	ext	[multi-fault] R2: consumption derived without igdc digest
+H475	H	read-policy	calls/H475.json	reject	MALFORMED_POLICY	R4	-	table.profiles	yes	-	ext	[multi-fault] policy: core_commits checked before profiles
+H476	H	read-policy	calls/H476.json	reject	MALFORMED_POLICY	R4	-	table.profiles	yes	-	ext	[multi-fault] policy: non-empty strings of profiles before 40-hex commits
+H477	H	read-policy	calls/H477.json	reject	MALFORMED_POLICY	R4	-	table.core_commits	yes	-	ext	[multi-fault] policy: commit hex before verifiers
+H478	H	read-policy	calls/H478.json	reject	MALFORMED_POLICY	R4	-	table.verifiers	yes	-	ext	[multi-fault] policy: duplicate verifier row
+H479	H	read-policy	calls/H479.json	reject	MALFORMED_POLICY	R4	-	table.runtime	yes	-	ext	[multi-fault] policy: duplicate runtime row
+H480	H	read-pins	calls/H480.json	ok	-	-	-	-	no	-	ext	[pins] base
+H481	H	read-pins	calls/H481.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] requested name missing
+H482	H	read-pins	calls/H482.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] name starts with U+001F
+H483	H	read-pins	calls/H483.json	ok	-	-	-	-	no	-	ext	[pins] name starts with U+FEFF
+H484	H	read-pins	calls/H484.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] name starts with U+00A0
+H485	H	read-pins	calls/H485.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] name starts with U+0085
+H486	H	read-pins	calls/H486.json	ok	-	-	-	-	no	-	ext	[pins] U+001F inside a name
+H487	H	read-pins	calls/H487.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] U+2028 inside a name
+H488	H	read-pins	calls/H488.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] U+000B inside a name
+H489	H	read-pins	calls/H489.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] U+001C inside a name
+H490	H	read-pins	calls/H490.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] duplicated unrequested name
+H491	H	read-pins	calls/H491.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] two final newlines
+H492	H	read-pins	calls/H492.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] binary marker *
+H493	H	read-pins	calls/H493.json	ok	-	-	-	-	no	-	ext	[pins] CRLF lines
+H494	H	read-pins	calls/H494.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] uppercase hex
+H495	H	read-pins	calls/H495.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] one space
+H496	H	read-pins	calls/H496.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] tab separator
+H497	H	read-pins	calls/H497.json	ok	-	-	-	-	no	-	ext	[pins] no final newline
+H498	H	read-pins	calls/H498.json	ok	-	-	-	-	no	-	ext	[pins] empty file, nothing requested
+H499	H	read-pins	calls/H499.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] empty file, one requested
+H500	H	read-pins	calls/H500.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] BOM
+H501	H	read-pins	calls/H501.json	ok	-	-	-	-	no	-	ext	[pins] space inside a name
+H502	H	read-pins	calls/H502.json	ok	-	-	-	-	no	-	ext	[pins] trailing space in name
+H503	H	read-pins	calls/H503.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[pins] invalid UTF-8
+H504	H	read-pins	calls/H504.json	reject	RECEIPT_LIMIT_EXCEEDED	R5	-	max_payload_bytes	no	-	ext	[pins] over the byte budget
+H505	H	build-pins	calls/H505.json	ok	-	-	-	-	no	-	ext	[build-pins] shipped receipts all pinned
+H506	H	build-pins	calls/H506.json	reject	MALFORMED_PINS	R5	-	sha256sums	no	-	ext	[build-pins] a shipped receipt has no pin
+H507	H	build-pins	calls/H507.json	ok	-	-	-	-	no	-	ext	[build-pins] pins for unshipped receipts ignored
+H-ADDR01	H	address	calls/H-ADDR01.json	ok	-	-	-	-	no	expected/H-ADDR01.value.json	ext	[address] tagged:i:7
+H-ADDR02	H	address	calls/H-ADDR02.json	ok	-	-	-	-	no	expected/H-ADDR02.value.json	ext	[address] tagged:s:
+H-ADDR03	H	address	calls/H-ADDR03.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged-lone:d800
+H-ADDR04	H	address	calls/H-ADDR04.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged-lone:dfff
+H-ADDR05	H	address	calls/H-ADDR05.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged:i:-0
+H-ADDR06	H	address	calls/H-ADDR06.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged:i:+5
+H-ADDR07	H	address	calls/H-ADDR07.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged:i:٣
+H-ADDR08	H	address	calls/H-ADDR08.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged:I:7
+H-ADDR09	H	address	calls/H-ADDR09.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged-digits:i:25
+H-ADDR10	H	address	calls/H-ADDR10.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] tagged-digits:i:4300
+H-ADDR11	H	address	calls/H-ADDR11.json	reject	INVALID_ADDRESS	C2	-	-	no	-	design	[address] Ext gives ('crash', 'ValueError'); design 5.6 pins INVALID_ADDRESS C2
+H-ADDR12	H	address	calls/H-ADDR12.json	ok	-	-	-	-	no	expected/H-ADDR12.value.json	ext	[address] int:9223372036854775807
+H-ADDR13	H	address	calls/H-ADDR13.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] int:9223372036854775808
+H-ADDR14	H	address	calls/H-ADDR14.json	ok	-	-	-	-	no	expected/H-ADDR14.value.json	ext	[address] str:7
+H-ADDR15	H	address	calls/H-ADDR15.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] bool:true
+H-ADDR16	H	address	calls/H-ADDR16.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] float:7.0
+H-ADDR17	H	address	calls/H-ADDR17.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] null:
+H-ADDR18	H	address	calls/H-ADDR18.json	reject	INVALID_ADDRESS	C2	-	-	no	-	ext	[address] surrogate:d800
+H-ADDR19	H	address	calls/H-ADDR19.json	ok	-	-	-	-	no	expected/H-ADDR19.value.json	ext	[address] str:
+S01	S	consume	calls/S01.json	enriched	-	-	-	-	no	expected/S01.receipt.json,expected/S01.record.json,expected/S01.scene.json	model	consume ok ok/accessibility-fields
+S02	S	consume	calls/S02.json	enriched	-	-	-	-	no	expected/S02.receipt.json,expected/S02.record.json,expected/S02.scene.json	model	consume ok ok/edge-hints
+S03	S	consume	calls/S03.json	enriched	-	-	-	-	no	expected/S03.receipt.json,expected/S03.record.json,expected/S03.scene.json	model	consume ok ok/empty-datamatics
+S04	S	consume	calls/S04.json	enriched	-	-	-	-	no	expected/S04.receipt.json,expected/S04.record.json,expected/S04.scene.json	model	consume ok ok/empty-hull-group
+S05	S	consume	calls/S05.json	enriched	-	-	-	-	no	expected/S05.receipt.json,expected/S05.record.json,expected/S05.scene.json	model	consume ok ok/groups-members-resolved
+S06	S	consume	calls/S06.json	enriched	-	-	-	-	no	expected/S06.receipt.json,expected/S06.record.json,expected/S06.scene.json	model	consume ok ok/hierarchy-chain
+S07	S	consume	calls/S07.json	enriched	-	-	-	-	no	expected/S07.receipt.json,expected/S07.record.json,expected/S07.scene.json	model	consume ok ok/id-types-distinct
+S08	S	consume	calls/S08.json	enriched	-	-	-	-	no	expected/S08.receipt.json,expected/S08.record.json,expected/S08.scene.json	model	consume ok ok/int-id-ordering-trap
+S09	S	consume	calls/S09.json	throws	INEXACT_NODE_ID	S0	OUT_OF_SAFE_RANGE	-	no	-	model	consume ok ok/int64-extremes
+S10	S	consume	calls/S10.json	enriched	-	-	-	-	no	expected/S10.receipt.json,expected/S10.record.json,expected/S10.scene.json	model	consume ok ok/int64-hint-values
+S11	S	consume	calls/S11.json	throws	MALFORMED_SOURCE	S0	INVALID_BLOCK_NAME	-	no	-	model	consume ok ok/isonl-profile-carried
+S12	S	consume	calls/S12.json	enriched	-	-	-	-	no	expected/S12.receipt.json,expected/S12.record.json,expected/S12.scene.json	model	consume ok ok/layout-intent
+S13	S	consume	calls/S13.json	enriched	-	-	-	-	no	expected/S13.receipt.json,expected/S13.record.json,expected/S13.scene.json	model	consume ok ok/layout-only
+S14	S	consume	calls/S14.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MULTIGRAPH	-	no	-	model	consume ok ok/multigraph-ordinals
+S15	S	consume	calls/S15.json	enriched	-	-	-	-	no	expected/S15.receipt.json,expected/S15.record.json,expected/S15.scene.json	model	consume ok ok/node-hints-full-row
+S16	S	consume	calls/S16.json	enriched	-	-	-	-	no	expected/S16.receipt.json,expected/S16.record.json,expected/S16.scene.json	model	consume ok ok/string-ids-digit-like-and-unicode
+S17	S	consume	calls/S17.json	enriched	-	-	-	-	no	expected/S17.receipt.json,expected/S17.record.json,expected/S17.scene.json	model	consume ok ok/undirected-canonical-endpoints
+S18	S	consume	calls/S18.json	enriched	-	-	-	-	no	expected/S18.receipt.json,expected/S18.record.json,expected/S18.scene.json	model	consume ok ok/x-roles-all-columns
+S19	S	consume	calls/S19.json	enriched	-	-	-	-	no	expected/S19.receipt.json,expected/S19.record.json,expected/S19.scene.json	model	consume ok ok/x-roles-preserved
+S20	S	consume	calls/S20.json	refused	HINT_PROFILE_UNSUPPORTED	B0	SERIALIZATION_PROFILE	meta.igdc.target_serialization_profile	no	-	model	B0 isonl-v1 claim
+S21	S	consume	calls/S21.json	refused	HINT_PROFILE_UNSUPPORTED	B0	MULTIGRAPH	meta.igdc.target_multigraph	no	-	model	B0 multigraph claim
+S22	S	consume	calls/S22.json	refused	HINT_PROFILE_UNSUPPORTED	B0	SERIALIZATION_PROFILE	meta.igdc.target_serialization_profile	no	-	model	B0 both claims: profile first
+S23	S	consume	calls/S23.json	refused	HINT_TARGET_MISMATCH	B1	-	meta.igdc.target_artifact_sha256	no	-	model	B1 hint document for another graph
+S24	S	consume	calls/S24.json	refused	HINT_FACT_MISMATCH	B2	DIRECTED	meta.igdc.target_directed	no	-	model	B2 directed target, hints claim undirected
+S25	S	consume	calls/S25.json	refused	HINT_FACT_MISMATCH	B2	DIRECTED	meta.igdc.target_directed	no	-	model	B2 undirected target, hints claim directed
+S26	S	consume	calls/S26.json	refused	HINT_UNRESOLVED_ADDRESS	B3	NODE	table.nodes.order:i:3	yes	-	model	B3 node row names no scene node
+S27	S	consume	calls/S27.json	refused	HINT_UNRESOLVED_ADDRESS	B3	NODE	table.nodes.order:s:2	yes	-	model	B3 node s:2 where the scene has i:2 (typed equality)
+S28	S	consume	calls/S28.json	refused	HINT_UNRESOLVED_ADDRESS	B3	NODE	table.nodes.Order:i:2	yes	-	model	B3 node type differs
+S29	S	consume	calls/S29.json	refused	HINT_UNRESOLVED_ADDRESS	B3	NODE	table.nodes.order:i:9	yes	-	model	B3 two unresolved nodes: i:9 reported before i:10 (semantic, not file order)
+S30	S	consume	calls/S30.json	refused	HINT_UNRESOLVED_ADDRESS	B3	EDGE	table.edges.order:i:1/knows/order:i:2/0	yes	-	model	B3 edge row names no scene edge
+S31	S	consume	calls/S31.json	refused	HINT_UNRESOLVED_ADDRESS	B3	EDGE	table.edges.order:s:s1/knows/order:i:1/0	yes	-	model	B3 edge reversed
+S32	S	consume	calls/S32.json	refused	HINT_UNRESOLVED_ADDRESS	B3	NODE	table.nodes.order:i:3	yes	-	model	B3 node and edge unresolved: nodes first
+S33	S	consume	calls/S33.json	refused	HINT_UNRESOLVED_ADDRESS	B3	MEMBER	table.members.region/order:i:9	yes	-	model	B3 member names no scene node
+S34	S	consume	calls/S34.json	refused	HINT_UNRESOLVED_ADDRESS	B3	EDGE	table.edges.order:i:1/knows/order:i:2/0	yes	-	model	B3 edge and member unresolved: edges first
+S35	S	consume	calls/S35.json	refused	HINT_RELATION_VIOLATION	B4	COLLAPSE_EXCLUSIVITY	table.members.cluster/order:i:1	no	-	model	B4 collapse exclusivity
+S36	S	consume	calls/S36.json	refused	HINT_RELATION_VIOLATION	B4	COLLAPSE_EXCLUSIVITY	table.members.cluster/order:i:1	no	-	model	B4 collapse plus aggregate
+S37	S	consume	calls/S37.json	refused	HINT_RELATION_VIOLATION	B4	HIERARCHY_CHAIN	table.members.h2/order:s:s1	no	-	model	B4 hierarchy groups not a chain
+S38	S	consume	calls/S38.json	enriched	-	-	-	-	no	expected/S38.receipt.json,expected/S38.record.json,expected/S38.scene.json	model	B4 hierarchy chain (nested) is valid
+S39	S	consume	calls/S39.json	refused	HINT_RELATION_VIOLATION	B4	UNREACHABLE_GROUP	table.groups.lonely	no	-	model	B4 unreachable group (no members, no child with members)
+S40	S	consume	calls/S40.json	refused	HINT_RELATION_VIOLATION	B4	COLLAPSE_EXCLUSIVITY	table.members.cluster/order:i:1	no	-	model	B4 collapse exclusivity and unreachable group: membership rule first
+S41	S	consume	calls/S41.json	refused	HINT_RELATION_VIOLATION	B4	COLLAPSE_EXCLUSIVITY	table.members.cluster/order:i:1	yes	-	model	B4 membership reported at the later key
+S42	S	consume	calls/S42.json	enriched	-	-	-	-	no	expected/S42.receipt.json,expected/S42.record.json,expected/S42.scene.json	model	members in node order, not file order (i:-1, i:2, i:10)
+S43	S	consume	calls/S43.json	refused	HINT_TARGET_MISMATCH	B1	-	meta.igdc.target_artifact_sha256	no	-	model	B1 and B3: B1 first
+S44	S	consume	calls/S44.json	refused	INVALID_ADDRESS	C2	-	table.nodes.order:i:007.node_id	no	-	model	C2 and B1: C2 first
+S45	S	consume	calls/S45.json	refused	RECEIPT_NOT_PINNED	R5	-	receipt	no	-	model	A failure and C0 failure under authorized-only: A first
+S46	S	consume	calls/S46.json	refused	MALFORMED_CONSUMPTION	C0	-	canonical_form	no	-	model	C0 failure under allow-unverified with a failing receipt: C0
+S47	S	consume	calls/S47.json	refused	HINT_TARGET_MISMATCH	B1	-	meta.igdc.target_artifact_sha256	no	-	model	foreign hints, allow-unverified, admission fails (other graph)
+S48	S	consume	calls/S48.json	refused	HINT_TARGET_MISMATCH	B1	-	meta.igdc.target_artifact_sha256	no	-	model	foreign hints, allow-unverified, no admission data
+S49	S	consume	calls/S49.json	refused	HINTS_NOT_AUTHORIZED	A0	NO_RECEIPT	-	no	-	model	foreign hints, authorized-only, no admission data
+S50	S	consume	calls/S50.json	refused	RECEIPT_SUBJECT_MISMATCH	R3	-	meta.subject.target_artifact_sha256	no	-	model	foreign hints, authorized-only, other graph's pinned receipt
+S51	S	consume	calls/S51.json	refused	RECEIPT_NOT_PINNED	R5	-	receipt	no	-	model	foreign hints, authorized-only, other graph's unpinned receipt
+S52	S	consume	calls/S52.json	refused	DATAMATICS_LIMIT_EXCEEDED	C0	-	max_payload_bytes	no	-	model	oversize hints, allow-unverified, no admission
+S53	S	consume	calls/S53.json	refused	DATAMATICS_LIMIT_EXCEEDED	C0	-	max_payload_bytes	no	-	model	oversize hints, allow-unverified, admission data
+S54	S	consume	calls/S54.json	refused	DATAMATICS_LIMIT_EXCEEDED	C0	-	max_payload_bytes	no	-	model	oversize hints, authorized-only, no admission
+S55	S	consume	calls/S55.json	refused	DATAMATICS_LIMIT_EXCEEDED	C0	-	max_payload_bytes	no	-	model	oversize hints, authorized-only, admission data (unpinned)
+S56	S	consume	calls/S56.json	refused	DATAMATICS_LIMIT_EXCEEDED	C0	-	max_payload_bytes	no	-	model	oversize hints, authorized-only, admission data (pinned)
+S57	S	consume	calls/S57.json	enriched	-	-	-	-	no	expected/S57.receipt.json,expected/S57.record.json,expected/S57.scene.json	model	hints exactly at the byte budget pass step H
+S58	S	consume	calls/S58.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MULTIGRAPH	-	no	-	model	S0 before H: V1a-rejected source with oversize hints
+S59	S	consume	calls/S59.json	throws	MALFORMED_SOURCE	S0	INVALID_BLOCK_NAME	-	no	-	model	S0 before A0: V1a-rejected source under authorized-only
+S60	S	consume	calls/S60.json	refused	DATAMATICS_LIMIT_EXCEEDED	C1	-	max_rows_per_table	no	-	model	C1 row budget from host limits
+S61	S	consume	calls/S61.json	refused	DATAMATICS_LIMIT_EXCEEDED	C3	-	max_group_depth	no	-	model	C3 depth from host limits
+A01	A	consume	calls/A01.json	enriched	-	-	-	-	no	expected/A01.receipt.json,expected/A01.record.json,expected/A01.scene.json	model	pinned, bound, policy-fit -> authorized, verified (scene = Appendix B)
+A02	A	consume	calls/A02.json	enriched	-	-	-	-	no	expected/A02.receipt.json,expected/A02.record.json,expected/A02.scene.json	model	pins:other -> not_authorized R5
+A03	A	consume	calls/A03.json	enriched	-	-	-	-	no	expected/A03.receipt.json,expected/A03.record.json,expected/A03.scene.json	model	pins:empty -> not_authorized R5
+A04	A	consume	calls/A04.json	enriched	-	-	-	-	no	expected/A04.receipt.json,expected/A04.record.json,expected/A04.scene.json	model	subject: binding differs -> R3
+A05	A	consume	calls/A05.json	enriched	-	-	-	-	no	expected/A05.receipt.json,expected/A05.record.json,expected/A05.scene.json	model	policy: profile not accepted -> R4
+A06	A	consume	calls/A06.json	enriched	-	-	-	-	no	expected/A06.receipt.json,expected/A06.record.json,expected/A06.scene.json	model	policy: verifier not accepted -> R4
+A07	A	consume	calls/A07.json	enriched	-	-	-	-	no	expected/A07.receipt.json,expected/A07.record.json,expected/A07.scene.json	model	no admission data -> not_supplied
+A08	A	consume	calls/A08.json	enriched	-	-	-	-	no	expected/A08.receipt.json,expected/A08.record.json,expected/A08.scene.json	model	pinned rejection receipt -> R3 (names no hint document)
+A09	A	consume	calls/A09.json	enriched	-	-	-	-	no	expected/A09.receipt.json,expected/A09.record.json,expected/A09.scene.json	model	pinned receipt that names no hint document -> R3
+A10	A	consume	calls/A10.json	enriched	-	-	-	-	no	expected/A10.receipt.json,expected/A10.record.json,expected/A10.scene.json	model	unpinned garbage receipt -> R5 (never parsed)
+A11	A	consume	calls/A11.json	enriched	-	-	-	-	no	expected/A11.receipt.json,expected/A11.record.json,expected/A11.scene.json	model	pinned garbage receipt -> R0
+A12	A	consume	calls/A12.json	enriched	-	-	-	-	no	expected/A12.receipt.json,expected/A12.record.json,expected/A12.scene.json	model	subject: payload differs -> R3
+A13	A	consume	calls/A13.json	enriched	-	-	-	-	no	expected/A13.receipt.json,expected/A13.record.json,expected/A13.scene.json	model	authorized-only, pinned and fit -> verified
+A14	A	consume	calls/A14.json	refused	RECEIPT_NOT_PINNED	R5	-	receipt	no	-	model	authorized-only, pins:other -> refused R5
+A15	A	consume	calls/A15.json	refused	RECEIPT_POLICY_UNSATISFIED	R4	-	meta.verifier.profile_sha256	no	-	model	authorized-only, profile not accepted -> refused R4
+A16	A	consume	calls/A16.json	refused	RECEIPT_SUBJECT_MISMATCH	R3	-	meta.subject.igdc_sha256	no	-	model	authorized-only, receipt names no hint document -> refused R3
+A17	A	consume	calls/A17.json	refused	HINTS_NOT_AUTHORIZED	A0	NO_RECEIPT	-	no	-	model	authorized-only, no admission data -> A0
+A18	A	consume	calls/A18.json	refused	RECEIPT_SUBJECT_MISMATCH	R3	-	meta.subject.igdc_sha256	no	-	model	authorized-only, pinned rejection receipt -> refused R3
+A19	A	consume	calls/A19.json	refused	RECEIPT_NOT_PINNED	R5	-	receipt	no	-	model	pins smuggled in the per-input data are ignored (host pins empty) -> refused R5
+A20	A	consume	calls/A20.json	enriched	-	-	-	-	no	expected/A20.receipt.json,expected/A20.record.json,expected/A20.scene.json	model	host pins from igdm-receipts.sha256 (fromSha256Sums) -> verified
+A21	A	api	calls/A21.json	throws	TypeError	-	-	-	no	-	model	verificationLabel on a look-alike object literal -> TypeError
+A22	A	api	calls/A22.json	throws	TypeError	-	-	-	no	-	model	structuredClone of an EnrichmentReceipt, then verificationLabel -> TypeError
+A23	A	api	calls/A23.json	throws	TypeError	-	-	-	no	-	model	JSON.stringify of an IgdmConsumption -> TypeError
+A24	A	api	calls/A24.json	throws	TypeError	-	-	-	no	-	model	JSON.stringify of the TrustedAdmission evidence -> TypeError
+A25	A	api	calls/A25.json	throws	TypeError	-	-	-	no	-	model	a received record with forged admission content is not accepted by verificationLabel -> TypeError
+A26	A	qualify-policy	calls/A26.json	reject	RECEIPT_POLICY_UNSATISFIED	R4	-	meta.result.verification	no	-	model	qualifyPolicy: rejection receipt under the permissive policy -> R4 verification
+A27	A	qualify-policy	calls/A27.json	ok	-	-	-	-	no	-	model	qualifyPolicy: verified receipt under the permissive policy -> ok
+A28	A	qualify-policy	calls/A28.json	reject	RECEIPT_POLICY_UNSATISFIED	R4	-	meta.verifier.resolution	no	-	model	qualifyPolicy: limited resolution under accept -> R4
+C01	C	consume	calls/C01.json	absent	-	-	-	-	no	expected/C01.core.json	frozen	frozen oracle o1-basic: bytes equal the frozen scene
+C02	C	consume	calls/C02.json	absent	-	-	-	-	no	expected/C02.core.json	frozen	frozen oracle o4-undirected: bytes equal the frozen scene
+C03	C	consume	calls/C03.json	throws	INEXACT_NODE_ID	S0	OUT_OF_SAFE_RANGE	-	no	-	frozen	frozen oracle o2 (IGS/1 12: Core TS adapter rejects)
+C04	C	consume	calls/C04.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MULTIGRAPH	-	no	-	frozen	fixture n01-multigraph.source.ison
+C05	C	consume	calls/C05.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MALFORMED_META	-	no	-	frozen	fixture n02-meta-quoted-bool.source.ison
+C06	C	consume	calls/C06.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	UNKNOWN_FORMAT	-	no	-	frozen	fixture n03-meta-unknown-format.source.ison
+C07	C	consume	calls/C07.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MALFORMED_META	-	no	-	frozen	fixture n04-meta-extra-field.source.ison
+C08	C	consume	calls/C08.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	CONTRADICTORY_META	-	no	-	frozen	fixture n05-meta-duplicate-block.source.ison
+C09	C	consume	calls/C09.json	throws	INEXACT_NODE_ID	S0	OUT_OF_SAFE_RANGE	-	no	-	frozen	fixture n06-id-unsafe-neighbours.source.ison
+C10	C	consume	calls/C10.json	throws	INEXACT_NODE_ID	S0	OUT_OF_SAFE_RANGE	-	no	-	frozen	fixture n07-ref-unsafe.source.ison
+C11	C	consume	calls/C11.json	throws	INVALID_NODE_ID	S0	NOT_INT64_OR_STRING	-	no	-	frozen	fixture n08-id-float.source.ison
+C12	C	consume	calls/C12.json	throws	UNDIRECTED_EDGE_CONFLICT	S0	UNVERIFIABLE_PROPERTY_VALUE	-	no	-	frozen	fixture n09-mirror-unsafe-distinct.source.ison
+C13	C	consume	calls/C13.json	throws	UNDIRECTED_EDGE_CONFLICT	S0	UNVERIFIABLE_PROPERTY_VALUE	-	no	-	frozen	fixture n10-mirror-unsafe-identical.source.ison
+C14	C	consume	calls/C14.json	throws	UNDIRECTED_EDGE_CONFLICT	S0	PROPERTY_MISMATCH	-	no	-	frozen	fixture n11-mirror-props-differ.source.ison
+C15	C	consume	calls/C15.json	throws	MALFORMED_SOURCE	S0	INVALID_ENCODING	-	no	-	frozen	fixture n12-bom.source.ison
+C16	C	consume	calls/C16.json	throws	MALFORMED_SOURCE	S0	INVALID_ENCODING	-	no	-	frozen	fixture n13-invalid-utf8.source.ison
+C17	C	consume	calls/C17.json	throws	ID_TWIN	S0	-	-	no	-	frozen	fixture n14-id-twin.source.ison
+C18	C	consume	calls/C18.json	throws	DUPLICATE_EDGE	S0	-	-	no	-	frozen	fixture n15-undirected-same-direction-duplicate.source.ison
+C19	C	consume	calls/C19.json	throws	DUPLICATE_EDGE	S0	-	-	no	-	frozen	fixture n16-undirected-self-loop-duplicate.source.ison
+C20	C	consume	calls/C20.json	throws	DUPLICATE_EDGE	S0	-	-	no	-	frozen	fixture n17-directed-duplicate.source.ison
+C21	C	consume	calls/C21.json	absent	-	-	-	-	no	expected/C21.core.json	frozen	fixture p01-marker-as-property.source.ison accept (bytes from the V1a compile)
+C22	C	consume	calls/C22.json	absent	-	-	-	-	no	expected/C22.core.json	frozen	fixture p02-mirror-equal-props.source.ison accept (bytes from the V1a compile)
+C23	C	consume	calls/C23.json	absent	-	-	-	-	no	expected/C23.core.json	frozen	fixture p03-unsafe-prop-no-mirror.source.ison accept (bytes from the V1a compile)
+C24	C	consume	calls/C24.json	absent	-	-	-	-	no	expected/C24.core.json	frozen	fixture p04-safe-boundaries.source.ison accept (bytes from the V1a compile)
+C25	C	consume	calls/C25.json	absent	-	-	-	-	no	expected/C25.core.json	frozen	fixture p05-numeric-looking-strings.source.ison accept (bytes from the V1a compile)
+C26	C	consume	calls/C26.json	absent	-	-	-	-	no	expected/C26.core.json	frozen	fixture p06-int-vs-string-distinct-types.source.ison accept (bytes from the V1a compile)
+C27	C	consume	calls/C27.json	absent	-	-	-	-	no	expected/C27.core.json	model	IGDC target 2b0bd5b0e74e8e92.ison with no hint document
+C28	C	consume	calls/C28.json	absent	-	-	-	-	no	expected/C28.core.json	model	IGDC target 4d7c3927c9bdabb9.ison with no hint document
+C29	C	consume	calls/C29.json	absent	-	-	-	-	no	expected/C29.core.json	model	IGDC target 58e025bd703f674e.ison with no hint document
+C30	C	consume	calls/C30.json	absent	-	-	-	-	no	expected/C30.core.json	model	IGDC target 95022dd01e7e4483.ison with no hint document
+C31	C	consume	calls/C31.json	throws	UNSUPPORTED_GRAPH_PROFILE	S0	MULTIGRAPH	-	no	-	model	IGDC target 9facbb42cea37a78.ison with no hint document
+C32	C	consume	calls/C32.json	throws	INEXACT_NODE_ID	S0	OUT_OF_SAFE_RANGE	-	no	-	model	IGDC target 9fb532a1c1cca37d.ison with no hint document
+C33	C	consume	calls/C33.json	absent	-	-	-	-	no	expected/C33.core.json	model	IGDC target a4f312b4a1433485.ison with no hint document
+C34	C	consume	calls/C34.json	throws	MALFORMED_SOURCE	S0	INVALID_BLOCK_NAME	-	no	-	model	IGDC target aa979cb95d4555fc.ison with no hint document
+C35	C	consume	calls/C35.json	absent	-	-	-	-	no	expected/C35.core.json	model	IGDC target ce14adf732145aab.ison with no hint document
+C36	C	verify-scene	calls/C36.json	ok	-	-	-	-	no	expected/C36.core.json	model	strip law: verifyEnrichedScene(S01) projection equals the V1a scene
+C37	C	verify-scene	calls/C37.json	ok	-	-	-	-	no	expected/C37.core.json	model	strip law: verifyEnrichedScene(S02) projection equals the V1a scene
+C38	C	verify-scene	calls/C38.json	ok	-	-	-	-	no	expected/C38.core.json	model	strip law: verifyEnrichedScene(S03) projection equals the V1a scene
+C39	C	verify-scene	calls/C39.json	ok	-	-	-	-	no	expected/C39.core.json	model	strip law: verifyEnrichedScene(S04) projection equals the V1a scene
+C40	C	verify-scene	calls/C40.json	ok	-	-	-	-	no	expected/C40.core.json	model	strip law: verifyEnrichedScene(S05) projection equals the V1a scene
+C41	C	verify-scene	calls/C41.json	ok	-	-	-	-	no	expected/C41.core.json	model	strip law: verifyEnrichedScene(S06) projection equals the V1a scene
+C42	C	verify-scene	calls/C42.json	ok	-	-	-	-	no	expected/C42.core.json	model	strip law: verifyEnrichedScene(S07) projection equals the V1a scene
+C43	C	verify-scene	calls/C43.json	ok	-	-	-	-	no	expected/C43.core.json	model	strip law: verifyEnrichedScene(S08) projection equals the V1a scene
+C44	C	verify-scene	calls/C44.json	ok	-	-	-	-	no	expected/C44.core.json	model	strip law: verifyEnrichedScene(S10) projection equals the V1a scene
+C45	C	verify-scene	calls/C45.json	ok	-	-	-	-	no	expected/C45.core.json	model	strip law: verifyEnrichedScene(S12) projection equals the V1a scene
+C46	C	verify-scene	calls/C46.json	ok	-	-	-	-	no	expected/C46.core.json	model	strip law: verifyEnrichedScene(S13) projection equals the V1a scene
+C47	C	verify-scene	calls/C47.json	ok	-	-	-	-	no	expected/C47.core.json	model	strip law: verifyEnrichedScene(S15) projection equals the V1a scene
+C48	C	verify-scene	calls/C48.json	ok	-	-	-	-	no	expected/C48.core.json	model	strip law: verifyEnrichedScene(S16) projection equals the V1a scene
+C49	C	verify-scene	calls/C49.json	ok	-	-	-	-	no	expected/C49.core.json	model	strip law: verifyEnrichedScene(S17) projection equals the V1a scene
+C50	C	verify-scene	calls/C50.json	ok	-	-	-	-	no	expected/C50.core.json	model	strip law: verifyEnrichedScene(S18) projection equals the V1a scene
+C51	C	verify-scene	calls/C51.json	ok	-	-	-	-	no	expected/C51.core.json	model	strip law: verifyEnrichedScene(S19) projection equals the V1a scene
+C52	C	verify-scene	calls/C52.json	ok	-	-	-	-	no	expected/C52.core.json	model	strip law: verifyEnrichedScene(S38) projection equals the V1a scene
+C53	C	verify-scene	calls/C53.json	ok	-	-	-	-	no	expected/C53.core.json	model	strip law: verifyEnrichedScene(S42) projection equals the V1a scene
+C54	C	verify-scene	calls/C54.json	ok	-	-	-	-	no	expected/C54.core.json	model	strip law: verifyEnrichedScene(S57) projection equals the V1a scene
+C55	C	verify-scene	calls/C55.json	ok	-	-	-	-	no	expected/C55.core.json	model	strip law: verifyEnrichedScene(A01) projection equals the V1a scene
+C56	C	verify-scene	calls/C56.json	ok	-	-	-	-	no	expected/C56.core.json	model	strip law: verifyEnrichedScene(A02) projection equals the V1a scene
+C57	C	verify-scene	calls/C57.json	ok	-	-	-	-	no	expected/C57.core.json	model	strip law: verifyEnrichedScene(A03) projection equals the V1a scene
+C58	C	verify-scene	calls/C58.json	ok	-	-	-	-	no	expected/C58.core.json	model	strip law: verifyEnrichedScene(A04) projection equals the V1a scene
+C59	C	verify-scene	calls/C59.json	ok	-	-	-	-	no	expected/C59.core.json	model	strip law: verifyEnrichedScene(A05) projection equals the V1a scene
+C60	C	verify-scene	calls/C60.json	ok	-	-	-	-	no	expected/C60.core.json	model	strip law: verifyEnrichedScene(A06) projection equals the V1a scene
+C61	C	verify-scene	calls/C61.json	ok	-	-	-	-	no	expected/C61.core.json	model	strip law: verifyEnrichedScene(A07) projection equals the V1a scene
+C62	C	verify-scene	calls/C62.json	ok	-	-	-	-	no	expected/C62.core.json	model	strip law: verifyEnrichedScene(A08) projection equals the V1a scene
+C63	C	verify-scene	calls/C63.json	ok	-	-	-	-	no	expected/C63.core.json	model	strip law: verifyEnrichedScene(A09) projection equals the V1a scene
+C64	C	verify-scene	calls/C64.json	ok	-	-	-	-	no	expected/C64.core.json	model	strip law: verifyEnrichedScene(A10) projection equals the V1a scene
+C65	C	verify-scene	calls/C65.json	ok	-	-	-	-	no	expected/C65.core.json	model	strip law: verifyEnrichedScene(A11) projection equals the V1a scene
+C66	C	verify-scene	calls/C66.json	ok	-	-	-	-	no	expected/C66.core.json	model	strip law: verifyEnrichedScene(A12) projection equals the V1a scene
+C67	C	verify-scene	calls/C67.json	ok	-	-	-	-	no	expected/C67.core.json	model	strip law: verifyEnrichedScene(A13) projection equals the V1a scene
+C68	C	verify-scene	calls/C68.json	ok	-	-	-	-	no	expected/C68.core.json	model	strip law: verifyEnrichedScene(A20) projection equals the V1a scene
+V01	V	verify-scene	calls/V01.json	ok	-	-	-	-	no	expected/V01.core.json	model	Appendix B scene verifies; projection = V1a scene
+V02	V	verify-scene	calls/V02.json	reject	INVALID_SCENE	-	SCHEMA	-	no	-	model	extensions not an array (delegated to verifyScene)
+V03	V	verify-scene	calls/V03.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	extensions [] with enrichment fields (delegated)
+V04	V	verify-scene	calls/V04.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	V1a scene with extensions [] (delegated) -> NON_CANONICAL
+V05	V	verify-scene	calls/V05.json	ok	-	-	-	-	no	-	model	V1a scene, no extensions (delegated) -> valid
+V06	V	verify-scene	calls/V06.json	reject	UNSUPPORTED_EXTENSION	-	-	-	no	-	model	extensions [igs-igdm/2]
+V07	V	verify-scene	calls/V07.json	reject	UNSUPPORTED_EXTENSION	-	-	-	no	-	model	two extensions
+V08	V	verify-scene	calls/V08.json	reject	INVALID_SCENE	-	RESERVED_FIELD	-	no	-	model	enrichment fields without extensions (delegated)
+V09	V	verify-scene	calls/V09.json	reject	INVALID_SCENE	-	RESERVED_FIELD	-	no	-	model	badge on an edge
+V10	V	verify-scene	calls/V10.json	reject	INVALID_SCENE	-	RESERVED_FIELD	-	no	-	model	ring on an edge
+V11	V	verify-scene	calls/V11.json	reject	INVALID_SCENE	-	RESERVED_FIELD	-	no	-	model	a11y_role on an edge
+V12	V	verify-scene	calls/V12.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	extra key in EnrichmentRecord
+V13	V	verify-scene	calls/V13.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	x- key in EnrichmentRecord
+V14	V	verify-scene	calls/V14.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	two enrichment records
+V15	V	verify-scene	calls/V15.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	enrichments missing
+V16	V	verify-scene	calls/V16.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	enrichments []
+V17	V	verify-scene	calls/V17.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	enrichment kind IGDM/1
+V18	V	verify-scene	calls/V18.json	reject	INVALID_SCENE	-	INVALID_ENRICHMENT	-	no	-	model	enrichment payload_sha256 upper-case hex
+V19	V	verify-scene	calls/V19.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	rank as a JSON number
+V20	V	verify-scene	calls/V20.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	rank "007"
+V21	V	verify-scene	calls/V21.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	rank 2^63
+V22	V	verify-scene	calls/V22.json	ok	-	-	-	-	no	expected/V22.core.json	model	rank 2^63-1 is valid
+V23	V	verify-scene	calls/V23.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	lod_min 1025
+V24	V	verify-scene	calls/V24.json	ok	-	-	-	-	no	expected/V24.core.json	model	lod_min 1024 is valid
+V25	V	verify-scene	calls/V25.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	role outside ROLE and not x-
+V26	V	verify-scene	calls/V26.json	ok	-	-	-	-	no	expected/V26.core.json	model	role x- token is valid
+V27	V	verify-scene	calls/V27.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	interaction member not boolean
+V28	V	verify-scene	calls/V28.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	interaction key expandable on an edge
+V29	V	verify-scene	calls/V29.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	emphasis outside vocabulary
+V30	V	verify-scene	calls/V30.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	badge 17 scalar values
+V31	V	verify-scene	calls/V31.json	ok	-	-	-	-	no	expected/V31.core.json	model	badge 16 astral scalars is valid
+V32	V	verify-scene	calls/V32.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	display_label empty
+V33	V	verify-scene	calls/V33.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	group intent outside vocabulary
+V34	V	verify-scene	calls/V34.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	group collapsed not boolean
+V35	V	verify-scene	calls/V35.json	reject	INVALID_SCENE	-	INVALID_HINT_VALUE	-	no	-	model	layout direction without family
+V36	V	verify-scene	calls/V36.json	ok	-	-	-	-	no	expected/V36.core.json	model	layout family x- token is valid
+V37	V	verify-scene	calls/V37.json	reject	INVALID_SCENE	-	INVALID_ID	-	no	-	model	member id i:007
+V38	V	verify-scene	calls/V38.json	reject	INVALID_SCENE	-	INVALID_IDENTIFIER	-	no	-	model	member type with a space
+V39	V	verify-scene	calls/V39.json	ok	-	-	-	-	no	expected/V39.core.json	model	x- key in a group is valid
+V40	V	verify-scene	calls/V40.json	ok	-	-	-	-	no	expected/V40.core.json	model	x- key in a layout entry is valid
+V41	V	verify-scene	calls/V41.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	unsorted members
+V42	V	verify-scene	calls/V42.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	unsorted groups
+V43	V	verify-scene	calls/V43.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	interaction {}
+V44	V	verify-scene	calls/V44.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	groups []
+V45	V	verify-scene	calls/V45.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	layout_intent {}
+V46	V	verify-scene	calls/V46.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	layout_intent.nodes []
+V47	V	verify-scene	calls/V47.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	layout entry with only ref
+V48	V	verify-scene	calls/V48.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	unsorted layout entries
+V49	V	verify-scene	calls/V49.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	insignificant whitespace
+V50	V	verify-scene	calls/V50.json	reject	INVALID_SCENE	-	NON_CANONICAL	-	no	-	model	trailing newline
+V51	V	verify-scene	calls/V51.json	ok	-	-	-	-	no	expected/V51.core.json	model	group chain of 65 (depth 64) is valid
+V52	V	verify-scene	calls/V52.json	reject	INVALID_SCENE	-	GROUP_DEPTH	-	no	-	model	group chain of 66 (depth 65)
+V53	V	verify-scene	calls/V53.json	reject	INVALID_SCENE	-	DUPLICATE_GROUP	-	no	-	model	duplicate group id
+V54	V	verify-scene	calls/V54.json	reject	INVALID_SCENE	-	UNKNOWN_PARENT_GROUP	-	no	-	model	unknown parent group
+V55	V	verify-scene	calls/V55.json	reject	INVALID_SCENE	-	GROUP_CYCLE	-	no	-	model	group cycle
+V56	V	verify-scene	calls/V56.json	reject	INVALID_SCENE	-	DANGLING_MEMBER	-	no	-	model	dangling member
+V57	V	verify-scene	calls/V57.json	reject	INVALID_SCENE	-	DANGLING_LAYOUT_NODE	-	no	-	model	dangling layout node
+V58	V	verify-scene	calls/V58.json	reject	INVALID_SCENE	-	DUPLICATE_MEMBER	-	no	-	model	duplicate member
+V59	V	verify-scene	calls/V59.json	reject	INVALID_SCENE	-	DUPLICATE_LAYOUT_NODE	-	no	-	model	duplicate layout node
+V60	V	verify-scene	calls/V60.json	reject	INVALID_SCENE	-	COLLAPSE_EXCLUSIVITY	-	no	-	model	collapse exclusivity
+V61	V	verify-scene	calls/V61.json	reject	INVALID_SCENE	-	HIERARCHY_CHAIN	-	no	-	model	hierarchy chain violated
+V62	V	verify-scene	calls/V62.json	reject	INVALID_SCENE	-	UNREACHABLE_GROUP	-	no	-	model	unreachable group
+V63	V	verify-scene	calls/V63.json	ok	-	-	-	-	no	expected/V63.core.json	model	empty group with a child that has members is reachable
+V64	V	verify-scene	calls/V64.json	reject	INVALID_SCENE	-	LABEL_MISMATCH	-	no	-	model	projection: node label replaced by its display label
+V65	V	verify-scene	calls/V65.json	reject	INVALID_SCENE	-	CATEGORY_MISMATCH	-	no	-	model	projection: category differs from type
+V66	V	verify-scene	calls/V66.json	reject	INVALID_SCENE	-	UNKNOWN_FIELD	-	no	-	model	scene_sha256 key in the scene

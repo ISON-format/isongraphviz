@@ -1,0 +1,5 @@
+{
+ "op": "build-pins",
+ "pins": "inputs/h/H507.sha256",
+ "shipped": []
+}
