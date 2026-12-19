@@ -6,7 +6,7 @@
 # survivor is one of the documented equivalent mutants listed below; anything else fails the run.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ORDER=(scene-core layout-core stable-layout-core lod-core renderer-core renderer-svg display-list renderer-canvas
+ORDER=(scene-core igdm-core layout-core stable-layout-core lod-core renderer-core renderer-svg display-list renderer-canvas
        renderer-webgl cross-check interaction-core a11y-companion export-core bench)
 fail=0
 

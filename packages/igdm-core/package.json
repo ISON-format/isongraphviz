@@ -1,0 +1,23 @@
+{
+  "name": "isongraph-visualize-igdm-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "igs-igdm/1: optional consumption of Ext IGDC/1 hint documents and IGAR/1 receipts into the IGS/1 scene (Route B)",
+  "engines": { "node": ">=22" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "corpus": "node scripts/corpus-check.mjs",
+    "mutants": "node scripts/mutants.mjs",
+    "qualify": "node scripts/qualify.mjs",
+    "differential": "node scripts/differential.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": { "isongraph-visualize-scene-core": "file:../scene-core" },
+  "devDependencies": { "@types/node": "22.20.5", "typescript": "5.9.3", "vitest": "4.1.12" }
+}
