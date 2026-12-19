@@ -1,6 +1,6 @@
 // packages/igdm-core — igs-igdm/1: optional consumption of Ext IGDC/1 hint documents (and IGAR/1 admission receipts) into the IGS/1 scene,
 // Route B (design 39). scene-core is a dependency and does not change.
-export { DEFAULT_IGDM_LIMITS, type IgdmLimits } from "./limits.js";
+export { DEFAULT_IGDM_LIMITS, HOST_DEFAULT_IGDM_LIMITS, type IgdmLimits } from "./limits.js";
 export { IgdmError, type IgdmErrorCode, type IgdmStep } from "./errors.js";
 export type { IsonCell } from "./ison/document.js";
 export { readHintSet, type HintSet } from "./igdc/hints.js";

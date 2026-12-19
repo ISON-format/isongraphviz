@@ -6,7 +6,7 @@ import { IgdmError, type IgdmErrorCode, type IgdmStep } from "./errors.js";
 import { authorizeHints, type TrustedAdmission } from "./igar/authorize.js";
 import { assertPins, assertPolicy, type DeliveryPins, type TrustPolicy } from "./igar/trust.js";
 import { readHintSet } from "./igdc/hints.js";
-import { type IgdmLimits, resolveLimits } from "./limits.js";
+import { HOST_DEFAULT_IGDM_LIMITS, type IgdmLimits, resolveLimits } from "./limits.js";
 import { bindHints, buildEnrichedScene } from "./scene/build.js";
 import { EXTENSION, type EnrichedScene } from "./scene/types.js";
 
@@ -89,7 +89,7 @@ export function createIgdmConsumer(config: IgdmHostConfig): IgdmConsumer {
   assertPins(pins);
   assertPolicy(policy);
   if (presentation !== "authorized-only" && presentation !== "allow-unverified") throw new TypeError('presentation must be "authorized-only" or "allow-unverified" (no default, OD-3)');
-  const host = Object.freeze({ pins, policy, presentation, limits: resolveLimits(limits) });
+  const host = Object.freeze({ pins, policy, presentation, limits: resolveLimits(limits, HOST_DEFAULT_IGDM_LIMITS) });   // OD-15 B: omitted fields from the 8 MiB host default
 
   async function consume(source: Uint8Array, profile: "ison-v1", input: IgdmInput | undefined): Promise<IgdmConsumption> {
     // every input is snapshotted before the first await

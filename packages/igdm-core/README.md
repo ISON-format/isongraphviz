@@ -11,8 +11,8 @@ accessibility overrides, groups (hulls, hierarchies, collapse and aggregate grou
 **DRAFT: implemented and tested, audited once (`reviews/39-implementation-audit.md`, F-01 to F-12 addressed), NOT frozen.**
 
 - Independent oracle corpus `fixtures/oracles-igdm/` (853 rows, digest `e55a27d1…`): **853 / 853** pass (`npm test`, and `npm run corpus` against the built dist).
-- Mutation matrix: design section 11.4 (M01-M45), the oracle's D01-D09 and the audit's X04, X05 (56 mutants), each run against the corpus, then
-  the qualification record, then the package tests: **56 / 56 killed** (`npm run mutants`). Not mutated, by decision: the second canonical checks
+- Mutation matrix: design section 11.4 (M01-M45), the oracle's D01-D09, the audit's X04, X05 and H15 (the OD-15 host default) (57 mutants), each run against the corpus, then
+  the qualification record, then the package tests: **57 / 57 killed** (`npm run mutants`). Not mutated, by decision: the second canonical checks
   of design section 5.4 (`igdc/hints.ts`, `igar/receipt.ts`) are unreachable once C1/R1 pass (the typed model re-emits the parsed document exactly,
   as in Ext); they are kept as defence in depth. M41 and M43 are written for the module-private reader: weakening only the brand check of
   `verificationLabel` is equivalent now (the `#private` read throws `TypeError` for any unbranded object), so each mutant adds the lenient path it names.
@@ -22,7 +22,17 @@ accessibility overrides, groups (hulls, hierarchies, collapse and aggregate grou
 - Not done: the adoption of enriched scenes by layout, LOD and renderer packages (OD-8, a separate tranche); a browser smoke run and a browser
   measurement (section 12 asks for one browser too).
 
-## Limits: measured in Node, and the 64 MiB default is NOT defensible for an interactive main thread
+## Limits: the 8 MiB host default (OD-15 B) and Ext's 64 MiB ceiling
+
+`createIgdmConsumer` applies `HOST_DEFAULT_IGDM_LIMITS` (`maxPayloadBytes` **8 MiB** = 8,388,608; 1,048,576 rows per table; group depth 64) to every
+field the host omits, so `limits: { maxRowsPerTable: 1000 }` still has the 8 MiB byte budget. The budget bounds the hint document (step H, C0) and
+the receipt (step A). A host that must read larger documents raises it explicitly, up to Ext's ceiling `DEFAULT_IGDM_LIMITS` (64 MiB), for example
+`createIgdmConsumer({ pins, policy, presentation, limits: { maxPayloadBytes: 67108864 } })`; anything above the ceiling is a `RangeError`. The
+Ext-parity functions (`readHintSet`, `inspectReceipt`, `TrustPolicy.fromIson`, `DeliveryPins.fromSha256Sums`, `authorizeHints`) keep Ext's
+limits as their default, and `verifyEnrichedScene` always uses them. **Above about 1 MiB, call `consume` in a Worker**: the measurements below
+show multi-second main-thread blocks from 8 MiB on.
+
+### Measurements (Node), and why 64 MiB is not the host default
 
 `node scripts/measure.mjs` (Node 24.18.0, Windows x64, one process per point, `--max-old-space-size=8192`), `allow-unverified`, no admission data:
 
@@ -36,9 +46,8 @@ accessibility overrides, groups (hulls, hierarchies, collapse and aggregate grou
 | one bare label token, just under 64 MiB | 67,105,903 | 0.77 s | 1.8 s | 893 MiB |
 
 Time and memory grow linearly. At the default `maxPayloadBytes` (64 MiB, IGDM's own `max_payload_bytes`) a row-heavy document costs about 36 s of
-main-thread time and close to 5 GB in Node, which is not acceptable for a browser tab. **The default is therefore not defended here.** It is
-left unchanged (it is Ext's value and the design's provisional default, section 12); a host that reads untrusted hint documents should lower
-`limits.maxPayloadBytes` (for example to 1-8 MiB) or read off the main thread. Changing the default is an owner decision. No browser was measured.
+main-thread time and close to 5 GB in Node, which is not acceptable for a browser tab. Ext's 64 MiB is
+therefore only the ceiling; the owner ruled OD-15 (B), the 8 MiB host default above (design 39 rev 7, sections 3.1, 9, 12). No browser was measured.
 
 ## Route B and the reader
 
@@ -78,14 +87,14 @@ never a member a caller could redefine.
 an `IgdmError`); a V1a failure is scene-core's `IgsError`, rethrown. Also: `readHintSet` (C0-C3), `parseId`, `tagId`, `compareTypedNode`,
 `compareTypedEdge`, `inspectReceipt` (R0-R2), `checkSubject` (R3), `qualifyPolicy` and `TrustPolicy` (R4), `DeliveryPins` (R5),
 `buildReceiptPins` (the application-build step of section 11.1), `authorizeHints`, `verificationLabel`, `verifyEnrichedScene`, `groupsOf`,
-`layoutIntentOf`, `DEFAULT_IGDM_LIMITS`.
+`layoutIntentOf`, `DEFAULT_IGDM_LIMITS` (Ext's ceiling), `HOST_DEFAULT_IGDM_LIMITS` (the consumer's default).
 
 ## Commands
 
 - `npm run check`: typecheck, the vitest suite (unit tests, the whole corpus against `src`, the qualification record, the vendored-vector
   proofs), build.
 - `npm run corpus`: every corpus row against the built `dist` (`npm run build` first); exits 1 on any mismatch; nothing is skipped.
-- `npm run mutants`: the 56 mutants, each applied to a scratch copy of the package, built and run against the corpus, the qualification record
+- `npm run mutants`: the 57 mutants, each applied to a scratch copy of the package, built and run against the corpus, the qualification record
   and the package tests; the repository is never written; exits 1 on any survivor (`--fixtures <dir>` runs against a corpus snapshot). M31 (`\p{Nd}` instead of the pinned digits) is visible only on an engine whose Unicode is newer than
   15.0 (Node 24 here).
 - `npm run qualify`: regenerates `test/QUALIFICATION.md` from the built `dist` (`-- --check` compares only).

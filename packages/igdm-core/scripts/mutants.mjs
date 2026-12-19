@@ -1,5 +1,5 @@
 // scripts/mutants.mjs — the mutation matrix of design 39 section 11.4 (M01-M45), the oracle's D01-D09 (fixtures/oracles-igdm/MUTANTS.tsv) and the
-// audit's X04, X05 (reviews/39-implementation-audit.md F-08). Each mutant is applied to a SCRATCH COPY of this package (laid out as in the repository:
+// audit's X04, X05 (reviews/39-implementation-audit.md F-08) and H15 (OD-15 B: the consumer's 8 MiB host default). Each mutant is applied to a SCRATCH COPY of this package (laid out as in the repository:
 // packages/igdm-core next to junctions to scene-core, lod-core and fixtures/), built, and run in three stages, stopping at the first that fails:
 // (1) the full corpus (scripts/corpus-check.mjs), (2) the Route B qualification record (scripts/qualify.mjs --check), (3) the package's vitest suite.
 // The repository is never written. A baseline (unmutated) run must pass all three first. Verdicts:
@@ -107,6 +107,7 @@ const MUTANTS = [
     '  if (canonical !== null && canonical !== text) throw bad("NON_CANONICAL");' + NL + "  xValuesStep(parsed);" + NL)],
   ["D08", "scene/verify.ts", '["edges", { kind: "edge", list: true }],', '["edges", { kind: "edge", list: true }], ["enrichments", { kind: "plain", list: true }],'],
   ["D09", "scene/verify.ts", "  if (viol !== null) throw bad(viol.reason, viol.path);", '  if (viol !== null && viol.reason === "TOO_DEEP") throw bad(viol.reason, viol.path);'],
+  ["H15", "consumer.ts", "limits: resolveLimits(limits, HOST_DEFAULT_IGDM_LIMITS) });", "limits: resolveLimits(limits) });"],     // OD-15 B: the consumer defaults to the 64 MiB ceiling
   ["X04", "igar/trust.ts", '  if (st.runtime.size > 0 && !st.runtime.has(v["runtime_ison_graph"], v["runtime_ison_py"])) throw no("runtime", "runtime versions not accepted");' + NL, ""],
   ["X05", "igar/trust.ts", '  if (!inSet(st.coreCommits, v["core_commit"])) throw no("core_commit", "baseline not accepted");' + NL, ""],
 ];
