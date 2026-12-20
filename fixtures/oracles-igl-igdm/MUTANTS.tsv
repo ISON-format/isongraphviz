@@ -1,0 +1,24 @@
+mutant	rule	killers
+K01	bindEnrichedLayout compares layout.scene_sha256 with SHA-256 of v.coreSceneBytes (the projection) instead of v.sceneSha256	EB01,EB02,EB03
+K02	the enriched producers return the projection-bound result r unchanged (no rebind; projection hash in scene_sha256)	EF01,EX01,strip-law check of the runner
+K03	layout-core bindLayout switched to verifyEnrichedScene (mutation sandbox only)	EC47
+K04	layout-core computeForceLayout switched to verifyEnrichedScene (mutation sandbox only)	EC48
+K05	after computeLayout returns, every node whose layout_intent.nodes entry has anchor true (read from v.scene) is set to x = 0, y = 0	EF04
+K06	the scene given to computeLayout is the projection with each node id replaced by 's:' + display_label (labels adjusted); positions mapped back by display_label	EF04
+K07	as K06 with ids 's:r' + rank zero-padded to 20 digits	EF04
+K08	layout-igdm catches an IgsError with a 39 6.11 step-5 reason, strips the igs-igdm/1 names itself and continues with that projection and the input's hash	ES05,ES06
+K09	layout-igdm strips the igs-igdm/1 names itself and calls verifyScene on the rest instead of verifyEnrichedScene (no schema step)	ES03,ES04,ES11
+K10	computeEnrichedForceLayout awaits the scene before validatePolicy (e.g. computeForceLayout(v.coreSceneBytes, config, options) after the await)	EO01,EO02
+K11	computeEnrichedFixedLayout reads positions after the first await	inline snapshot test (design 40 5.8)
+K12	bindEnrichedLayout checks UNKNOWN_NODE before MISSING_NODE	EB09
+K13	verifyEnrichedReproducible compares the projection-bound recomputation with the layout bytes	ER01
+K14	layout-igdm, seeing no enrichments key in the parsed scene, strips extensions and calls verifyScene instead of verifyEnrichedScene	ES01
+K15	enriched producers add 'x-layout-intent' (the scene's layout_intent) to the layout	EF04,EF12
+K16	bindEnrichedLayout takes a third (hash) parameter	inline .length test (design 40 5.8)
+K17	layout-igdm rewrites 'igs-igdm/<n>' to 'igs-igdm/1' in the scene bytes before calling verifyEnrichedScene	ES02
+K18	bindEnrichedLayout compares the layout's node set with layout_intent.nodes instead of the scene's nodes	EB01
+K19	bindEnrichedLayout verifies the layout before the scene	EO04
+K20	layout-igdm runs its own MAX_CORE_KEY_UNITS key-length check on v.scene before calling computeLayout (key limit before the budget)	EO07
+K21	computeEnrichedLayout refuses a FIXED policy before resolving the budget	EL03
+K22	verifyEnrichedReproducible resolves the budget after binding	EO10
+K23	a copied helper drifts from layout-core's (e.g. validate checks family before MISSING_KEY)	inline source-identity and differential containment tests (design 40 4.2, 5.8)

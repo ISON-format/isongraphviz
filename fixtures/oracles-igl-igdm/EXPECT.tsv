@@ -1,0 +1,125 @@
+id	group	op	scene	layout	input	expected	error	note
+EF01	EF	force	scenes/E1.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF01.layout.json	-	F01 positions, E1 hash
+EF02	EF	force	scenes/E2.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF02.layout.json	-	F02 positions, E2 hash
+EF03	EF	force	scenes/E3.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF03.layout.json	-	F03 positions, E3 hash
+EF04	EF	force	scenes/E4.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF04.layout.json	-	F04 positions, E4 hash
+EF05	EF	force	scenes/E4.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":7,"width":900}}	layouts/EF05.layout.json	-	F05 positions, E4 hash
+EF06	EF	force	scenes/E4.scene.json	-	{"config":{"height":300,"iterations":60,"margin":20,"seed":42,"width":400}}	layouts/EF06.layout.json	-	F06 positions, E4 hash
+EF07	EF	force	scenes/E5.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF07.layout.json	-	F07 positions, E5 hash
+EF08	EF	force	scenes/E6.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF08.layout.json	-	F08 positions, E6 hash
+EF09	EF	force	scenes/E7.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF09.layout.json	-	F09 positions, E7 hash
+EF10	EF	force	scenes/E4.scene.json	-	{"config":{"height":600,"iterations":0,"margin":60,"seed":42,"width":900}}	layouts/EF10.layout.json	-	F10 positions, E4 hash
+EF11	EF	force	scenes/E8.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF11.layout.json	-	F13 positions, E8 hash
+EF12	EF	force	scenes/E4b.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF12.layout.json	-	F04 positions, E4b hash
+EF13	EF	force	scenes/S12x.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	layouts/EF13.layout.json	-	Core Python 1.4.1 on S12x, Core defaults seed 42
+EL01	EL	layout	scenes/E1.scene.json	-	{"policy":{"algorithm":"igl-force/1","config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"family":"FORCE"}}	layouts/EF01.layout.json	-	F01 FORCE policy; bytes = EF01
+EL02	EL	layout	scenes/E1.scene.json	-	{"policy":{"algorithm":"igl-fixed/1","config":{},"family":"FIXED"}}	-	INVALID_POLICY/INPUT_REQUIRED	FIXED policy refused by the generic producer
+EL03	EL	layout	scenes/E1.scene.json	-	{"options":{"budget":{"maxNodes":0}},"policy":{"algorithm":"igl-fixed/1","config":{},"family":"FIXED"}}	-	INVALID_POLICY/INVALID_BUDGET	budget before the FIXED refusal (R-01)
+EX01	EX	fixed	scenes/E1.scene.json	-	{"positions":"../oracles-igl/fixed/X01.positions.json"}	layouts/EX01.layout.json	-	X01 positions, E1 hash
+EX02	EX	fixed	scenes/E1.scene.json	-	{"positions":"../oracles-igl/fixed/X02.positions.json"}	layouts/EX02.layout.json	-	X02 positions, E1 hash
+EX03	EX	fixed	scenes/E5.scene.json	-	{"positions":"../oracles-igl/fixed/X03.positions.json"}	layouts/EX03.layout.json	-	X03 positions, E5 hash
+EX04	EX	fixed	scenes/E1.scene.json	-	{"positions":"../oracles-igl/fixed/X04.positions.json"}	layouts/EX04.layout.json	-	X04 positions, E1 hash
+EX05	EX	fixed	scenes/S12x.scene.json	-	{"positions":"positions/EX05.positions.json"}	layouts/EX05.layout.json	-	section 8.2 positions, S12x hash
+EX06	EX	fixed	scenes/E10.scene.json	-	{"positions":"../oracles-igl/fixed/X05.positions.json"}	layouts/EX06.layout.json	-	X05 positions, E10 hash
+EB01	EB	bind	scenes/E1.scene.json	layouts/EF01.layout.json	-	bound	-	enriched layout binds to the enriched scene
+EB02	EB	bind	scenes/E1.scene.json	../oracles-igl/layouts/F01.layout.json	-	-	SCENE_MISMATCH/	projection-bound layout (frozen F01) with the enriched scene
+EB03	EB	bind	../oracles/o1-basic.scene.json	layouts/EF01.layout.json	-	-	SCENE_MISMATCH/	enriched-bound layout with the projection (frozen O1)
+EB04	EB	bind	scenes/E1b.scene.json	layouts/EF01.layout.json	-	-	SCENE_MISMATCH/	hint-only difference: badge
+EB05	EB	bind	scenes/E1c.scene.json	layouts/EF01.layout.json	-	-	SCENE_MISMATCH/	hint-only difference: layout_intent.direction
+EB06	EB	bind	scenes/E9.scene.json	layouts/EB06.layout.json	-	-	SCENE_MISMATCH/	B01 analogue: frozen F12 bound to E9b, presented with E9
+EB07	EB	bind	scenes/E1.scene.json	layouts/EB07.layout.json	-	-	INCOMPLETE_LAYOUT/MISSING_NODE	EF01 without s:ann
+EB08	EB	bind	scenes/E1.scene.json	layouts/EB08.layout.json	-	-	INCOMPLETE_LAYOUT/UNKNOWN_NODE	EF01 plus s:zed (last)
+EB09	EB	bind	scenes/E1.scene.json	layouts/EB09.layout.json	-	-	INCOMPLETE_LAYOUT/MISSING_NODE	s:ann typed persona: missing and unknown, MISSING_NODE first (IGL/1 9.1(e))
+EB10	EB	bind	scenes/E1.scene.json	layouts/EB10.layout.json	-	bound	-	EF01 plus top-level x-note (exchanged artifact)
+EB11	EB	bind	scenes/E10.scene.json	layouts/EX06.layout.json	-	bound	-	5,000-character id binds
+EB12	EB	bind	scenes/S12x.scene.json	layouts/EX05.layout.json	-	bound	-	scene from the V1b pipeline
+ES01	ES	bind	scenes/Z01.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	no enrichments (the oracles-lod X02 shape)
+ES02	ES	bind	scenes/Z02.scene.json	layouts/EF01.layout.json	-	-	IGS:UNSUPPORTED_EXTENSION/	extensions igs-igdm/2
+ES03	ES	bind	scenes/Z03.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/RESERVED_FIELD	badge on an edge
+ES04	ES	bind	scenes/Z04.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/INVALID_HINT_VALUE	numeric rank
+ES05	ES	bind	scenes/Z05.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/DANGLING_MEMBER	member s:zed in g1
+ES06	ES	bind	scenes/Z06.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/DANGLING_LAYOUT_NODE	layout_intent entry for s:zed
+ES07	ES	bind	scenes/Z07.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/NON_CANONICAL	groups: []
+ES08	ES	bind	scenes/Z08.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/NON_CANONICAL	g1 members reversed
+ES09	ES	bind	scenes/Z09.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/LABEL_MISMATCH	node i:1 label 01 (projection step)
+ES10	ES	bind	scenes/Z10.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/TOO_DEEP	x-deep in layout_intent: 65 nested arrays
+ES11	ES	bind	scenes/Z11.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	two enrichment records
+ES12	ES	bind	scenes/Z12.scene.json	layouts/EF01.layout.json	-	-	IGS:INVALID_SCENE/UNKNOWN_FIELD	top-level scene_sha256
+ES13	ES	force	scenes/E11.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/AMBIGUOUS_ORDER_KEY	frozen S01 with a role hint
+ES14	ES	force	scenes/E12.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	frozen S02 with a role hint
+ES15	ES	force	scenes/E13.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	frozen S03 with a role hint
+ES16	ES	force	scenes/E14.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	frozen S04 with a role hint
+ES17	ES	force	scenes/E15.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/UNSAFE_NODE_ID	frozen S05 with a role hint
+ES18	ES	force	scenes/E16.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/UNSAFE_NODE_ID	frozen S06 with a role hint
+ES19	ES	force	scenes/E17.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	frozen S07 with a role hint
+ES20	ES	force	scenes/E18.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	frozen S14 with a role hint
+ES21	ES	force	scenes/E4.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"options":{"budget":{"maxNodes":19}}}	-	RESOURCE_LIMIT/NODE_LIMIT	20 nodes, maxNodes 19
+ES22	ES	force	scenes/E4.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"options":{"budget":{"maxWork":1}}}	-	RESOURCE_LIMIT/WORK_LIMIT	maxWork 1
+EO01	EO	force	scenes/Z05.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":-1,"width":900}}	-	INVALID_POLICY/INVALID_VALUE	config before scene
+EO02	EO	force	scenes/Z05.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"options":{"budget":{"maxNodes":0}}}	-	INVALID_POLICY/INVALID_BUDGET	budget before scene
+EO03	EO	fixed	scenes/Z05.scene.json	-	{"positions":"positions/EO03.positions.json"}	-	INVALID_LAYOUT/SCHEMA	positions snapshot before scene
+EO04	EO	bind	scenes/Z05.scene.json	layouts/EO04.layout.json	-	-	IGS:INVALID_SCENE/DANGLING_MEMBER	scene before layout
+EO05	EO	bind	scenes/E1.scene.json	layouts/EO04.layout.json	-	-	INVALID_COORDINATE/NOT_INTEGER	the EO04 layout alone is invalid
+EO06	EO	force	scenes/Z13.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	IGS:INVALID_SCENE/DANGLING_MEMBER	scene before Core preflight
+EO07	EO	force	scenes/E18.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"options":{"budget":{"maxWork":1}}}	-	RESOURCE_LIMIT/WORK_LIMIT	budget before key length
+EO08	EO	layout	scenes/Z05.scene.json	-	{"policy":{"algorithm":"igl-force/1","config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"family":"HIERARCHICAL"}}	-	UNSUPPORTED_FAMILY/	policy before scene
+EO09	EO	layout	scenes/Z05.scene.json	-	{"policy":{"algorithm":"igl-force/1","config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"family":"BOGUS"}}	-	INVALID_LAYOUT/UNKNOWN_FAMILY	policy before scene
+EO10	EO	repro	scenes/Z05.scene.json	layouts/EF01.layout.json	{"options":{"budget":{"maxWork":0}}}	-	INVALID_POLICY/INVALID_BUDGET	budget before binding
+ER01	ER	repro	scenes/E1.scene.json	layouts/EF01.layout.json	-	reproduced	-	FORCE recomputed and equal
+ER02	ER	repro	scenes/E1.scene.json	layouts/EX01.layout.json	-	not-recomputable	-	FIXED
+ER03	ER	repro	scenes/E1.scene.json	layouts/ER03.layout.json	-	-	INVALID_LAYOUT/NOT_REPRODUCED	EF01 with i:1 x 173962
+ER04	ER	repro	scenes/E1.scene.json	layouts/EB10.layout.json	-	-	INVALID_LAYOUT/NOT_REPRODUCED	x- key: not a strict producer output (IGL/1 2)
+ER05	ER	repro	scenes/E1.scene.json	../oracles-igl/layouts/F01.layout.json	-	-	SCENE_MISMATCH/	projection-bound frozen F01
+EC01	EC	force	../oracles/o1-basic.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F01.layout.json	-	F01
+EC02	EC	force	../oracles/o4-undirected.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F02.layout.json	-	F02
+EC03	EC	force	../oracles-igl/scenes/parity5.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F03.layout.json	-	F03
+EC04	EC	force	../oracles-igl/scenes/mixed20.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F04.layout.json	-	F04
+EC05	EC	force	../oracles-igl/scenes/mixed20.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":7,"width":900}}	../oracles-igl/layouts/F05.layout.json	-	F05
+EC06	EC	force	../oracles-igl/scenes/mixed20.scene.json	-	{"config":{"height":300,"iterations":60,"margin":20,"seed":42,"width":400}}	../oracles-igl/layouts/F06.layout.json	-	F06
+EC07	EC	force	../oracles-igl/scenes/empty.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F07.layout.json	-	F07
+EC08	EC	force	../oracles-igl/scenes/single.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F08.layout.json	-	F08
+EC09	EC	force	../oracles-igl/scenes/unicode.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F09.layout.json	-	F09
+EC10	EC	force	../oracles-igl/scenes/mixed20.scene.json	-	{"config":{"height":600,"iterations":0,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F10.layout.json	-	F10
+EC11	EC	force	../oracles-igl/scenes/bind-a.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F11.layout.json	-	F11
+EC12	EC	force	../oracles-igl/scenes/bind-b.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F12.layout.json	-	F12
+EC13	EC	force	../oracles-igl/scenes/keybound.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/F13.layout.json	-	F13
+EC14	EC	fixed	../oracles/o1-basic.scene.json	-	{"positions":"../oracles-igl/fixed/X01.positions.json"}	../oracles-igl/layouts/X01.layout.json	-	X01
+EC15	EC	fixed	../oracles/o1-basic.scene.json	-	{"positions":"../oracles-igl/fixed/X02.positions.json"}	../oracles-igl/layouts/X02.layout.json	-	X02
+EC16	EC	fixed	../oracles-igl/scenes/empty.scene.json	-	{"positions":"../oracles-igl/fixed/X03.positions.json"}	../oracles-igl/layouts/X03.layout.json	-	X03
+EC17	EC	fixed	../oracles/o1-basic.scene.json	-	{"positions":"../oracles-igl/fixed/X04.positions.json"}	../oracles-igl/layouts/X04.layout.json	-	X04
+EC18	EC	fixed	../oracles-igl/scenes/S18.scene.json	-	{"positions":"../oracles-igl/fixed/X05.positions.json"}	../oracles-igl/layouts/X05.layout.json	-	X05
+EC19	EC	force	../oracles-igl/scenes/S01.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/AMBIGUOUS_ORDER_KEY	S01
+EC20	EC	force	../oracles-igl/scenes/S02.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	S02
+EC21	EC	force	../oracles-igl/scenes/S03.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	S03
+EC22	EC	force	../oracles-igl/scenes/S04.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_ID_TWIN	S04
+EC23	EC	force	../oracles-igl/scenes/S05.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/UNSAFE_NODE_ID	S05
+EC24	EC	force	../oracles-igl/scenes/S06.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/UNSAFE_NODE_ID	S06
+EC25	EC	force	../oracles-igl/scenes/S07.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	S07
+EC26	EC	force	../oracles-igl/scenes/S08.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	S08
+EC27	EC	force	../oracles-igl/scenes/S09.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	S09
+EC28	EC	force	../oracles-igl/scenes/S10.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/S10.layout.json	-	S10
+EC29	EC	force	../oracles-igl/scenes/S11.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/S11.layout.json	-	S11
+EC30	EC	force	../oracles-igl/scenes/S12.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/S12.layout.json	-	S12
+EC31	EC	force	../oracles-igl/scenes/S13.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	../oracles-igl/layouts/S13.layout.json	-	S13
+EC32	EC	force	../oracles-igl/scenes/S14.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	S14
+EC33	EC	force	../oracles-igl/scenes/S15.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	S15
+EC34	EC	force	../oracles-igl/scenes/S16.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	S16
+EC35	EC	force	../oracles-igl/scenes/S17.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	S17
+EC36	EC	force	../oracles-igl/scenes/S18.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	RESOURCE_LIMIT/CORE_KEY_LENGTH	S18
+EC37	EC	force	../oracles-igl/scenes/S19.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	S19
+EC38	EC	force	../oracles-igl/scenes/S20.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	UNSUPPORTED_SCENE/CORE_UNREPRESENTABLE_ID	S20
+EC39	EC	bind	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B01.layout.json	-	-	SCENE_MISMATCH/	B01
+EC40	EC	bind	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B02.layout.json	-	bound	-	B02
+EC41	EC	bind	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B03.layout.json	-	-	INCOMPLETE_LAYOUT/MISSING_NODE	B03
+EC42	EC	bind	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B04.layout.json	-	-	INCOMPLETE_LAYOUT/UNKNOWN_NODE	B04
+EC43	EC	bind	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B05.layout.json	-	-	INCOMPLETE_LAYOUT/MISSING_NODE	B05
+EC44	EC	bind	../oracles-igl/scenes/B06.scene.json	../oracles-igl/bind/B06.layout.json	-	-	INCOMPLETE_LAYOUT/MISSING_NODE	B06
+EC45	EC	bind	../oracles-igl/scenes/B07.scene.json	../oracles-igl/layouts/F11.layout.json	-	-	IGS:INVALID_SCENE/NON_CANONICAL	B07
+EC46	EC	bind	../oracles-igl/scenes/S18.scene.json	../oracles-igl/layouts/X05.layout.json	-	bound	-	B08
+EC47	EC	core-bind	scenes/E1.scene.json	layouts/EF01.layout.json	-	-	IGS:UNSUPPORTED_EXTENSION/	layout-core bindLayout rejects an enriched scene
+EC48	EC	core-force	scenes/E1.scene.json	-	{"config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900}}	-	IGS:UNSUPPORTED_EXTENSION/	layout-core computeForceLayout
+EC49	EC	core-fixed	scenes/E1.scene.json	-	{"positions":"../oracles-igl/fixed/X01.positions.json"}	-	IGS:UNSUPPORTED_EXTENSION/	layout-core computeFixedLayout
+EC50	EC	core-layout	scenes/E1.scene.json	-	{"policy":{"algorithm":"igl-force/1","config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"family":"FORCE"}}	-	IGS:UNSUPPORTED_EXTENSION/	layout-core computeLayout
+EC51	EC	core-repro	scenes/E1.scene.json	layouts/EF01.layout.json	-	-	IGS:UNSUPPORTED_EXTENSION/	layout-core verifyReproducible
+EC52	EC	layout	../oracles/o1-basic.scene.json	-	{"options":{"budget":{"maxNodes":0}},"policy":{"algorithm":"igl-fixed/1","config":{},"family":"FIXED"}}	-	INVALID_POLICY/INVALID_BUDGET	R-01 boundary on a core scene
+EC53	EC	core-layout	../oracles/o1-basic.scene.json	-	{"options":{"budget":{"maxNodes":0}},"policy":{"algorithm":"igl-fixed/1","config":{},"family":"FIXED"}}	-	INVALID_POLICY/INVALID_BUDGET	R-01 twin through layout-core

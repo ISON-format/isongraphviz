@@ -1,0 +1,1 @@
+{"address_scheme":"igs-addr/1","igl":"IGL/1","nodes":[{"ref":{"id":"i:1","type":"p"},"x":450000,"y":300000}],"policy":{"algorithm":"igl-force/1","config":{"height":600,"iterations":170,"margin":60,"seed":42,"width":900},"family":"FORCE"},"scale":1000,"scene_sha256":"21faafe79177d270b8b1a84f638bce2def2f7656d4079322d3e36a97c3422586"}
