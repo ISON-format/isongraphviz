@@ -89,6 +89,22 @@ an `IgdmError`); a V1a failure is scene-core's `IgsError`, rethrown. Also: `read
 `buildReceiptPins` (the application-build step of section 11.1), `authorizeHints`, `verificationLabel`, `verifyEnrichedScene`, `groupsOf`,
 `layoutIntentOf`, `DEFAULT_IGDM_LIMITS` (Ext's ceiling), `HOST_DEFAULT_IGDM_LIMITS` (the consumer's default).
 
+### The `./scene` subpath (design 40, OD-20)
+
+`isongraph-visualize-igdm-core/scene` is for packages that only read enriched scenes (layout, LOD, renderers). It exports
+`verifyEnrichedScene`, `groupsOf`, `layoutIntentOf`, the errors they throw (`IgsError`, `HashUnavailableError`) and the scene types
+(`EnrichedScene`, `EnrichedSceneNode`, `EnrichedSceneEdge`, `SceneGroup`, `LayoutIntent`, `LayoutNodeIntent`, `NodeInteraction`,
+`EdgeInteraction`, `EnrichmentRecord`). It does not load the CPython Unicode tables, the ISON reader, IGDC or IGAR. Its exports are the
+same objects as the root's, so `instanceof` works across the two entry points. The root still exports everything.
+`"sideEffects": false` is set because no module's import-time code writes to state outside its own module. It may read imported
+constants: `ison/unicode.ts`, for example, builds its sets from the imported tables. A bundler that drops a module none of whose exports
+is used therefore changes nothing else. The brand `WeakSet`s, mint symbols and frozen classes belong to the module that defines them.
+`test/import-time.test.ts` enforces this with an allow-list of the forms import-time code may use (`test/import-time.ts`); any other
+form fails the test until it is reviewed. `test/scene-subpath.test.ts` bundles with esbuild 0.28.2 (`--bundle --format=esm --minify
+--platform=browser`) and checks design 40's bound: `verifyEnrichedScene` from `./scene` is at most 20 KB minified over `verifyScene`,
+with no Unicode table data, and the same holds from the root. Measured: 46,342 bytes from either entry point (92,135 from the root before
+this change); `verifyScene` alone is 33,801.
+
 ## Commands
 
 - `npm run check`: typecheck, the vitest suite (unit tests, the whole corpus against `src`, the qualification record, the vendored-vector

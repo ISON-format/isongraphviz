@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const lod = JSON.parse(readFileSync(join(root, "../lod-core/package.json"), "utf8"));
+const sceneCore = JSON.parse(readFileSync(join(root, "../scene-core/package.json"), "utf8"));
 const code = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");   // comments may name what the code must not use
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
@@ -17,12 +18,16 @@ describe("dependency boundary", () => {
     expect(pkg.engines.node).toBe(">=22");
     expect(pkg.type).toBe("module");
     expect(pkg.private).toBe(true);
-    expect(pkg.exports).toEqual({ ".": { types: "./dist/index.d.ts", import: "./dist/index.js" } });
+    expect(pkg.exports).toEqual({                                       // ./scene: design 40, OD-20 (test/scene-subpath.test.ts)
+      ".": { types: "./dist/index.d.ts", import: "./dist/index.js" },
+      "./scene": { types: "./dist/scene/index.d.ts", import: "./dist/scene/index.js" },
+    });
   });
-  it("pins every dev dependency exactly, to the versions lod-core pins", () => {
+  it("pins every dev dependency exactly, to the versions lod-core pins (esbuild, for the OD-20 size test, to scene-core's pin)", () => {
+    expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@types/node", "esbuild", "typescript", "vitest"]);
     for (const [n, r] of Object.entries(pkg.devDependencies as Record<string, string>)) {
       expect(r, n).toMatch(/^\d+\.\d+\.\d+$/);
-      expect(r, n).toBe(lod.devDependencies[n]);
+      expect(r, n).toBe(n === "esbuild" ? sceneCore.devDependencies[n] : lod.devDependencies[n]);
     }
   });
   it("has the same build, test and check scripts as lod-core", () => {

@@ -4,8 +4,7 @@ import { IgsError, verifyScene, type WireNodeRef } from "isongraph-visualize-sce
 import {
   cjViolation, compareNodeRef, compareUtf8, IDENTIFIER, nodeKey, nodeRefFromWire, sha256Hex, snapshotBytes,
 } from "isongraph-visualize-scene-core/primitives";
-import { KEY_TOKEN, ROLES, VOCABULARY, X_TOKEN } from "../igdc/hints.js";
-import { codePointLength } from "../ison/unicode.js";
+import { codePointLength, KEY_TOKEN, ROLES, VOCABULARY, X_TOKEN } from "../vocabulary.js";      // never the reader or its tables (design 40, OD-20)
 import { relationViolation } from "./relations.js";
 import { type EnrichedScene, EXTENSION, type LayoutIntent, RESERVED_ITEM, RESERVED_TOP, type SceneGroup } from "./types.js";
 

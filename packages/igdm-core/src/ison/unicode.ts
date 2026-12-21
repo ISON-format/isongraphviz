@@ -72,5 +72,5 @@ export function compareCodePoints(a: string, b: string): number {
   return a.length === b.length ? 0 : a.length < b.length ? -1 : 1;
 }
 
-/** Number of Unicode scalar values (Python len of a well-formed str). */
-export function codePointLength(s: string): number { let n = 0; for (const _ of s) n++; return n; }
+// codePointLength needs no table: it lives in ../vocabulary.ts (design 40, OD-20) and is re-exported here for the reader's callers
+export { codePointLength } from "../vocabulary.js";
