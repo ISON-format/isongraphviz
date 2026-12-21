@@ -1,0 +1,2 @@
+id	file	subject	correction	reason
+ER-01	MUTANTS.tsv	K01	killers: remove EB03	EB03 presents the core scene O1, for which verifyEnrichedScene delegates and coreSceneBytes is the input itself, so SHA-256 of coreSceneBytes equals v.sceneSha256 and K01 gives the same SCENE_MISMATCH/ as the correct code; EB01 and EB02 still kill K01.

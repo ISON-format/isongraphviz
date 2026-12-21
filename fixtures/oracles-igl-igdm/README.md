@@ -47,3 +47,7 @@ python fixtures/oracles-igl-igdm/tools/make_sums.py
 ## What the checks establish (and do not)
 
 Established by the generator: every derived layout equals its frozen counterpart with only the 64-hex scene hash replaced; every positive authored scene is canonical under the author's reading of design 39 sections 6.1-6.9 and projects to the frozen scene it was built from; the four printed byte blocks are reproduced. Not established here: that `verifyEnrichedScene` accepts the positive scenes and gives the stated verdicts for `Z01`-`Z13` (pending the third-party run of rule 8; the `Z` verdicts follow design 40 section 6.4 and design 39 section 6.11); anything about `igs-igdm/1` after it changes.
+
+## Errata
+
+`ERRATA.tsv` (columns `id file subject correction reason`) lists corrections to files of this corpus. Corrected files are not edited (the corpus is append-only); a reader applies each erratum on top of the file it names. ER-01: `MUTANTS.tsv` lists EB03 as a killer of K01, which it cannot be; the killers of K01 are EB01 and EB02.
