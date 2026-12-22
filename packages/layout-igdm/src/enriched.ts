@@ -4,8 +4,8 @@
 // computeLayout / computeFixedLayout on the verified projection (coreSceneBytes), and an enriched result is rebound to the enriched scene hash by
 // replacing the trailing hash and re-verifying with the public verifyLayout (section 4.2). layout_intent, groups and hints are carried, never
 // read (section 5.7, OD-22). No new error code or reason (section 5.1).
-import { verifyEnrichedScene } from "isongraph-visualize-igdm-core";
-import type { EnrichedScene } from "isongraph-visualize-igdm-core";
+import { verifyEnrichedScene } from "isongraph-visualize-igdm-core/scene";
+import type { EnrichedScene } from "isongraph-visualize-igdm-core/scene";
 import { computeFixedLayout, computeLayout, LayoutError, verifyLayout } from "isongraph-visualize-layout-core";
 import type { FixedPosition, ForceConfig, ForceOptions, Layout, LayoutResult, Policy } from "isongraph-visualize-layout-core";
 import type { Scene } from "isongraph-visualize-scene-core";

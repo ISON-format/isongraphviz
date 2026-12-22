@@ -1,5 +1,7 @@
 // Dependency boundary (design 40 section 5.1): scene-core, layout-core and igdm-core by path and nothing else at run time; only their public
 // entry points (never layout-core internals or file paths); from igdm-core only verifyEnrichedScene, IgsError and types; browser-safe (no node:).
+// igdm-core is imported only through its table-free ./scene subpath, never its root (design 41 OD-27 (ii)), so a bundler that ignores
+// sideEffects does not pull igdm-core's Unicode tables into a layout-igdm bundle.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +12,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const sibling = (p: string) => JSON.parse(readFileSync(join(root, `../${p}/package.json`), "utf8"));
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const ALLOWED = ["isongraph-visualize-scene-core", "isongraph-visualize-scene-core/primitives", "isongraph-visualize-layout-core", "isongraph-visualize-igdm-core"];
+const ALLOWED = ["isongraph-visualize-scene-core", "isongraph-visualize-scene-core/primitives", "isongraph-visualize-layout-core", "isongraph-visualize-igdm-core/scene"];
 const IGDM_VALUES = ["verifyEnrichedScene", "IgsError"];
 
 interface Import { file: string; spec: string; typeOnly: boolean; names: { name: string; typeOnly: boolean }[] }
@@ -68,16 +70,18 @@ describe("dependency boundary (design 40 section 5.1)", () => {
   it("src has exactly the three source files of section 5.1", () => {
     expect(walk(join(root, "src")).map((f) => f.slice(root.length).replace(/\\/g, "/")).sort()).toEqual(["src/copied-from-layout-core.ts", "src/enriched.ts", "src/index.ts"]);
   });
-  it("src imports only relative modules and the allowed public entry points; from igdm-core only verifyEnrichedScene, IgsError and types", () => {
+  it("src imports only relative modules and the allowed public entry points; igdm-core only via ./scene, and only verifyEnrichedScene, IgsError and types", () => {
     const all = walk(join(root, "src")).flatMap(importsOf);
     expect(all.length).toBeGreaterThan(0);
     for (const i of all) {
       if (i.spec.startsWith("./")) { expect(i.spec, `${i.file}`).toMatch(/^\.\/[a-z-]+\.js$/); continue; }
+      expect(i.spec, `${i.file} imports igdm-core's root; use its table-free ./scene subpath`).not.toBe("isongraph-visualize-igdm-core");
       expect(ALLOWED, `${i.file} imports ${i.spec}`).toContain(i.spec);
-      if (i.spec === "isongraph-visualize-igdm-core") {
+      if (i.spec.startsWith("isongraph-visualize-igdm-core")) {
         for (const n of i.names) if (!n.typeOnly) expect(IGDM_VALUES, `${i.file} imports ${n.name} from igdm-core`).toContain(n.name);
       }
     }
+    expect(all.some((i) => i.spec === "isongraph-visualize-igdm-core/scene" && i.names.some((n) => n.name === "verifyEnrichedScene" && !n.typeOnly)), "src must value-import verifyEnrichedScene from isongraph-visualize-igdm-core/scene").toBe(true);
     for (const f of walk(join(root, "src"))) {
       const t = readFileSync(f, "utf8");
       expect(t, f).not.toMatch(/\brequire\(|child_process|\bspawn\b|process\.|from\s+["']node:/);
