@@ -1,0 +1,43 @@
+# oracles-igr-igdm: ambiguities and findings (oracle author)
+
+Design 41 rev 4 (DRAFT, owner rulings of 2026-12-21) is the specification. Each entry states the question, the reading taken, and why. Entries marked **finding** are places where a value or claim printed in the design does not follow from its own rules; the corpus keeps the rule-derived value. No expected byte, row id or error verdict of design 41 section 8.5 or section 10 was found wrong: every printed block reproduced byte for byte and every cross-check value of sections 8.3 and 10.4 matched.
+
+## A-01 The README cannot carry the digest of `SHA256SUMS`
+
+`SHA256SUMS` lists every file except `tools/` and itself, so it lists `README.md`; a README that printed the digest of `SHA256SUMS` would change that digest. **Reading:** the README prints a *data digest*: the SHA-256 of the `SHA256SUMS`-format lines (`<sha256> *<path>\n`, paths in UTF-8 byte order) over every file `tools/make_corpus.py` writes except `README.md` (that is, `EXPECT.tsv`, `MUTANTS.tsv`, `scenes/`, `layouts/`, `models/`, `states/`, `a11y/`). The digest of `SHA256SUMS` itself is reported to the coordinator with the corpus and recorded outside it (as for the other DRAFT corpora, it is pinned only at freeze).
+
+## A-02 Finding: the step-4 projections of `R1` and `R5` are not their base scenes byte for byte
+
+Design 41 section 8.6 step 2 asks the oracle to assert that "each scene's 39 section 6.11 step-4 projection equals its base scene byte for byte". Step 4 deletes `extensions`, `enrichments`, `groups`, `layout_intent` and the **ten reserved node/edge keys** only. Node and edge `x-` keys are not reserved names (IGS/1 section 3: preserved and hashed), so they survive the projection: `R1`'s node `i:2` keeps `"x-note":"ignored"` (section 10.2 prints it), and `R5`'s node `i:1` keeps `"x-n":"v"` and its edge `"x-e":[1,2]`. Hence projection(`R1`) is O4 plus one key and projection(`R5`) is O1 plus two keys; the other four (`R2`, `R3`, `R4`, `R6`) equal their bases exactly. **Reading:** the generator asserts, for `R1` and `R5`, that the projection equals the base scene plus exactly those authored node/edge `x-` keys (and differs from the base). Nothing else changes: `LR1` and `LR5` bind to `R1`/`R5` (not to a projection), the strip law of section 6.2 is computed from `coreSceneBytes`, and no strip pin of section 8.5 involves `R1` or `R5`. Under the strip law, the `core` of GE14 and GE18 still equals `buildRenderModel` of the projection (checked: `x-` keys are not carried, 27 section 2.2, M28). Suggested fix for design 41: "equals its base scene byte for byte, except that node and edge `x-` keys (`R1`, `R5`) remain".
+
+## A-03 Finding: GI03 cannot kill N33
+
+Section 9 lists N33 ("`initialEnrichedState` fits over all nodes") as killed by GI02 and GI03. In `R3` the only declared-hidden node is `s:alice` at (293328, 60000), which lies inside the bounding box of the four visible nodes (x 60000-840000; y 60000 is also `s:acme`'s). The fit over all nodes and the fit over the visible nodes are therefore identical (zoom 1071, centre (450000, 300000); section 10.4 itself prints this state with "zoom 1071, centre (450000, 300000)", which is `initialState`'s). Confirmed by `tools/mutants_check.py`: under N33 every byte of GI03 is unchanged. With the strict-killer rule of section 9.1 step 5 the mutation run would report N33 as `killer-mismatch`. **Reading:** `MUTANTS.tsv` lists N33 with the killer **GI02** only (which kills it: 1994 instead of 1000). If a second killer is wanted, a new row (new id, appended) over a scene whose hidden node lies on the bounding box would do it.
+
+## A-04 Finding (minor): the purpose text of `R4` claims "a parent after its child"
+
+Section 8.3 says `R4` pins "parent indexes (a parent after its child: `"a.b"` → index 2 ...)". In UTF-8 `id` order the groups are `B` (0), `Z9` (1), `a` (2), `a.b` (3), `a.b.c` (4), `z` (5); every parent (`B` 0, `a` 2, `a.b` 3) precedes its child. The case "parent after its child" *is* pinned, by GE14 (`R1`: `inner` index 0 has parent `outer` index 1). No byte changes; only the purpose text of `R4` is inaccurate.
+
+## A-05 Order of `UNSUPPORTED_EXTENSION` in the core verifier (GC07, GC08)
+
+GC07 and GC08 run `buildRenderModel` on enriched scenes, which carry both a non-empty `extensions` and reserved names. IGS/1 section 5.8 lists `RESERVED_FIELD` under the schema step and `UNSUPPORTED_EXTENSION` only in its expectations table, without an order between them. **Reading:** the extension decision precedes the schema walk (as 39 section 6.11 step 1 does for the enriched verifier), giving `IGS:UNSUPPORTED_EXTENSION/`, which is the verdict design 41 section 8.5 states, design 40's EC47-EC51 pin for the layout functions, and design 41 Appendix B measured on the current dist.
+
+## A-06 The `core` cell of positive GL rows
+
+Section 8.5 names only the `expected` file of GL01, GL03, GL05, GL10, GL12. Section 8.2 says a `build` row's `core` is `modelBytes(em.model)`, and section 8.7 checks the core file of every positive `build` row. **Reading:** these rows reference the `core` file of the GE row they repeat (`models/GE07.core.json`, `GE17`, `GE09`, `GE16`, `GE15`); limits never change an output (27 Law 10). `initial` and `a11y` rows have `core` = `-`.
+
+## A-07 N27 is one id for two transforms
+
+N27 reads "`extensions` always omitted, or always present", killed by GE01 and GC01. The literal "always omitted" transform is not killed by GC01 (a core scene has no `extensions`), and "always present" is not killed by GE01 (it has them), so under the strict-killer rule neither literal variant is killed by both listed killers. **Reading:** the single transform that the two killers do kill together is the inverted condition (`extensions` written iff the scene does *not* declare it); `tools/mutants_check.py` models N27 that way and both GE01 and GC01 kill it. The renderer-core harness should use that transform, or split N27 into two ids with one killer each.
+
+## A-08 `MUTANTS.tsv` format
+
+Columns `mutant rule killers` (header first, tab-separated). `rule` paraphrases the "Concrete code change" of section 9 in plain ASCII; `killers` is a comma-separated list without spaces of row ids and T-ids, in the order of section 9 (except A-03). The T-ids T-01..T-15 are those of design 41 section 7.
+
+## A-09 Default `RenderLimits` values
+
+27 section 15 (the default limits) is outside the oracle's read list. Every row either sets the limit it tests or stays far below any plausible default (largest scene `E8`, 21,559 bytes; largest label sum `E8`, 6,148 units). **Reading:** the reference uses the seven key names of design 41 section 3.7 / 27 section 13.3a and the default values of the independent IGR/1 reference (`fixtures/oracles-igr/tools/igr.py`); no expected byte or verdict depends on them.
+
+## A-10 The scene and layout verifiers of the reference are "lite"
+
+The verdicts of GB, GC05-GC08 and GO rows were derived by a Python implementation of design 41 section 5.3 (order), 39 section 6.11 (enriched scene verification, steps 1, 1a, 2, 3, 4, 5), IGS/1 section 5.8 and IGL/1 section 6 (layout verification and binding), written for the faults these rows carry; each derived verdict equals the one section 8.5 states. Their order *within* the schema step (39 section 6.11 step 2, A-15 of design 39) is not specified, and each row carries one fault, so no verdict depends on it. As section 8.1 requires, a third party runs the real `verifyEnrichedScene` and `verifyLayout` over `scenes/R1`-`R6` and `layouts/LR1`-`LR6` before the corpus is used.

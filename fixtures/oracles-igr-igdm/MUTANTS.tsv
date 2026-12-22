@@ -1,0 +1,47 @@
+mutant	rule	killers
+N01	an x- role kept verbatim	GE01,GE15
+N02	an x- role omitted instead of neutral	GE01,GE15
+N03	an x- ring kept, or materialized as neutral	GE14,GE15
+N04	an x- a11y_role kept	GE14,GE15
+N05	an x- group role kept	GE14,GE15
+N06	an x- edge role kept	GE14,GE15
+N07	the ROLE copy lacks emphasis-low (so that token degrades)	GE15,T-10
+N08	defaults not materialized (absent stays absent)	GE01
+N09	node interaction defaults wrong (expandable true or focusable false)	GE01
+N10	edge interaction gains expandable/drilldown	GE01
+N11	an explicit partial interaction replaces the defaults instead of merging (missing keys dropped)	GE16,GE14
+N12	label replaced by display_label	GE01,GE14
+N13	group members written as wire refs	GE01
+N14	group parent written as the parent's id	GE14,GE17
+N15	groups re-ordered (by intent)	GE17
+N16	group defaults not materialized (collapsed, visibility, lod_min, role absent)	GE01,GE17
+N17	src/enriched.ts: the BoundPair passed to deriveModel carries sceneSha256 = SHA-256(coreSceneBytes)	GE01,GE20
+N18	src/enriched.ts: bindEnrichedLayout(s, l) replaced by verifyEnrichedScene(s) then bindLayout(coreSceneBytes, l)	GB01,GE01
+N19	src/enriched.ts: the sceneBytes argument of deriveModel is coreSceneBytes instead of the snapshot	T-05
+N20	label budget ignores hint strings	GL02
+N21	label budget counts code points	GL02
+N22	label budget ignores group strings	GL04
+N23	BYTES_LIMIT after binding	GO02
+N24	NODE_LIMIT before binding	GO03
+N25	limits resolved after the first await	T-04
+N26	layout_intent carried into the model	GE10,GE18
+N27	extensions always omitted, or always present	GE01,GC01
+N28	an x- key (node, edge, interaction, group) copied into the model	GE14,GE18
+N29	a declared-hidden element dropped from nodes/edges	GE14,GE19
+N30	degree ignores declared-hidden edges	GE14
+N31	initialEnrichedState ignores edge visibility	GI02,GI03
+N32	initialEnrichedState treats collapsed as hidden	GI02,GI03
+N33	initialEnrichedState fits over all nodes	GI02
+N34	initialEnrichedState lists edges incident to hidden nodes in hidden.edges	GI02
+N35	buildRenderModel switched to bindEnrichedLayout	GC07,GC08
+N36	isRenderModel accepts igr-model/2 (or em carries the /1 brand)	T-05
+N37	a verification field written into em or its bytes	T-09
+N38	initialEnrichedState hides the members of a group with visibility hidden	GI03
+N39	accessible names built from display_label	GA01,GA02
+N40	label budget ignores badge	GL11
+N41	label budget ignores edge display_label and a11y_text	GL11
+N42	label budget ignores node a11y_text	GL11
+N43	label budget counts role, ring, a11y_role and group role tokens	GL12
+N44	enrichmentOf returns undefined for em.model (link not defined), or returns em for any branded model	T-15
+N45	enrichmentOf without the isRenderModel guard (the getter is called on any object)	T-15
+N46	enrichmentOf without the try/catch around the getter	T-15

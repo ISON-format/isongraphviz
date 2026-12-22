@@ -1,0 +1,71 @@
+id	group	op	scene	layout	input	expected	core	error	note
+GE01	GE	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	models/GE01.model.json	models/GE01.core.json	-	worked example 10.1
+GE02	GE	build	../oracles-igl-igdm/scenes/E2.scene.json	../oracles-igl-igdm/layouts/EF02.layout.json	-	models/GE02.model.json	models/GE02.core.json	-	E2 self-loop role, hierarchy group
+GE03	GE	build	../oracles-igl-igdm/scenes/E3.scene.json	../oracles-igl-igdm/layouts/EF03.layout.json	-	models/GE03.model.json	models/GE03.core.json	-	every node collapsed, lod_min 3, not selectable
+GE04	GE	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	-	models/GE04.model.json	models/GE04.core.json	-	display labels, x-test role, hull and collapse groups
+GE05	GE	build	../oracles-igl-igdm/scenes/E5.scene.json	../oracles-igl-igdm/layouts/EF07.layout.json	-	models/GE05.model.json	models/GE05.core.json	-	no node: no bounds, groups [], extensions present
+GE06	GE	build	../oracles-igl-igdm/scenes/E6.scene.json	../oracles-igl-igdm/layouts/EF08.layout.json	-	models/GE06.model.json	models/GE06.core.json	-	badge 1, ring warning
+GE07	GE	build	../oracles-igl-igdm/scenes/E7.scene.json	../oracles-igl-igdm/layouts/EF09.layout.json	-	models/GE07.model.json	models/GE07.core.json	-	display_label U+1F600
+GE08	GE	build	../oracles-igl-igdm/scenes/E8.scene.json	../oracles-igl-igdm/layouts/EF11.layout.json	-	models/GE08.model.json	models/GE08.core.json	-	1,022-unit labels, a11y_text k
+GE09	GE	build	../oracles-igl-igdm/scenes/E10.scene.json	../oracles-igl-igdm/layouts/EX06.layout.json	-	models/GE09.model.json	models/GE09.core.json	-	5,000-character id
+GE10	GE	build	../oracles-igl-igdm/scenes/S12x.scene.json	../oracles-igl-igdm/layouts/EX05.layout.json	-	models/GE10.model.json	models/GE10.core.json	-	V1b pipeline scene: layout_intent dropped
+GE11	GE	build	../oracles-igl-igdm/scenes/S12x.scene.json	../oracles-igl-igdm/layouts/EF13.layout.json	-	models/GE11.model.json	models/GE11.core.json	-	S12x FORCE
+GE12	GE	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EX01.layout.json	-	models/GE12.model.json	models/GE12.core.json	-	FIXED, negative and fractional coordinates
+GE13	GE	build	../oracles-igl-igdm/scenes/E4b.scene.json	../oracles-igl-igdm/layouts/EF12.layout.json	-	models/GE13.model.json	models/GE13.core.json	-	E4b
+GE14	GE	build	scenes/R1.scene.json	layouts/LR1.layout.json	-	models/GE14.model.json	models/GE14.core.json	-	worked example 10.2
+GE15	GE	build	scenes/R2.scene.json	layouts/LR2.layout.json	-	models/GE15.model.json	models/GE15.core.json	-	every ROLE token; x- degradation
+GE16	GE	build	scenes/R3.scene.json	layouts/LR3.layout.json	-	models/GE16.model.json	models/GE16.core.json	-	closed values, explicit defaults, partial interaction, hidden
+GE17	GE	build	scenes/R4.scene.json	layouts/LR4.layout.json	-	models/GE17.model.json	models/GE17.core.json	-	group order, member and parent indexes
+GE18	GE	build	scenes/R5.scene.json	layouts/LR5.layout.json	-	models/GE18.model.json	models/GE18.core.json	-	x- keys ignored; layout_intent not carried
+GE19	GE	build	scenes/R6.scene.json	layouts/LR6.layout.json	-	models/GE19.model.json	models/GE19.core.json	-	everything hidden
+GE20	GE	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EB10.layout.json	-	models/GE20.model.json	models/GE20.core.json	-	layout x- key ignored; only layout_sha256 differs from GE01
+GC01	GC	build	../oracles/o1-basic.scene.json	../oracles-igl/layouts/F01.layout.json	-	models/GC01.model.json	../oracles-igr/models/M01.model.json	-	core scene: defaults, no extensions, groups []; core = M01
+GC02	GC	build	../oracles/o4-undirected.scene.json	../oracles-igl/layouts/F02.layout.json	-	models/GC02.model.json	../oracles-igr/models/M02.model.json	-	core scene: defaults, no extensions, groups []; core = M02
+GC03	GC	build	../oracles-igl/scenes/empty.scene.json	../oracles-igl/layouts/F07.layout.json	-	models/GC03.model.json	../oracles-igr/models/M03.model.json	-	core scene: defaults, no extensions, groups []; core = M03
+GC04	GC	build	../oracles-igl/scenes/unicode.scene.json	../oracles-igl/layouts/F09.layout.json	-	models/GC04.model.json	../oracles-igr/models/M05.model.json	-	core scene: defaults, no extensions, groups []; core = M05
+GC05	GC	build	../oracles-igl/scenes/bind-a.scene.json	../oracles-igl/bind/B01.layout.json	-	-	-	LAYOUT:SCENE_MISMATCH/	frozen B01 forged-hash case
+GC06	GC	build	../oracles-igl/scenes/B07.scene.json	../oracles-igl/layouts/F11.layout.json	-	-	-	IGS:INVALID_SCENE/NON_CANONICAL	frozen B07 non-canonical scene
+GC07	GC	core-build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:UNSUPPORTED_EXTENSION/	buildRenderModel refuses an enriched scene
+GC08	GC	core-build	scenes/R1.scene.json	layouts/LR1.layout.json	-	-	-	IGS:UNSUPPORTED_EXTENSION/	buildRenderModel refuses an enriched scene
+GB01	GB	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl/layouts/F01.layout.json	-	-	-	LAYOUT:SCENE_MISMATCH/	layout bound to the projection
+GB02	GB	build	../oracles/o1-basic.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	LAYOUT:SCENE_MISMATCH/	core scene, enriched-bound layout
+GB03	GB	build	../oracles-igl-igdm/scenes/E1b.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	LAYOUT:SCENE_MISMATCH/	hint-only difference
+GB04	GB	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EB07.layout.json	-	-	-	LAYOUT:INCOMPLETE_LAYOUT/MISSING_NODE	-
+GB05	GB	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EB08.layout.json	-	-	-	LAYOUT:INCOMPLETE_LAYOUT/UNKNOWN_NODE	-
+GB06	GB	build	../oracles-igl-igdm/scenes/Z01.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	no enrichments
+GB07	GB	build	../oracles-igl-igdm/scenes/Z02.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:UNSUPPORTED_EXTENSION/	igs-igdm/2
+GB08	GB	build	../oracles-igl-igdm/scenes/Z03.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/RESERVED_FIELD	edge badge
+GB09	GB	build	../oracles-igl-igdm/scenes/Z04.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/INVALID_HINT_VALUE	numeric rank
+GB10	GB	build	../oracles-igl-igdm/scenes/Z05.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/DANGLING_MEMBER	member s:zed
+GB11	GB	build	../oracles-igl-igdm/scenes/Z07.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/NON_CANONICAL	groups []
+GB12	GB	build	../oracles-igl-igdm/scenes/Z10.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	-	-	-	IGS:INVALID_SCENE/TOO_DEEP	65 nested arrays in layout_intent x-deep
+GB13	GB	build	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EO04.layout.json	-	-	-	LAYOUT:INVALID_COORDINATE/NOT_INTEGER	x 173961.5
+GO01	GO	build	../oracles-igl-igdm/scenes/Z05.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	{"limits":{"maxNodes":-1}}	-	-	INVALID_INPUT/OUT_OF_RANGE	limits before the scene
+GO02	GO	build	../oracles-igl-igdm/scenes/Z05.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	{"limits":{"maxSceneBytes":0}}	-	-	RESOURCE_LIMIT/BYTES_LIMIT	bytes before the scene
+GO03	GO	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl/layouts/F04.layout.json	{"limits":{"maxNodes":19}}	-	-	LAYOUT:SCENE_MISMATCH/	binding before counts
+GO04	GO	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxNodes":19,"maxTotalLabelUnits":0}}	-	-	RESOURCE_LIMIT/NODE_LIMIT	nodes before labels
+GO05	GO	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxEdges":36,"maxTotalLabelUnits":0}}	-	-	RESOURCE_LIMIT/EDGE_LIMIT	edges before labels
+GO06	GO	build	../oracles-igl-igdm/scenes/Z05.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	{"limits":{"maxNodez":1}}	-	-	INVALID_INPUT/SCHEMA	unknown limit key
+GO07	GO	build	../oracles-igl-igdm/scenes/Z05.scene.json	../oracles-igl-igdm/layouts/EO04.layout.json	-	-	-	IGS:INVALID_SCENE/DANGLING_MEMBER	scene before layout
+GO08	GO	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxLayoutBytes":0,"maxNodes":0}}	-	-	RESOURCE_LIMIT/BYTES_LIMIT	bytes before counts
+GL01	GL	build	../oracles-igl-igdm/scenes/E7.scene.json	../oracles-igl-igdm/layouts/EF09.layout.json	{"limits":{"maxTotalLabelUnits":12}}	models/GE07.model.json	models/GE07.core.json	-	N = 12
+GL02	GL	build	../oracles-igl-igdm/scenes/E7.scene.json	../oracles-igl-igdm/layouts/EF09.layout.json	{"limits":{"maxTotalLabelUnits":11}}	-	-	RESOURCE_LIMIT/LABEL_LIMIT	N - 1 = 11
+GL03	GL	build	scenes/R4.scene.json	layouts/LR4.layout.json	{"limits":{"maxTotalLabelUnits":251}}	models/GE17.model.json	models/GE17.core.json	-	N = 251 (group strings)
+GL04	GL	build	scenes/R4.scene.json	layouts/LR4.layout.json	{"limits":{"maxTotalLabelUnits":250}}	-	-	RESOURCE_LIMIT/LABEL_LIMIT	N - 1 = 250
+GL05	GL	build	../oracles-igl-igdm/scenes/E10.scene.json	../oracles-igl-igdm/layouts/EX06.layout.json	{"limits":{"maxSceneBytes":10638}}	models/GE09.model.json	models/GE09.core.json	-	maxSceneBytes = scene length 10638
+GL06	GL	build	../oracles-igl-igdm/scenes/E10.scene.json	../oracles-igl-igdm/layouts/EX06.layout.json	{"limits":{"maxSceneBytes":10637}}	-	-	RESOURCE_LIMIT/BYTES_LIMIT	scene length - 1
+GL07	GL	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxNodes":19}}	-	-	RESOURCE_LIMIT/NODE_LIMIT	20 nodes
+GL08	GL	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxEdges":36}}	-	-	RESOURCE_LIMIT/EDGE_LIMIT	37 edges
+GL09	GL	build	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	{"limits":{"maxLayoutBytes":1478}}	-	-	RESOURCE_LIMIT/BYTES_LIMIT	layout length - 1
+GL10	GL	build	scenes/R3.scene.json	layouts/LR3.layout.json	{"limits":{"maxTotalLabelUnits":109}}	models/GE16.model.json	models/GE16.core.json	-	N = 109 (badge, node a11y_text, edge strings)
+GL11	GL	build	scenes/R3.scene.json	layouts/LR3.layout.json	{"limits":{"maxTotalLabelUnits":108}}	-	-	RESOURCE_LIMIT/LABEL_LIMIT	N - 1 = 108
+GL12	GL	build	scenes/R2.scene.json	layouts/LR2.layout.json	{"limits":{"maxTotalLabelUnits":241}}	models/GE15.model.json	models/GE15.core.json	-	241 = core sum; role tokens not counted
+GI01	GI	initial	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	{"size":{"height":600,"width":900}}	states/GI01.state.json	-	-	= initialState
+GI02	GI	initial	scenes/R1.scene.json	layouts/LR1.layout.json	{"size":{"height":600,"width":900}}	states/GI02.state.json	-	-	worked example 10.2
+GI03	GI	initial	scenes/R3.scene.json	layouts/LR3.layout.json	{"size":{"height":600,"width":900}}	states/GI03.state.json	-	-	hidden s:alice and WORKS_AT; group h not applied
+GI04	GI	initial	scenes/R6.scene.json	layouts/LR6.layout.json	{"size":{"height":600,"width":900}}	states/GI04.state.json	-	-	everything hidden: initialState viewport
+GI05	GI	initial	scenes/R1.scene.json	layouts/LR1.layout.json	{"size":{"height":1,"width":1}}	states/GI05.state.json	-	-	1x1
+GI06	GI	initial	scenes/R1.scene.json	layouts/LR1.layout.json	{"size":{"height":600,"width":0}}	-	-	INVALID_INPUT/OUT_OF_RANGE	width 0
+GI07	GI	initial	../oracles/o1-basic.scene.json	../oracles-igl/layouts/F01.layout.json	{"size":{"height":600,"width":900}}	../oracles-igr/states/S01.state.json	-	-	core scene: equals S01
+GA01	GA	a11y	scenes/R1.scene.json	layouts/LR1.layout.json	{"size":{"height":600,"width":900}}	a11y/GA01.a11y.json	-	-	worked example 10.2: p 2, not Two
+GA02	GA	a11y	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	{"size":{"height":600,"width":900}}	a11y/GA02.a11y.json	-	-	person 1, person ann, KNOWS: not One

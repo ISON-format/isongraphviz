@@ -1,0 +1,1 @@
+{"accessible":{"items":[{"address":{"node":{"id":"i:2","type":"p"}},"focused":false,"name":"p 2","position":1,"role":"node","selected":false,"set_size":1}],"status":"0 selected, 3 hidden.","summary":"Undirected graph with 2 nodes and 2 edges. Node categories: p (2)."},"announcements":[],"summary":{"categories":[{"category":"p","count":2}],"directed":false,"edges":2,"nodes":2}}
