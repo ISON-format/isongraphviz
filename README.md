@@ -164,9 +164,9 @@ Live graph changes and timelines depend on upstream delta formats and start when
 |---|---|
 | `suites` (Node 22 and Node 24) | build, typecheck, fast suites, slow suites, smoke and the bench smoke, for every package |
 | `browser` | Chromium (the version pinned by `playwright-core`): demo build, demo checks, browser smokes |
-| `mutants` (not on pull requests) | every mutation matrix; a matrix passes only if its survivors are the documented equivalent mutants |
+| `mutants` (not on pull requests; two parallel shards: `renderer-core`, and every other package) | every mutation matrix; a matrix passes only if its survivors are the documented equivalent mutants. Locally, `ONLY_PACKAGES` or `EXCEPT_PACKAGES` restricts `run-all.sh` to some packages |
 
-Last full run: all four jobs passed on commit `937eb7a` (2026-12-21). CodeQL runs separately.
+Last full run before the mutation job was split: all four jobs passed on commit `6a3f645` (2026-12-22); the mutation job took 54 minutes, 32 of them in `renderer-core`. CodeQL runs separately.
 
 What CI does not show: the browser job is one Chromium on software rendering, it checks that drawings are not blank and does not compare pixels, and there is no assistive-technology testing. The design documents of the DRAFT contracts are not part of a clone, so a few tests that compare against bytes printed there check the pinned hash and length instead.
 

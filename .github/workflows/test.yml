@@ -62,10 +62,18 @@ jobs:
       - run: tools/ci/run-all.sh smoke:browser
 
   mutants:
-    name: mutation matrices
+    # Two parallel shards: renderer-core's harness alone takes about half the time. "other packages" excludes only the
+    # packages of the other shards, so a newly added package is always covered. Every shard installs and builds all packages.
+    name: mutation matrices (${{ matrix.shard.name }})
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - { name: renderer-core, only: "renderer-core", except: "" }
+          - { name: other packages, only: "", except: "renderer-core" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,4 +84,7 @@ jobs:
       - run: tools/ci/run-all.sh install
       - run: tools/ci/run-all.sh build
       - name: mutation matrices (documented equivalent survivors are allowed, anything else fails)
+        env:
+          ONLY_PACKAGES: ${{ matrix.shard.only }}
+          EXCEPT_PACKAGES: ${{ matrix.shard.except }}
         run: tools/ci/run-all.sh mutants mutate
