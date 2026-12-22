@@ -25,6 +25,14 @@
     "./conformance/node": {
       "types": "./dist/conformance/node.d.ts",
       "import": "./dist/conformance/node.js"
+    },
+    "./enriched": {
+      "types": "./dist/enriched.d.ts",
+      "import": "./dist/enriched.js"
+    },
+    "./enrichment": {
+      "types": "./dist/enrichment.d.ts",
+      "import": "./dist/enrichment.js"
     }
   },
   "scripts": {
@@ -33,11 +41,14 @@
     "test": "node scripts/vitest.mjs run",
     "check": "npm run typecheck && npm test && npm run test:slow && npm run build",
     "smoke": "node scripts/smoke.mjs",
-    "test:slow": "node scripts/vitest.mjs run --config vitest.slow.config.ts"
+    "test:slow": "node scripts/vitest.mjs run --config vitest.slow.config.ts",
+    "mutants": "node scripts/mutants.mjs"
   },
   "dependencies": {
     "isongraph-visualize-scene-core": "file:../scene-core",
-    "isongraph-visualize-layout-core": "file:../layout-core"
+    "isongraph-visualize-layout-core": "file:../layout-core",
+    "isongraph-visualize-layout-igdm": "file:../layout-igdm",
+    "isongraph-visualize-igdm-core": "file:../igdm-core"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

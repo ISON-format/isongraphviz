@@ -1,7 +1,8 @@
 // src/model.ts - ingestion boundary, RenderModel, address index (design section 2).
 import { resolveInSource } from "isongraph-visualize-scene-core";
-import type { ObjectRef, ResolvedIdentity } from "isongraph-visualize-scene-core";
+import type { ObjectRef, ResolvedIdentity, Scene } from "isongraph-visualize-scene-core";
 import { bindLayout } from "isongraph-visualize-layout-core";
+import type { Layout } from "isongraph-visualize-layout-core";
 import { canonicalBytesSigned, compareUtf8, nodeKey, nodeRefFromWire, snapshotBytes, type CJValue } from "isongraph-visualize-scene-core/primitives";
 import { IgrError } from "./errors.js";
 import { copyEdgeRef, copyNodeRef, edgeAddressKey, elementKey, nodeAddressKey, readElementAddress, readWireEdge, readWireNode } from "./elements.js";
@@ -14,6 +15,9 @@ export { elementKey };
 const BRAND = Symbol.for("isongraph.igr.model/1");
 /** Private accessor key: returns a fresh copy of the verified canonical scene bytes. Registered globally so another bundled copy of this package reads it too. */
 const SCENE_BYTES = Symbol.for("isongraph.igr.model.sceneBytes/1");
+/** igr-model/2 (design 41, package-internal): the brand of an EnrichedRenderModel, and the key of the accessor on its `model` that returns it. */
+export const ENRICHED_BRAND = Symbol.for("isongraph.igr.model/2");
+export const ENRICHMENT = Symbol.for("isongraph.igr.model.enrichment/2");
 const HEX64 = /^[0-9a-f]{64}$/;
 const tag = (v: unknown): string => Object.prototype.toString.call(v);
 
@@ -68,7 +72,8 @@ export function resolveElement(model: RenderModel, a: ElementAddress): ModelNode
   return "node" in a ? ix.nodes.get(nodeAddressKey(a.node)) : ix.edges.get(edgeAddressKey(a.edge));
 }
 
-const deepFreeze = <T>(v: T): T => {
+/** Freezes every object reachable through data properties (getters are never invoked). Package-internal. */
+export const deepFreeze = <T>(v: T): T => {
   if (typeof v === "object" && v !== null && !ArrayBuffer.isView(v) && !Object.isFrozen(v)) {
     for (const k of Reflect.ownKeys(v)) { const d = Object.getOwnPropertyDescriptor(v, k)!; if (!d.get) deepFreeze(d.value); }
     Object.freeze(v);
@@ -86,14 +91,26 @@ export async function buildRenderModel(sceneBytes: Uint8Array, layoutBytes: Uint
   const limits = resolveLimits(rawLimits);
   if (s.length > limits.maxSceneBytes || l.length > limits.maxLayoutBytes) throw new IgrError("RESOURCE_LIMIT", "BYTES_LIMIT");
   const bound = await bindLayout(s, l);
-  const { scene, layout } = bound;
+  const { scene } = bound;
   if (scene.nodes.length > limits.maxNodes) throw new IgrError("RESOURCE_LIMIT", "NODE_LIMIT");
   if (scene.edges.length > limits.maxEdges) throw new IgrError("RESOURCE_LIMIT", "EDGE_LIMIT");
   let units = 0;
   for (const n of scene.nodes) units += n.label.length + n.category.length;
   for (const e of scene.edges) units += e.label.length;
   if (units > limits.maxTotalLabelUnits) throw new IgrError("RESOURCE_LIMIT", "LABEL_LIMIT");
+  return deriveModel(bound, s);
+}
 
+/** The object bindLayout and bindEnrichedLayout both return (structurally). Named, so that no parameter list spells a hash. Package-internal. */
+export interface BoundPair { readonly scene: Scene; readonly sceneSha256: string; readonly layout: Layout; readonly layoutSha256: string }
+
+/**
+ * The igr-model/1 derivation of a bound pair (design 2.2; package-internal, design 41 section 5.4): positions, degree, categories, bounds, the
+ * private scene-bytes accessor over a copy of `sceneBytes`, the brand, deep freeze. `enrichment` (passed only by buildEnrichedRenderModel) becomes
+ * the getter of the non-enumerable ENRICHMENT accessor, defined before the model is frozen; buildRenderModel never passes it.
+ */
+export function deriveModel(bound: BoundPair, sceneBytes: Uint8Array, enrichment?: () => unknown): RenderModel {
+  const { scene, layout } = bound;
   const pos = new Map(layout.nodes.map((n) => [nodeKey(nodeRefFromWire(n.ref)), n] as const));
   const byKey = new Map<string, number>();
   const nodes: ModelNode[] = scene.nodes.map((n, index) => {
@@ -121,8 +138,9 @@ export async function buildRenderModel(sceneBytes: Uint8Array, layoutBytes: Uint
     for (const n of nodes) { if (n.x < min_x) min_x = n.x; if (n.x > max_x) max_x = n.x; if (n.y < min_y) min_y = n.y; if (n.y > max_y) max_y = n.y; }
     model["bounds"] = { min_x, min_y, max_x, max_y };
   }
-  const privateBytes = new Uint8Array(s); // private copy; a non-empty Uint8Array cannot be frozen, so it is only ever handed out as a copy
+  const privateBytes = new Uint8Array(sceneBytes); // private copy; a non-empty Uint8Array cannot be frozen, so it is only ever handed out as a copy
   Object.defineProperty(model, SCENE_BYTES, { get: () => new Uint8Array(privateBytes), enumerable: false });
+  if (enrichment !== undefined) Object.defineProperty(model, ENRICHMENT, { get: enrichment, enumerable: false });
   Object.defineProperty(model, BRAND, { value: true, enumerable: false });
   return deepFreeze(model) as unknown as RenderModel;
 }

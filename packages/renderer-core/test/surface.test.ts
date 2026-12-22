@@ -46,12 +46,12 @@ describe("public surface", () => {
 describe("package boundary", () => {
   const pkg = JSON.parse(text(join(ROOT, "package.json"))) as Record<string, any>;
   const layoutPkg = JSON.parse(readFileSync(join(ROOT, "../layout-core/package.json"), "utf8")) as Record<string, any>;
-  it("depends on exactly the two sibling cores by file: path; dev dependencies pinned as in layout-core", () => {
-    expect(pkg["dependencies"]).toEqual({ "isongraph-visualize-scene-core": "file:../scene-core", "isongraph-visualize-layout-core": "file:../layout-core" });
+  it("depends on exactly the four sibling packages by file: path; dev dependencies pinned as in layout-core", () => {
+    expect(pkg["dependencies"]).toEqual({ "isongraph-visualize-scene-core": "file:../scene-core", "isongraph-visualize-layout-core": "file:../layout-core", "isongraph-visualize-layout-igdm": "file:../layout-igdm", "isongraph-visualize-igdm-core": "file:../igdm-core" });
     expect(pkg["devDependencies"]).toEqual(layoutPkg["devDependencies"]);
     expect(pkg["name"]).toBe("isongraph-visualize-renderer-core");
     expect(pkg["private"]).toBe(true);
-    expect(Object.keys(pkg["exports"])).toEqual([".", "./headless", "./conformance", "./conformance/node"]);
+    expect(Object.keys(pkg["exports"])).toEqual([".", "./headless", "./conformance", "./conformance/node", "./enriched", "./enrichment"]);
     for (const s of ["typecheck", "build", "test", "check", "smoke"]) expect(pkg["scripts"][s], s).toBeTypeOf("string");
   });
   it("has no DOM lib and is strict NodeNext", () => {
