@@ -387,6 +387,9 @@ MUTANTS = [
     ("N44", "enrichmentOf returns undefined for em.model (link not defined), or returns em for any branded model", "T-15"),
     ("N45", "enrichmentOf without the isRenderModel guard (the getter is called on any object)", "T-15"),
     ("N46", "enrichmentOf without the try/catch around the getter", "T-15"),
+    # appended from design 43 rev 2, OD-33 (a), step 3a (renderer-core/headless-enriched; killer T-16 of step 3a)
+    ("N47", "createEnrichedHeadlessRenderer ignores enrichmentOf (never seeds initialEnrichedState)", "T-16"),
+    ("N48", "createEnrichedHeadlessRenderer seeds initialEnrichedState even when an explicit initial is given", "T-16"),
 ]
 
 

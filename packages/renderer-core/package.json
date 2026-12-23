@@ -33,6 +33,10 @@
     "./enrichment": {
       "types": "./dist/enrichment.d.ts",
       "import": "./dist/enrichment.js"
+    },
+    "./headless-enriched": {
+      "types": "./dist/headless-enriched.d.ts",
+      "import": "./dist/headless-enriched.js"
     }
   },
   "scripts": {

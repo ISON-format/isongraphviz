@@ -1,7 +1,9 @@
-// scripts/mutants.mjs — the mutation harness of design 41 section 9.1: mutants N01-N46 of section 9 (fixtures/oracles-igr-igdm/MUTANTS.tsv), modelled
-// on packages/layout-igdm/scripts/mutants.mjs. Each mutant is a text transform ("replace exactly once") of the renderer-core source file that holds
-// the code it changes (R-29): src/enriched.ts (the builder and the hint derivation), src/enrichment.ts (the serializer, initialEnrichedState, enrichmentOf),
-// src/model.ts (N30 degree, N35 buildRenderModel, N36 isRenderModel). It is applied to a SCRATCH COPY laid out as the repository:
+// scripts/mutants.mjs — the mutation harness of design 41 section 9.1: mutants N01-N46 of section 9 and N47-N48 of design 43 section 18.1 (step 3a,
+// OD-33 (a)) (fixtures/oracles-igr-igdm/MUTANTS.tsv), modelled on packages/layout-igdm/scripts/mutants.mjs. Each mutant is a text transform ("replace
+// exactly once") of the renderer-core source file that holds the code it changes (R-29): src/enriched.ts (the builder and the hint derivation),
+// src/enrichment.ts (the serializer, initialEnrichedState, enrichmentOf), src/model.ts (N30 degree, N35 buildRenderModel, N36 isRenderModel),
+// src/headless-enriched.ts (N47 createEnrichedHeadlessRenderer's default state), src/headless/core.ts (N48 the shared renderer body's loadScene).
+// It is applied to a SCRATCH COPY laid out as the repository:
 // packages/renderer-core copied (src, test, scripts, package.json, tsconfig*.json, vitest*.config.ts), its node_modules entries linked (junctions on
 // Windows, symlinks elsewhere) to the installed packages, and links to packages/scene-core, layout-core, layout-igdm, igdm-core and fixtures/. The
 // repository is never written. After each transform the copy is rebuilt (tsc -p tsconfig.build.json) and run through two stages:
@@ -40,6 +42,7 @@ const append = (code) => (t) => t + NL + code + NL;
 const imp = (line) => (t) => line + NL + t;
 
 const E = "renderer-core/src/enriched.ts", L = "renderer-core/src/enrichment.ts", M = "renderer-core/src/model.ts";
+const HE = "renderer-core/src/headless-enriched.ts", HC = "renderer-core/src/headless/core.ts";
 const IMP_VERIFY = imp('import { verifyEnrichedScene as kVerifyEnrichedScene } from "isongraph-visualize-igdm-core/scene";');
 const DERIVE = "const model = deriveModel({ scene, sceneSha256: bound.sceneSha256, layout: bound.layout, layoutSha256: bound.layoutSha256 }, s, () => em);";
 const BIND = "  const bound = await bindEnrichedLayout(s, l);\n";
@@ -53,7 +56,7 @@ const HIDDEN_EDGES = 'edges: m.edges.filter((e, j) => em.edgeHints[j]!.visibilit
 const NODE_INTERACTION = "interaction: { drilldown: dflt(i?.drilldown, false), expandable: dflt(i?.expandable, false), focusable: dflt(i?.focusable, true), selectable: dflt(i?.selectable, true) },";
 const EDGE_INTERACTION = "interaction: { focusable: dflt(ei?.focusable, true), selectable: dflt(ei?.selectable, true) },";
 
-/** [id, file (relative to the scratch packages/ directory), transform(text) -> text | null]: design 41 section 9, errata E-2 and E-4. */
+/** [id, file (relative to the scratch packages/ directory), transform(text) -> text | null]: design 41 section 9, errata E-2 and E-4; design 43 section 18.1. */
 const MUTANTS = [
   ["N01", E, r('    role: dflt(roleOf(n.role), "neutral"),', '    role: dflt(n.role, "neutral"),')],
   ["N02", E, r('    role: dflt(roleOf(n.role), "neutral"),', '    role: n.role === undefined ? "neutral" : roleOf(n.role),')],
@@ -133,16 +136,22 @@ const MUTANTS = [
   ["N46", L, chain(
     r("  try {\n    const d = Object.getOwnPropertyDescriptor(model, ENRICHMENT);", "  {\n    const d = Object.getOwnPropertyDescriptor(model, ENRICHMENT);"),
     r("  } catch { return undefined; }\n}", "  }\n}"))],
+  // design 43 section 18.1 (step 3a, OD-33 (a)): killer T-16
+  ["N47", HE, r("  return em !== undefined ? initialEnrichedState(em, size) : initialState(m, size);", "  return initialState(m, size);")],
+  // the default state is taken even when `initial` is given, for every factory other than createHeadlessRenderer's (whose default is initialState)
+  ["N48", HC, chain(
+    r("const next = snap === undefined ? defaultState(m, size) :", "const next = snap === undefined || defaultState !== kInitialState ? defaultState(m, size) :"),
+    imp('import { initialState as kInitialState } from "../state.js";'))],
 ];
 
-// MUTANTS.tsv: the ids must be exactly N01-N46; killers are row ids (G[A-Z]nn) and T-ids (T-nn), comma-separated.
+// MUTANTS.tsv: the ids must be exactly N01-N48; killers are row ids (G[A-Z]nn) and T-ids (T-nn), comma-separated.
 const CORPUS_DIR = join(repoRoot, "fixtures/oracles-igr-igdm");
 const fail = (m) => { console.error(m); process.exit(2); };
 const ROW = /^G[A-Z]\d\d$/, TID = /^T-\d\d$/;
 const tsv = readFileSync(join(CORPUS_DIR, "MUTANTS.tsv"), "utf8").split("\n").filter((l) => l !== "");
 if (tsv.shift() !== "mutant\trule\tkillers") fail("MUTANTS.tsv: unexpected header");
 const LISTED = new Map(tsv.map((l) => l.split("\t")).map(([id, , killers]) => [id, (killers ?? "").split(",").map((x) => x.trim()).filter(Boolean)]));
-if (JSON.stringify([...LISTED.keys()]) !== JSON.stringify(MUTANTS.map((m) => m[0]))) fail("MUTANTS.tsv ids differ from the runner's N01-N46");
+if (JSON.stringify([...LISTED.keys()]) !== JSON.stringify(MUTANTS.map((m) => m[0]))) fail("MUTANTS.tsv ids differ from the runner's N01-N48");
 /** ERRATA.tsv (oracle author, append-only), when one exists: id, file, subject, correction ("killers: remove|add X,Y"), reason. */
 const ERRATA_FILE = join(CORPUS_DIR, "ERRATA.tsv");
 const ERRATA_APPLIED = [];

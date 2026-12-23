@@ -45,3 +45,5 @@ N43	label budget counts role, ring, a11y_role and group role tokens	GL12
 N44	enrichmentOf returns undefined for em.model (link not defined), or returns em for any branded model	T-15
 N45	enrichmentOf without the isRenderModel guard (the getter is called on any object)	T-15
 N46	enrichmentOf without the try/catch around the getter	T-15
+N47	createEnrichedHeadlessRenderer ignores enrichmentOf (never seeds initialEnrichedState)	T-16
+N48	createEnrichedHeadlessRenderer seeds initialEnrichedState even when an explicit initial is given	T-16

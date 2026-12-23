@@ -51,7 +51,7 @@ describe("package boundary", () => {
     expect(pkg["devDependencies"]).toEqual(layoutPkg["devDependencies"]);
     expect(pkg["name"]).toBe("isongraph-visualize-renderer-core");
     expect(pkg["private"]).toBe(true);
-    expect(Object.keys(pkg["exports"])).toEqual([".", "./headless", "./conformance", "./conformance/node", "./enriched", "./enrichment"]);
+    expect(Object.keys(pkg["exports"])).toEqual([".", "./headless", "./conformance", "./conformance/node", "./enriched", "./enrichment", "./headless-enriched"]);
     for (const s of ["typecheck", "build", "test", "check", "smoke"]) expect(pkg["scripts"][s], s).toBeTypeOf("string");
   });
   it("has no DOM lib and is strict NodeNext", () => {

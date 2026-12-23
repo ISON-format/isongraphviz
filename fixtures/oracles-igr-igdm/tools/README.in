@@ -20,7 +20,7 @@ Row counts per `(group, op, outcome)`: GE build ok 20; GC build ok 4, build erro
 
 Error notation (27 section 13.3a, A-29): `IGS:CODE/REASON` (`IgsError`), `LAYOUT:CODE/REASON` (`LayoutError`), `CODE/REASON` (`IgrError`), `CODE/` when there is no reason. A row claims bytes, or error class, code and reason; never `path` or `detail`. `input` is compact JSON with sorted keys (`{"limits":{...}}`, `{"size":{"height":H,"width":W}}`). Paths are relative to this directory.
 
-Other files: `scenes/R1`-`R6` (`.scene.json` IGS-CJ/1 bytes, no trailing newline; `.scene.sha256` = 64 hex + LF) and `layouts/LR1`-`LR6` (each the named frozen `oracles-igl` layout with only `scene_sha256` replaced, IGL-CJ/1; `.layout.sha256`); `MUTANTS.tsv` (`mutant rule killers`, N01-N46 of design 41 section 9, killers comma-separated: row ids and T-ids T-01..T-15 of design 41 section 7); `AMBIGUITIES.md` (readings and findings A-01..A-10); `SHA256SUMS` (every file except `tools/` and itself).
+Other files: `scenes/R1`-`R6` (`.scene.json` IGS-CJ/1 bytes, no trailing newline; `.scene.sha256` = 64 hex + LF) and `layouts/LR1`-`LR6` (each the named frozen `oracles-igl` layout with only `scene_sha256` replaced, IGL-CJ/1; `.layout.sha256`); `MUTANTS.tsv` (`mutant rule killers`, 48 mutants: N01-N46 of design 41 section 9 and N47-N48 of design 43, killers comma-separated: row ids and T-ids T-01..T-15 of design 41 section 7 and T-16 of design 43 step 3a); `AMBIGUITIES.md` (readings and findings A-01..A-10); `SHA256SUMS` (every file except `tools/` and itself).
 
 Data digest (A-01: SHA-256 of the `SHA256SUMS` lines of every generated file except `README.md`, i.e. of `EXPECT.tsv`, `MUTANTS.tsv`, `scenes/`, `layouts/`, `models/`, `states/`, `a11y/`; @DATA_FILES@ files): `@DATA_DIGEST@`. The digest of `SHA256SUMS` itself cannot be printed in a file that `SHA256SUMS` lists; it is recorded with the corpus outside it and pinned at freeze (design 41 section 8.7).
 
@@ -45,7 +45,7 @@ python tools/mutants_check.py        # optional: every listed row killer of MUTA
 - **`states/*.state.json`:** `tools/igr2.py` from design 41 section 3.4 with 27 sections 4.2 and 6. **Cross-checked** by `igr.py` (`initial_state`, `fit_vp`, `mk_state`, `serialize_state` on `igr.py`'s model of the projection rebound to the enriched hashes) for every `initial` and `a11y` row. GI07 points at `../oracles-igr/states/S01.state.json`, which the reference reproduces.
 - **`a11y/*.a11y.json`:** `tools/igr2.py` from 27 section 10 (`igr-a11y/1`); **cross-checked** by `igr.py` (`build_accessible`, `graph_summary`).
 - **`EXPECT.tsv` error cells:** derived by `tools/igr2.py` (lite verifiers, design 41 section 5.3 order; A-10) and compared with the verdicts stated in section 8.5 before writing: all equal.
-- **`MUTANTS.tsv`:** design 41 section 9, with the killers of N33 reduced to GI02 (A-03); `tools/mutants_check.py` applies each mutant expressible in the reference (all but N19, N25, N36, N37, N44-N46, whose killers are inline tests) and confirms that every listed row killer kills (N27 as the inverted condition, A-07).
+- **`MUTANTS.tsv`:** design 41 section 9, with the killers of N33 reduced to GI02 (A-03); `tools/mutants_check.py` applies each mutant expressible in the reference (all but N19, N25, N36, N37, N44-N48, whose killers are inline tests) and confirms that every listed row killer kills (N27 as the inverted condition, A-07). N47 and N48 were appended later, append-only, from design 43 rev 2 (OD-33 (a), step 3a: `createEnrichedHeadlessRenderer` of `renderer-core/headless-enriched`, sections 3.4, 18.1 and 19 item 1), killed by renderer-core's step-3a inline test T-16; no other row and no expected file changed.
 - **`AMBIGUITIES.md`, `tools/README.in`:** written by hand; `README.md` is `tools/README.in` with the data digest filled in by `tools/make_corpus.py`.
 
 ## Independence
@@ -54,4 +54,4 @@ Written by a separate oracle author (house rule R-G) who read only design 41 rev
 
 ## What the corpus does not establish
 
-Anything about the inline tests T-01..T-15 (surface, dependency and bundle boundaries, brand, `enrichmentOf`, read-once inputs, scale); behaviour of renderers or other consumers on `em.model` (steps 3-8); `igr-a11y/2`; the correctness of the TypeScript `verifyEnrichedScene` beyond the verdicts of the rows (the Python verifiers here are lite, A-10).
+Anything about the inline tests T-01..T-16 (surface, dependency and bundle boundaries, brand, `enrichmentOf`, read-once inputs, scale, the default seeding of `headless-enriched`); behaviour of renderers or other consumers on `em.model` (steps 3-8); `igr-a11y/2`; the correctness of the TypeScript `verifyEnrichedScene` beyond the verdicts of the rows (the Python verifiers here are lite, A-10).

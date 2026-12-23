@@ -15,7 +15,7 @@ import igr2 as R                                        # noqa: E402
 import make_corpus as MC                                # noqa: E402
 
 # mutants whose change lives outside what the Python reference models (inline-test killers only)
-NOT_MODELLED = {"N19", "N25", "N36", "N37", "N44", "N45", "N46"}
+NOT_MODELLED = {"N19", "N25", "N36", "N37", "N44", "N45", "N46", "N47", "N48"}
 # killer claims of design 41 section 9 that MUTANTS.tsv does not carry (AMBIGUITIES), re-checked for the record
 DESIGN_ONLY = {"N33": ["GI03"]}
 
