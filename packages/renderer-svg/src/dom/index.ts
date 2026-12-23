@@ -2,8 +2,12 @@
 // mounting, one pointerdown mapping and a live status line. No byte of it is normative; it claims no conformance level. The core never touches the DOM.
 // Security: the document is built by the core, parsed with DOMParser and imported with importNode; there is no innerHTML, no eval, no
 // string concatenation into the DOM; the status line is written with textContent only.
-import { IgrError, announcementFor } from "isongraph-visualize-renderer-core";
+// Design 43 section 12 (OD-36 (a), 40 OD-24): the verification label of presentation hints is bound to ONE loaded model by setVerificationLabel,
+// cleared by every loadScene call, and shown only as a <p class="igr-provenance"> OUTSIDE the SVG (after it, before the status div) while an
+// igr-svg-igdm/1 document is mounted; it never enters any document byte, manifest, probe or readout, and is never derived from the scene.
+import { IgrError, announcementFor, isRenderModel } from "isongraph-visualize-renderer-core";
 import type { ElementAddress, ExportFormat, Intent, RenderModel, RenderReport, RendererEnvironment, SemanticEvent, SemanticState } from "isongraph-visualize-renderer-core";
+import { hintsOf } from "../enrich.js";
 import { checkPrefix } from "../ids.js";
 import { pickElement } from "../pick.js";
 import { composeSvgRenderer, type SvgRenderer, type SvgRendererOptions } from "../renderer.js";
@@ -54,6 +58,9 @@ function splitDomOptions(options: unknown): { rest: unknown; dom: DomOnly } {
   return { rest, dom };
 }
 
+/** The adapters created by this module, each with its binding control (module-private: nothing else can bind a label). */
+const ADAPTERS = new WeakMap<object, (model: RenderModel, label: "verified" | "unverified") => void>();
+
 function isElement(v: unknown): v is Element {
   return typeof v === "object" && v !== null && (v as { nodeType?: unknown }).nodeType === 1 && typeof (v as { ownerDocument?: unknown }).ownerDocument === "object" && (v as { ownerDocument?: unknown }).ownerDocument !== null;
 }
@@ -78,6 +85,10 @@ export function createDomSvgRenderer(options?: DomSvgRendererOptions): SvgRender
   let stale = false; // the core is ahead of the mounted document (a commit failed); the next commit catches up
   let pendingLoads = 0;
   let needCommit = false;
+  let mountedModel: RenderModel | undefined; // the model of the mounted document
+  let binding: { model: RenderModel; label: "verified" | "unverified" } | undefined;
+  let provenance: Element | undefined;
+  let disposed = false;
   const unbind: (() => void)[] = [];
 
   const reportError = (e: unknown): void => { try { env?.onError?.(e); } catch { /* a throwing onError is swallowed */ } };
@@ -93,11 +104,32 @@ export function createDomSvgRenderer(options?: DomSvgRendererOptions): SvgRender
     const imported = doc.importNode(parsed.documentElement, true) as Element;
     if (mounted) host.replaceChild(imported, mounted); else host.insertBefore(imported, status ?? null);
     mounted = imported;
+    mountedModel = model;
+    updateProvenance();
     if (focusedId !== undefined) {
       // DOM focus restoration only: a browser focus never becomes a semantic focus intent (13.2)
       const el = Array.from(imported.querySelectorAll("[id]")).find((x) => x.getAttribute("id") === focusedId);
       if (el && typeof (el as unknown as { focus?: unknown }).focus === "function") (el as unknown as { focus(o: { preventScroll: boolean }): void }).focus({ preventScroll: true });
     }
+  }
+
+  /** The provenance element exists iff the resolved svg.igdm is true and the mounted document is enriched; its text follows the binding. */
+  function updateProvenance(): void {
+    if (!host || !doc) return;
+    const shown = svgOptions.igdm === true && mounted !== undefined && mountedModel !== undefined && hintsOf(mountedModel, true) !== undefined;
+    if (!shown) {
+      if (provenance && provenance.parentNode === host) host.removeChild(provenance);
+      provenance = undefined;
+      return;
+    }
+    if (!provenance) {
+      provenance = doc.createElement("p");
+      provenance.setAttribute("class", "igr-provenance");
+      host.insertBefore(provenance, status ?? null); // after the SVG, before the status div; never inside the document
+    }
+    const v = binding !== undefined && binding.model === mountedModel && binding.label === "verified" ? "verified" : "unverified";
+    provenance.setAttribute("data-igr-verification", v);
+    provenance.textContent = `Presentation hints: ${v}`;
   }
 
   const elementOf = (target: EventTarget | null): Element | null => {
@@ -157,6 +189,8 @@ export function createDomSvgRenderer(options?: DomSvgRendererOptions): SvgRender
       }
     },
     async loadScene(m: RenderModel, initial?: SemanticState): Promise<void> {
+      binding = undefined; // design 43 section 12: every loadScene call clears the verification binding, at the call
+      updateProvenance();
       pendingLoads++;
       try { await core.loadScene(m, initial); }
       catch (e) { pendingLoads--; if (pendingLoads === 0 && needCommit) { needCommit = false; commitSafe(); } throw e; }
@@ -190,14 +224,32 @@ export function createDomSvgRenderer(options?: DomSvgRendererOptions): SvgRender
         for (const u of unbind.splice(0)) u();
         if (host) {
           if (mounted && mounted.parentNode === host) host.removeChild(mounted);
+          if (provenance && provenance.parentNode === host) host.removeChild(provenance);
           if (status && status.parentNode === host) host.removeChild(status);
           for (const n of saved) host.appendChild(n);
           if (builtinPointer) (host as HTMLElement).style.cursor = prevCursor;
         }
         mounted = undefined; status = undefined; host = undefined; model = undefined; stale = false;
+        mountedModel = undefined; binding = undefined; provenance = undefined; disposed = true;
       }
     },
     svg: () => core.svg(),
   };
+  ADAPTERS.set(adapter, (m, label) => { if (disposed) return; binding = { model: m, label }; updateProvenance(); });
   return adapter;
+}
+
+/**
+ * Binds the OD-24 verification label to one loaded model of a DOM adapter (design 43 section 12). Validation, first failure wins: `renderer` not an
+ * adapter of createDomSvgRenderer -> INVALID_INPUT/SCHEMA; `model` not a RenderModel -> NOT_A_RENDER_MODEL; `label` neither "verified" nor
+ * "unverified" -> INVALID_VALUE. The binding replaces any earlier one, applies only while the mounted model is `model` (===), and is cleared by
+ * every loadScene call (a reload of the same scene included); a disposed adapter ignores the call. Typically called after the load resolves,
+ * with the label computed in process from the receipt; the label is never derived from the scene, the model or the hint record.
+ */
+export function setVerificationLabel(renderer: SvgRenderer, model: RenderModel, label: "verified" | "unverified"): void {
+  const bind = typeof renderer === "object" && renderer !== null ? ADAPTERS.get(renderer) : undefined;
+  if (bind === undefined) throw bad("SCHEMA", "renderer", "a renderer created by createDomSvgRenderer expected");
+  if (!isRenderModel(model)) throw new IgrError("INVALID_INPUT", "NOT_A_RENDER_MODEL", "model");
+  if (label !== "verified" && label !== "unverified") throw bad("INVALID_VALUE", "label", "verified or unverified expected");
+  bind(model, label);
 }

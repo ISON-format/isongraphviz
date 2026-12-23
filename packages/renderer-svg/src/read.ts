@@ -1,8 +1,10 @@
-// src/read.ts - readSvg: the strict, line-oriented reader of the igr-svg/1 grammar (design 5.6) and the witness (12.4).
+// src/read.ts - readSvg: the strict, line-oriented reader of the igr-svg/1 grammar (design 5.6) and the witness (12.4); readSvgIgdm: the strict
+// reader of igr-svg-igdm/1 (design 43 section 14, OD-37 (a)), the same scan with the productions of 43 section 5.2 and the rules W11-W17. Each reader
+// accepts exactly its own language: readSvg rejects every enriched document, readSvgIgdm every igr-svg/1 document (W17).
 // One left-to-right scan per line (literal prefixes and delimiter searches; no regular expression with nested quantifiers), O(length).
 import { IgrError } from "isongraph-visualize-renderer-core";
 import type { ElementAddress } from "isongraph-visualize-renderer-core";
-import { DEFAULT_READ_LIMITS, SVG_FORMAT, THEME_LINES, XML_DECLARATION } from "./constants.js";
+import { DEFAULT_READ_LIMITS, EMPH3, ROLE10, ROLE9, SVG_FORMAT, SVG_IGDM_FORMAT, THEME_IGDM_LINES, THEME_LINES, XML_DECLARATION } from "./constants.js";
 import { ID_PREFIX, decodeElementId, utf8Length } from "./ids.js";
 
 export type WireNode = { id: string; type: string };
@@ -13,6 +15,11 @@ export interface SvgReadout {
   idPrefix: string; width: number; height: number; artifact_sha256: string; scene_sha256: string; layout_sha256: string;
   title: string; desc: string; styled: boolean; directed: boolean; nodes: SvgNode[]; edges: SvgEdge[];
 }
+/** A node of an igr-svg-igdm/1 readout: the hint tokens as written (`role` in ROLE9, `emphasis`, `ring` in ROLE10), the badge decoded, its position as printed. */
+export interface SvgIgdmNode extends SvgNode { role?: string; emphasis?: string; ring?: string; badge?: string; badge_x?: string; badge_y?: string }
+export interface SvgIgdmEdge extends SvgEdge { role?: string; emphasis?: string }
+/** readSvgIgdm's result (design 43 section 14): SvgReadout plus the hull paths in document order and the hint fields per element. */
+export interface SvgIgdmReadout extends Omit<SvgReadout, "nodes" | "edges"> { nodes: SvgIgdmNode[]; edges: SvgIgdmEdge[]; hulls: { d: string }[] }
 
 const schema = (line: number, detail: string): IgrError => new IgrError("INVALID_INPUT", "SCHEMA", `line ${line}`, detail);
 const consistency = (rule: string, detail: string): IgrError => new IgrError("INVALID_INPUT", "SCHEMA", rule, detail);
@@ -152,10 +159,24 @@ function resolveLimits(limits: unknown): { maxBytes: number; maxLineUnits: numbe
   return out;
 }
 
+const RING_CLASS = "igr-ring-hint igr-ringrole-";
+/** W16: the 19 core theme lines followed by the 15 lines of design 43 section 5.4, exactly. */
+const isIgdmTheme = (body: readonly string[]): boolean =>
+  body.length === THEME_LINES.length + THEME_IGDM_LINES.length && body.every((b, i) => b === (i < THEME_LINES.length ? THEME_LINES[i] : THEME_IGDM_LINES[i - THEME_LINES.length]));
+
 const CAT_CLASSES = ["igr-k0", "igr-k1", "igr-k2", "igr-k3", "igr-k4", "igr-k5", "igr-k6", "igr-k7", "igr-kx"];
 
 /** Strict reader of the igr-svg/1 grammar (5.6). Throws INVALID_INPUT/SCHEMA (with the line in `path`) or RESOURCE_LIMIT/BYTES_LIMIT. */
 export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
+  return readDocument(svg, limits, false) as SvgReadout;
+}
+
+/** Strict reader of igr-svg-igdm/1 (design 43 section 14): W1-W10 of 5.6 and W11-W17; the same errors and bounds as readSvg. */
+export function readSvgIgdm(svg: string, limits?: ReadLimits): SvgIgdmReadout {
+  return readDocument(svg, limits, true);
+}
+
+function readDocument(svg: string, limits: ReadLimits | undefined, igdm: boolean): SvgIgdmReadout {
   if (typeof svg !== "string") throw new IgrError("INVALID_INPUT", "SCHEMA", "svg", "string expected");
   const lim = resolveLimits(limits);
   if (utf8Length(svg) > lim.maxBytes) throw new IgrError("RESOURCE_LIMIT", "BYTES_LIMIT", "svg", "document longer than maxBytes");
@@ -193,7 +214,7 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
   if (root.name !== "svg" || root.closing || root.selfClose || root.text !== undefined) throw schema(root.line, "the root element must be <svg>");
   const rv = attrsInOrder(root, ["xmlns", "class", "width", "height", "viewBox", "role", "aria-roledescription", "aria-labelledby", "aria-describedby", "data-igr-svg", "data-igr-artifact", "data-igr-scene", "data-igr-layout"]);
   if (rv[0] !== "http://www.w3.org/2000/svg" || rv[1] !== "igr-svg" || rv[5] !== "graphics-document" || rv[6] !== "graph") throw schema(root.line, "root attributes outside the language");
-  if (rv[9] !== SVG_FORMAT) throw schema(root.line, `unknown data-igr-svg ${JSON.stringify(rv[9])}`);
+  if (rv[9] !== (igdm ? SVG_IGDM_FORMAT : SVG_FORMAT)) throw schema(root.line, `unknown data-igr-svg ${JSON.stringify(rv[9])}`); // W17 for readSvgIgdm
   if (!isHex64(rv[10]!) || !isHex64(rv[11]!) || !isHex64(rv[12]!)) throw schema(root.line, "a hash must be 64 lowercase hex digits");
   if (!isInt(rv[2]!) || !isInt(rv[3]!)) throw schema(root.line, "width and height must be plain integers");
   const width = Number(rv[2]), height = Number(rv[3]);
@@ -224,7 +245,8 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
       if (l.s === "</style>") break;
       body.push(l.s);
     }
-    if (body.length !== THEME_LINES.length || body.some((b, i) => b !== THEME_LINES[i])) throw schema(tag.line, "the <style> body must equal the 19 lines of the fixed theme");
+    if (igdm) { if (!isIgdmTheme(body)) throw consistency("W16", "the <style> body must equal the 19 + 15 lines of the enriched theme"); }
+    else if (body.length !== THEME_LINES.length || body.some((b, i) => b !== THEME_LINES[i])) throw schema(tag.line, "the <style> body must equal the 19 lines of the fixed theme");
     tag = nextTag("<defs> or the node group");
   }
   let markerId: string | undefined;
@@ -242,9 +264,26 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     tag = nextTag("the node group");
   }
 
+  // ---- W11, W12: exactly one decorative hull layer, right before the node group, holding hull paths only
+  const hulls: { d: string }[] = [];
+  if (igdm) {
+    if (lines[at - 1] !== '<g class="igr-hulls" aria-hidden="true">') throw consistency("W11", "the hull layer must come right before the node group");
+    for (;;) {
+      const h = next("a hull path or </g>");
+      if (h.s === "</g>") break;
+      const t = parseTag(h.s, h.n);
+      if (t.name !== "path" || !t.selfClose) throw consistency("W11", "the hull layer holds hull paths only");
+      const [hk, hd] = attrsInOrder(t, ["class", "d"]) as [string, string];
+      if (hk !== "igr-hull") throw consistency("W11", "the hull layer holds hull paths only");
+      checkHullD(hd, h.n);
+      hulls.push({ d: hd });
+    }
+    tag = nextTag("the node group");
+  }
+
   // ---- the two groups (the order is the business of W7)
-  const nodes: SvgNode[] = [];
-  const edges: SvgEdge[] = [];
+  const nodes: SvgIgdmNode[] = [];
+  const edges: SvgIgdmEdge[] = [];
   const groupOrder: string[] = [];
   const ringState: { sel: boolean; foc: boolean; circlesAgree: boolean }[] = [];
   const haloState: { sel: boolean; foc: boolean; same: boolean }[] = [];
@@ -273,7 +312,8 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     if (role !== "graphics-symbol" || rd !== "node") throw schema(t.line, "node role attributes outside the language");
     const toks = klass.split(" ");
     if (toks[0] !== "igr-node" || toks[1] === undefined || !CAT_CLASSES.includes(toks[1])) throw schema(t.line, "node class outside the language");
-    let k = 2, selected = false, focused = false;
+    const ht = hintTokens(toks, 2);
+    let k = ht.k, selected = false, focused = false;
     if (toks[k] === "igr-selected") { selected = true; k++; }
     if (toks[k] === "igr-focused") { focused = true; k++; }
     if (k !== toks.length) throw schema(t.line, "node class outside the language");
@@ -286,6 +326,16 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     let ringSel = false, ringFoc = false;
     const circles: [string, string][] = [];
     let c = nextTag("a circle");
+    // W14: at most one hint ring, before the IGR/1 rings and the shape
+    let ring: { t: string; cx: string; cy: string } | undefined;
+    if (igdm && c.name === "circle" && (c.attrs[0]?.[1] ?? "").startsWith("igr-ring-hint ")) {
+      if (!c.selfClose) throw schema(c.line, "expected a circle");
+      const [kk, cx, cy, rr] = attrsInOrder(c, ["class", "cx", "cy", "r"]) as [string, string, string, string];
+      const tk = kk.startsWith(RING_CLASS) ? kk.slice(RING_CLASS.length) : "";
+      if (ROLE10.indexOf(tk) < 0 || rr !== "22" || !isNum(cx) || !isNum(cy)) throw consistency("W14", "hint ring outside the language");
+      ring = { t: tk, cx, cy };
+      c = nextTag("a circle");
+    }
     const circle = (cc: Tag, klassWant: string, r: string): [string, string] => {
       if (cc.name !== "circle" || !cc.selfClose) throw schema(cc.line, "expected a circle");
       const [kk, cx, cy, rr] = attrsInOrder(cc, ["class", "cx", "cy", "r"]) as [string, string, string, string];
@@ -296,18 +346,24 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     if (c.name === "circle" && c.attrs[0]?.[1] === "igr-ring-foc") { ringFoc = true; circles.push(circle(c, "igr-ring-foc", "18")); c = nextTag("a circle"); }
     const shape = circle(c, "igr-shape", "10");
     circles.push(shape);
+    if (ring !== undefined && (ring.cx !== shape[0] || ring.cy !== shape[1])) throw consistency("W14", "the hint ring must share the shape's centre");
     let lab: string | undefined;
+    let badge: { text: string; x: string; y: string } | undefined;
     let t2 = nextTag("<text> or </g>");
-    if (t2.name === "text") {
+    if (t2.name === "text" && !isBadge(t2)) {
       if (t2.selfClose || t2.closing) throw schema(t2.line, "text outside the language");
       const [kk, x, y, anchor] = attrsInOrder(t2, ["class", "x", "y", "text-anchor"]) as [string, string, string, string];
       if (kk !== "igr-label" || anchor !== "middle" || !isNum(x) || !isNum(y)) throw schema(t2.line, "text outside the language");
       lab = bodyText(t2.text, t2.line);
       t2 = nextTag("</g>");
     }
+    // W15: at most one badge, after the shape and after the label if any
+    if (isBadge(t2)) { badge = readBadge(t2); t2 = nextTag("</g>"); }
     if (t2.name !== "g" || !t2.closing) throw schema(t2.line, "expected </g>");
     const address = decodeElementId(P, id) as { node: WireNode } | { edge: WireEdge } | undefined;
-    nodes.push({ address: (address && "node" in address ? address.node : { id: "", type: "" }), id, category_class: toks[1], selected, focused, tabindex: tab, name, ...(lab !== undefined ? { label: lab } : {}), cx: shape[0], cy: shape[1] });
+    nodes.push({ address: (address && "node" in address ? address.node : { id: "", type: "" }), id, category_class: toks[1], selected, focused, tabindex: tab, name, ...(lab !== undefined ? { label: lab } : {}), cx: shape[0], cy: shape[1],
+      ...(ht.role !== undefined ? { role: ht.role } : {}), ...(ht.emphasis !== undefined ? { emphasis: ht.emphasis } : {}), ...(ring !== undefined ? { ring: ring.t } : {}),
+      ...(badge !== undefined ? { badge: badge.text, badge_x: badge.x, badge_y: badge.y } : {}) });
     nodeTitles.push(titleText);
     ringState.push({ sel: ringSel, foc: ringFoc, circlesAgree: circles.every((q) => q[0] === shape[0] && q[1] === shape[1]) });
   }
@@ -316,8 +372,9 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     const [id, klass, role, rd, label, tab] = attrsInOrder(t, ["id", "class", "role", "aria-roledescription", "aria-label", "tabindex"]) as [string, string, string, string, string, string];
     if (role !== "graphics-symbol" || rd !== "edge") throw schema(t.line, "edge role attributes outside the language");
     const toks = klass.split(" ");
-    let k = 1, selected = false, focused = false;
     if (toks[0] !== "igr-edge") throw schema(t.line, "edge class outside the language");
+    const ht = hintTokens(toks, 1);
+    let k = ht.k, selected = false, focused = false;
     if (toks[k] === "igr-selected") { selected = true; k++; }
     if (toks[k] === "igr-focused") { focused = true; k++; }
     if (k !== toks.length) throw schema(t.line, "edge class outside the language");
@@ -357,10 +414,38 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     if (t2.name !== "g" || !t2.closing) throw schema(t2.line, "expected </g>");
     const address = decodeElementId(P, id) as { node: WireNode } | { edge: WireEdge } | undefined;
     edges.push({ address: (address && "edge" in address ? address.edge : { ord: "", rel: "", src: { id: "", type: "" }, tgt: { id: "", type: "" } }), id, selected, focused, tabindex: tab, name, description, d: line.d, marker: line.marker !== undefined,
-      ...(lab !== undefined ? { label: lab, label_x: lx!, label_y: ly! } : {}) });
+      ...(lab !== undefined ? { label: lab, label_x: lx!, label_y: ly! } : {}),
+      ...(ht.role !== undefined ? { role: ht.role } : {}), ...(ht.emphasis !== undefined ? { emphasis: ht.emphasis } : {}) });
     edgeTitles.push(titleText);
     markers.push(line.marker);
     haloState.push({ sel: haloSel !== undefined, foc: haloFoc !== undefined, same: (haloSel === undefined || haloSel === line.d) && (haloFoc === undefined || haloFoc === line.d) && pick.d === line.d });
+  }
+
+  /** W13: after the fixed prefix of the class, `igr-role-R` (R in ROLE9) then `igr-emph-E` (E in EMPH3), each optional, at most once, in this order. */
+  function hintTokens(toks: string[], from: number): { k: number; role?: string; emphasis?: string } {
+    let k = from, role: string | undefined, emphasis: string | undefined;
+    if (!igdm) return { k };
+    if ((toks[k] ?? "").startsWith("igr-role-")) { role = toks[k]!.slice(9); if (ROLE9.indexOf(role) < 0) throw consistency("W13", "unknown role token"); k++; }
+    if ((toks[k] ?? "").startsWith("igr-emph-")) { emphasis = toks[k]!.slice(9); if (EMPH3.indexOf(emphasis) < 0) throw consistency("W13", "unknown emphasis token"); k++; }
+    return { k, ...(role !== undefined ? { role } : {}), ...(emphasis !== undefined ? { emphasis } : {}) };
+  }
+
+  function isBadge(t: Tag): boolean { return igdm && t.name === "text" && t.attrs[0]?.[1] === "igr-badge"; }
+  function readBadge(t: Tag): { text: string; x: string; y: string } {
+    if (t.selfClose || t.closing) throw schema(t.line, "text outside the language");
+    const [, x, y, anchor] = attrsInOrder(t, ["class", "x", "y", "text-anchor"]) as [string, string, string, string];
+    if (anchor !== "start" || !isNum(x) || !isNum(y)) throw consistency("W15", "badge outside the language");
+    return { text: bodyText(t.text, t.line), x, y };
+  }
+
+  /** W12: `M x y L x y` (one or two points, no z) or at least three points closed by ` z`; only M, L, z and NUM. */
+  function checkHullD(d: string, line: number): void {
+    const tk = d.split(" ");
+    const closed = tk[tk.length - 1] === "z";
+    const n = closed ? tk.length - 1 : tk.length;
+    if (tk[0] !== "M" || n < 6 || n % 3 !== 0) throw consistency("W12", "hull path data outside the language");
+    for (let i = 0; i < n; i++) if (i % 3 === 0 ? tk[i] !== (i === 0 ? "M" : "L") : !isNum(tk[i]!)) throw consistency("W12", "hull path data outside the language");
+    if (closed !== n / 3 >= 3) throw consistency("W12", "a hull of three or more points is closed by z, a shorter one is not");
   }
 
   function checkD(d: string, line: number): void {
@@ -372,7 +457,7 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
 
   return finish();
 
-  function finish(): SvgReadout {
+  function finish(): SvgIgdmReadout {
     // W7: all nodes precede all edges, one group of each (already forced by the line grammar in a reader built like the design's; explicit here)
     if (groupOrder.length !== 2 || groupOrder[0] !== "igr-nodes" || groupOrder[1] !== "igr-edges") throw consistency("W7", "the node group must come first, then the edge group");
 
@@ -423,7 +508,7 @@ export function readSvg(svg: string, limits?: ReadLimits): SvgReadout {
     // W10: the halo, line and pick paths of one edge have the same d
     edges.forEach((_e, j) => { if (!haloState[j]!.same) throw consistency("W10", "halo, line and pick paths differ"); });
 
-    return { idPrefix: P, width, height, artifact_sha256: rv[10]!, scene_sha256: rv[11]!, layout_sha256: rv[12]!, title, desc, styled, directed, nodes, edges };
+    return { idPrefix: P, width, height, artifact_sha256: rv[10]!, scene_sha256: rv[11]!, layout_sha256: rv[12]!, title, desc, styled, directed, nodes, edges, ...(igdm ? { hulls } : {}) } as SvgIgdmReadout;
   }
 }
 

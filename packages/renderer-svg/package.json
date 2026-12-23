@@ -24,7 +24,7 @@
     "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.build.dom.json",
     "test": "node scripts/vitest.mjs run",
     "test:slow": "node scripts/vitest.mjs run --config vitest.slow.config.ts",
-    "mutants": "node scripts/mutate.mjs",
+    "mutants": "node scripts/mutate.mjs && node scripts/mutate-igdm.mjs",
     "check": "npm run typecheck && npm test && npm run test:slow && npm run build && npm run smoke && npm run demo:check",
     "smoke": "node scripts/smoke.mjs",
     "demo": "node demo/render-ison.mjs",

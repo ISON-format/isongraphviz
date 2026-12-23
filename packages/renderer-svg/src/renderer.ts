@@ -1,11 +1,14 @@
 // src/renderer.ts - the manifest, the headless renderer that also yields SVG, and the conformance subject (design 12).
-// createSvgRenderer COMPOSES createHeadlessRenderer of renderer-core: every Renderer method is the inner one, called and returned unchanged,
-// except the three additions of 12.1: `manifest`, `probe()` (fidelity only) and `svg()`.
+// createSvgRenderer COMPOSES createEnrichedHeadlessRenderer of renderer-core (subpath ./headless-enriched; design 43 section 3.4, OD-33 (a), for
+// every host and option): every Renderer method is the inner one, called and returned unchanged, except the three additions of 12.1: `manifest`,
+// `probe()` (fidelity only) and `svg()`. The inner renderer equals createHeadlessRenderer except that a load without `initial` of the model of an
+// enriched scene seeds initialEnrichedState (declared-hidden elements start hidden), whatever `svg.igdm`.
 import { IgrError, effectiveVisibility, isRenderModel, verifyManifest } from "isongraph-visualize-renderer-core";
-import { createHeadlessRenderer } from "isongraph-visualize-renderer-core/headless";
+import { createEnrichedHeadlessRenderer } from "isongraph-visualize-renderer-core/headless-enriched";
 import type { CapabilityManifest, CapabilityStatus, Degradation, ElementAddress, ExportFormat, Intent, RenderModel, RenderReport, Renderer, RendererEnvironment, SemanticState } from "isongraph-visualize-renderer-core";
 import type { ConformanceSubject, WitnessReport } from "isongraph-visualize-renderer-core";
 import { DEFAULT_SVG_LIMITS } from "./constants.js";
+import { hintView, hintsOf } from "./enrich.js";
 import { resolveOptions, type SvgOptions } from "./options.js";
 import { svgWitness } from "./read.js";
 import { planLabels, renderSvg } from "./write.js";
@@ -56,13 +59,19 @@ export function resolveRendererOptions(host: Host, options: unknown): Resolved {
   const version = o["version"] === undefined ? "0.0.0" : o["version"];
   if (typeof name !== "string" || typeof version !== "string") throw bad("SCHEMA", "options", "name and version must be strings");
   const outSvg: SvgOptions = { idPrefix: svg.idPrefix, style: svg.style, labels: svg.labels, edgeLabels: svg.edgeLabels, xmlDeclaration: svg.xmlDeclaration, maxDrawnLabelUnits: units, maxSvgBytes: givenSvgBytes ? svg.maxSvgBytes : d.maxSvgBytes };
+  if (svg.igdm) outSvg.igdm = true; // design 43 section 13: the resolved object is rebuilt key by key, so igdm is carried explicitly (absent = false)
   return { name, version, capacity: { maxNodes: num("maxNodes", cap["maxNodes"], d.maxNodes), maxEdges: num("maxEdges", cap["maxEdges"], d.maxEdges), maxDrawnLabelUnits: units }, svg: outSvg };
 }
 
 const SUPPORTED: CapabilityStatus = { status: "supported" };
 const NOT_IMPL: CapabilityStatus = { status: "unsupported", reason: "NOT_IMPLEMENTED" };
+/** design 43 section 11 (OD-28 (a)): declared only by a renderer whose resolved svg.igdm is true; `supported` only, no degradation of their own. */
+const IGDM_CAPS: Record<string, CapabilityStatus> = { "x-igdm.badge": SUPPORTED, "x-igdm.hull": SUPPORTED, "x-igdm.label": SUPPORTED, "x-igdm.ring": SUPPORTED, "x-igdm.role": SUPPORTED };
 
-/** The capability manifest for a host and options (12.2); it depends on `svg.labels` and `svg.edgeLabels` only, never on `svg.style`. */
+/**
+ * The capability manifest for a host and options (12.2); it depends on `svg.labels`, `svg.edgeLabels` and (design 43 section 11) `svg.igdm` only,
+ * never on `svg.style`. With `svg.igdm` true the five x-igdm.* ids are declared supported; otherwise the manifest is today's, byte for byte.
+ */
 export function svgManifest(host: Host, options?: SvgRendererOptions): CapabilityManifest {
   if (host !== "headless" && host !== "dom") throw bad("SCHEMA", "host", "headless or dom expected");
   return buildManifest(host, resolveRendererOptions(host, options));
@@ -80,6 +89,7 @@ function buildManifest(host: Host, r: Resolved): CapabilityManifest {
       "export.scene": SUPPORTED, "export.svg": NOT_IMPL, "export.png": NOT_IMPL,
       "a11y.native-dom": host === "dom" ? SUPPORTED : NOT_IMPL, "a11y.companion-dom": NOT_IMPL,
       "labels.edge": labelsEdge, "motion.animated": NOT_IMPL, "scene.apply-delta": { status: "unsupported", reason: "RESERVED" },
+      ...(r.svg.igdm === true ? IGDM_CAPS : {}),
     },
     capacity: r.capacity,
   });
@@ -97,7 +107,7 @@ export interface Composed {
 export function composeSvgRenderer(host: Host, options?: SvgRendererOptions): Composed {
   const r = resolveRendererOptions(host, options);
   const manifest = buildManifest(host, r);
-  const inner = createHeadlessRenderer({ name: r.name, version: r.version, capacity: r.capacity });
+  const inner = createEnrichedHeadlessRenderer({ name: r.name, version: r.version, capacity: r.capacity });
   const svgOptions = r.svg;
 
   // models by the (scene, layout) hash pair of 12.1; entries of unsettled loads live until they settle
@@ -141,7 +151,8 @@ export function composeSvgRenderer(host: Host, options?: SvgRendererOptions): Co
       const rep = inner.probe();
       const model = modelOf(rep.state);
       const vis = effectiveVisibility(model, rep.state);
-      const plan = planLabels(model, vis.nodes, vis.edges, svgOptions.labels !== false, svgOptions.edgeLabels !== false, svgOptions.maxDrawnLabelUnits!);
+      const em = hintsOf(model, svgOptions.igdm === true);
+      const plan = planLabels(model, vis.nodes, vis.edges, svgOptions.labels !== false, svgOptions.edgeLabels !== false, svgOptions.maxDrawnLabelUnits!, em === undefined ? undefined : hintView(em, model));
       const degradations: Degradation[] = [];
       if (!plan.fidelity.edge_labels) degradations.push("EDGE_LABELS_OMITTED");
       if (plan.fidelity.labels === "elided") degradations.push("LABELS_ELIDED");

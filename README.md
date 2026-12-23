@@ -11,7 +11,7 @@ source (ISON text) -> IGS/1 scene -> IGL/1 layout -> render model -> SVG | displ
                                                                                       renderer-webgl
 ```
 
-Optional IGDM data (roles, emphasis, badges, groups, declared visibility, level-of-detail and accessibility hints, layout intent) enters as a separately qualified extension, `igs-igdm/1`: `igdm-core` verifies enriched scenes, `layout-igdm` binds layouts to them, and `renderer-core` carries the hints in the `igr-model/2` render model. A scene without IGDM data is byte-identical whether or not the extension is used.
+Optional IGDM data (roles, emphasis, badges, groups, declared visibility, level-of-detail and accessibility hints, layout intent) enters as a separately qualified extension, `igs-igdm/1`: `igdm-core` verifies enriched scenes, `layout-igdm` binds layouts to them, `renderer-core` carries the hints in the `igr-model/2` render model, and `renderer-svg` draws them when asked (`svg: { igdm: true }`, DRAFT). A scene without IGDM data is byte-identical whether or not the extension is used.
 
 Every stage is deterministic and byte-exact: the same input always gives the same bytes and the same SHA-256, a layout is bound to the scene it was computed for by a hash derived from verified scene bytes, and every element keeps a typed address back to its place in the source, so a click, a keyboard move or a screen-reader announcement can be mapped to the source text it came from. There is no second ISON parser: sources are read with the published [`ison-ts`](https://www.npmjs.com/package/ison-ts) and [`ison-graph-ts`](https://www.npmjs.com/package/ison-graph-ts) packages.
 
@@ -30,7 +30,7 @@ All packages are private, version `0.0.0`, and depend on each other by path (`fi
 | `packages/igdm-core` | `igs-igdm/1` optional IGDM extension: `verifyEnrichedScene`, groups and layout intent; a table-free `./scene` subpath | implemented, DRAFT | 125 |
 | `packages/layout-igdm` | binds IGL/1 layouts to `igs-igdm/1` scenes (`bindEnrichedLayout`); no `layout-core` change | implemented, DRAFT | 54 |
 | `packages/renderer-core` | IGR/1 renderer contract, render model, conformance kit, `placeLabels` (LP/1 deterministic label placement), the `igr-model/2` enriched render model (`./enriched`, `./enrichment`), and `./headless-enriched`, a headless renderer that starts enriched models with their declared-hidden elements hidden | implemented, DRAFT | 631 / 157 |
-| `packages/renderer-svg` | IGR-SVG/1 SVG renderer (and a DOM adapter) | implemented, DRAFT | 380 / 168 |
+| `packages/renderer-svg` | IGR-SVG/1 SVG renderer (and a DOM adapter); opt-in `igr-svg-igdm/1` documents that draw IGDM hints (roles, emphasis, rings, badges, display labels, group hulls) for enriched models | implemented, DRAFT | 714 / 262 |
 | `packages/display-list` | IGR-DL/1 display list, pick buffer, Canvas replay stream, cross-renderer readouts | implemented, DRAFT | 462 / 40 |
 | `packages/renderer-canvas` | IGR-CV/1 Canvas 2D renderer | implemented, DRAFT | 251 / 226 |
 | `packages/renderer-webgl` | IGR-GL/1 WebGL2 renderer | implemented, DRAFT | 414 / 327 |
@@ -54,10 +54,10 @@ Meaning, geometry and view are separate artifacts, each changed in one place: th
 
 | Area | Available now | Not yet |
 |---|---|---|
-| **View** | SVG, Canvas 2D and WebGL2 renderers, checked to agree on everything except pixels; deterministic FORCE and FIXED layouts; stable incremental layout that keeps nodes in place; semantic level of detail (collapse, aggregate); deterministic label placement | drawing IGDM hints (roles, badges, rings, group hulls); more layout families (hierarchical, orthogonal, radial, tree); edge routing |
+| **View** | SVG, Canvas 2D and WebGL2 renderers, checked to agree on everything except pixels; deterministic FORCE and FIXED layouts; stable incremental layout that keeps nodes in place; semantic level of detail (collapse, aggregate); deterministic label placement; in the SVG renderer only, opt-in and DRAFT: IGDM roles, emphasis, rings, badges, display labels and group hulls, with declared-hidden elements starting hidden | IGDM hints in Canvas and WebGL, and IGDM level of detail; more layout families (hierarchical, orthogonal, radial, tree); edge routing |
 | **Interact** | select, focus, keyboard graph navigation, hide and show, pan, zoom, fit, pinch, wheel, lasso; exact hit testing with the same verdict in every renderer; view state that can be saved, hashed and replayed byte for byte | |
 | **Drag** | in the playground demo: drag or keyboard-nudge a node, which builds a new FIXED layout beside the original, then reset | node drag as a specified, oracle-tested gesture |
-| **Accessible** | accessible names, descriptions, summary, status and announcements in the contract; an accessible companion tree and an accessibility gate | accessible names from IGDM `a11y_text` and `display_label`; testing with real assistive technology |
+| **Accessible** | accessible names, descriptions, summary, status and announcements in the contract; an accessible companion tree and an accessibility gate | accessible names from IGDM `a11y_text` and `display_label` (the SVG renderer draws `display_label` but names the element by its core label, a WCAG 2.5.3 gap, and its roles, rings and badges are visual only); testing with real assistive technology |
 | **Export** | export bundles with an integrity manifest, PNG with a binding chunk, headless rendering in Node | |
 | **Edit** | change the ISON source and recompile; stable layout keeps the mental map | live graph changes without a rebuild (waits on delta formats that are not yet frozen upstream) |
 | **Play** | `motion.animated` capability flag | timelines, animated transitions and replay (after live graph changes) |
@@ -145,12 +145,12 @@ console.log(out.layout.nodes);                                   // x and y are 
 * The renderer, interaction, accessibility and export contracts are DRAFT and may still change; the playground is a demo.
 * The browser build needs a secure context (`crypto.subtle`); in an insecure context the functions reject with `HashUnavailableError`.
 * Render-model limits default to 20,000 nodes and 40,000 edges (adjustable; they are safety caps, not measured capacity).
-* Not available yet: live graph changes, timelines and transitions; node dragging outside the playground demo; layout families beyond FORCE, FIXED and stable; edge routing (edges are straight lines); drawing of IGDM hints; in-canvas editing (edits go through the source); theming as a contract; graph analytics.
+* Not available yet: live graph changes, timelines and transitions; node dragging outside the playground demo; layout families beyond FORCE, FIXED and stable; edge routing (edges are straight lines); drawing of IGDM hints outside the SVG renderer (in SVG it is opt-in and DRAFT, with the accessibility gaps above); in-canvas editing (edits go through the source); theming as a contract; graph analytics.
 * Packaging: nothing is published, all packages are private `0.0.0` linked by path, and there are no framework wrappers (React, Vue and so on). Input must be ISON; other graph formats need converting first.
 
 ## Roadmap
 
-1. Finish adopting the optional IGDM extension, one package at a time: layout binding and the render model are done (DRAFT); next the SVG renderer, then level of detail, stable layout, Canvas, WebGL, interaction, accessibility, export and benchmarks.
+1. Finish adopting the optional IGDM extension, one package at a time: layout binding, the render model and the SVG renderer are done (DRAFT); next level of detail, stable layout, Canvas, WebGL, interaction, accessibility, export and benchmarks.
 2. Then work through the limitations above, starting with those that depend on nothing upstream (for example node dragging as a specified gesture, more layout families).
 3. Then add features that build on the strengths: provenance-first exploration, verifiable shared views, and tooling for generated graphs.
 

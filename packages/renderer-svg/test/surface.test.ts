@@ -53,7 +53,7 @@ describe("the core is DOM-free and imports renderer-core only (2, law 7)", () =>
       expect(bare(f), f).not.toMatch(/\b(document|window|globalThis\.document|DOMParser|XMLSerializer|navigator|localStorage|sessionStorage|fetch|XMLHttpRequest|Worker)\b/);
       for (const m of c.matchAll(/from\s+["']([^"']+)["']/g)) {
         const spec = m[1]!;
-        expect(spec.startsWith("./") || spec === "isongraph-visualize-renderer-core" || spec === "isongraph-visualize-renderer-core/headless", `${f}: ${spec}`).toBe(true);
+        expect(spec.startsWith("./") || spec === "isongraph-visualize-renderer-core" || spec === "isongraph-visualize-renderer-core/headless" || spec === "isongraph-visualize-renderer-core/enrichment" || spec === "isongraph-visualize-renderer-core/headless-enriched", `${f}: ${spec}`).toBe(true);
       }
     }
   });
@@ -61,7 +61,7 @@ describe("the core is DOM-free and imports renderer-core only (2, law 7)", () =>
     for (const f of domFiles) for (const m of code(f).matchAll(/from\s+["']([^"']+)["']/g)) expect(m[1]!.startsWith("../") || m[1] === "isongraph-visualize-renderer-core", `${f}: ${m[1]}`).toBe(true);
   });
   it("the public value exports are exactly the list of 2, and none equals a renderer-core, scene-core or layout-core export", () => {
-    expect(Object.keys(core).sort()).toEqual(["DEFAULT_READ_LIMITS", "DEFAULT_SVG_LIMITS", "SVG_FORMAT", "createSvgRenderer", "createSvgSubject", "decodeElementId", "elementDomId", "pickElement", "readSvg", "renderSvg", "renderSvgDetailed", "svgManifest", "svgWitness", "writeSvg"]);
+    expect(Object.keys(core).sort()).toEqual(["DEFAULT_READ_LIMITS", "DEFAULT_SVG_LIMITS", "SVG_FORMAT", "SVG_IGDM_FORMAT", "createSvgRenderer", "createSvgSubject", "decodeElementId", "elementDomId", "pickElement", "readSvg", "readSvgIgdm", "renderSvg", "renderSvgDetailed", "svgManifest", "svgWitness", "writeSvg"]);
     const foreign = new Set([...Object.keys(rendererCore), ...Object.keys(scene), ...Object.keys(layout)]);
     for (const k of Object.keys(core)) expect(foreign.has(k), k).toBe(false);
   });

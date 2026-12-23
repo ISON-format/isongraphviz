@@ -327,7 +327,7 @@ describe("adapter options pointer / liveRegion / focusRestore (CCR-V11-6)", () =
   const noListeners = (host: FakeNode): boolean => [...host.listeners.values()].every((l) => l.length === 0);
 
   it("the dom entry exports exactly createDomSvgRenderer (the option type is a type only)", () => {
-    expect(Object.keys(domEntry)).toEqual(["createDomSvgRenderer"]);
+    expect(Object.keys(domEntry)).toEqual(["createDomSvgRenderer", "setVerificationLabel"]);
     const o: DomSvgRendererOptions = { pointer: "none", liveRegion: "none", focusRestore: "none", svg: { labels: false } };
     expect(o.pointer).toBe("none");
   });
