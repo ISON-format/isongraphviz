@@ -1,0 +1,1 @@
+{"groups":[{"eligible":false,"id":"h","intent":"hierarchy","reason":"SINGLE_LEAF","seeded":false},{"agg":"igagg1:c26687b107c317d979c7e95558f53dde356634a5ca39295d3768ec88abad920a","eligible":true,"id":"k","intent":"collapse","members":[{"id":"s:c","type":"t"},{"id":"s:d","type":"t"}],"seeded":true}],"scene_sha256":"ba0de4ea11da288f6327af05f59277fbe5a0bb8e4d85d7e35239b3f0c029791f"}

@@ -1,0 +1,165 @@
+id	group	op	scene	layout	state	input	expected	error	note
+LW01	LW	catalog	scenes/W.scene.json	-	-	-	expected/LW01.catalog.json	-	WE-2
+LW02	LW	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LW02.call.json	expected/LW02.state.json	-	WE-3 state SW
+LW03	LW	view	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	-	expected/LW03.view.json	-	WE-3 view: 29 Example B without the label, enriched hashes and ids
+LW04	LW	level	scenes/W.scene.json	-	-	calls/LW04.call.json	expected/LW04.level.json	-	WE-4
+LE01	LE	view	scenes/W.scene.json	layouts/LW.layout.json	states/SWa.state.json	-	expected/LE01.view.json	-	29 Example A's shape with fold's id
+LE02	LE	view	../oracles-igr-igdm/scenes/R4.scene.json	../oracles-igr-igdm/layouts/LR4.layout.json	states/SR4.state.json	-	expected/LE02.view.json	-	B with Z9 inside; a, a.b not declared
+LE03	LE	view	../oracles-igr-igdm/scenes/R1.scene.json	../oracles-igr-igdm/layouts/LR1.layout.json	states/SR1.state.json	-	expected/LE03.view.json	-	every node in one aggregate
+LE04	LE	view	../oracles-igr-igdm/scenes/R2.scene.json	../oracles-igr-igdm/layouts/LR2.layout.json	states/SR2.state.json	-	expected/LE04.view.json	-	aggregate gy seeded
+LE05	LE	view	../oracles-igr-igdm/scenes/R3.scene.json	../oracles-igr-igdm/layouts/LR3.layout.json	states/SR3.state.json	-	expected/LE05.view.json	-	identity view
+LE06	LE	view	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	states/SE4.state.json	-	expected/LE06.view.json	-	identity view: pair not declared
+LE07	LE	view	scenes/W.scene.json	layouts/LW.layout.json	states/SWpin.state.json	-	expected/LE07.view.json	-	exposed member s:b
+LE08	LE	view	scenes/W.scene.json	layouts/LW.layout.json	states/SWcap.state.json	-	expected/LE08.view.json	-	density cap, one aggregate
+LE09	LE	view	scenes/C16.scene.json	layouts/LC16.layout.json	states/SC16.state.json	-	expected/LE09.view.json	-	depth 16
+LE10	LE	view	../oracles-igl-igdm/scenes/E1.scene.json	../oracles-igl-igdm/layouts/EF01.layout.json	states/SE1.state.json	-	expected/LE10.view.json	-	emptyState of E1's hashes
+LE11	LE	view	../oracles-igr-igdm/scenes/R5.scene.json	../oracles-igr-igdm/layouts/LR5.layout.json	states/SR5.state.json	-	expected/LE11.view.json	-	x- keys in nodes, edges, groups and layout_intent
+LE12	LE	view	scenes/XK.scene.json	layouts/LXK.layout.json	states/SXK.state.json	-	expected/LE12.view.json	-	x- keys ignored
+LE13	LE	view	scenes/TC.scene.json	layouts/LTC.layout.json	states/STCcap.state.json	-	expected/LE13.view.json	-	two aggregates under a binding cap: S-1 does not apply; pins S-2 (elided differs from the projection's)
+LE14	LE	view	scenes/UD.scene.json	layouts/LUD.layout.json	states/SUD.state.json	-	expected/LE14.view.json	-	undirected aggregate-to-aggregate bundle (S-1 re-orientation)
+LG01	LG	catalog	../oracles-igr-igdm/scenes/R4.scene.json	-	-	-	expected/LG01.catalog.json	-	R4
+LG02	LG	catalog	../oracles-igr-igdm/scenes/R1.scene.json	-	-	-	expected/LG02.catalog.json	-	R1
+LG03	LG	catalog	../oracles-igr-igdm/scenes/R2.scene.json	-	-	-	expected/LG03.catalog.json	-	R2
+LG04	LG	catalog	../oracles-igr-igdm/scenes/R3.scene.json	-	-	-	expected/LG04.catalog.json	-	R3
+LG05	LG	catalog	../oracles-igl-igdm/scenes/E4.scene.json	-	-	-	expected/LG05.catalog.json	-	E4
+LG06	LG	catalog	../oracles-igl-igdm/scenes/E1.scene.json	-	-	-	expected/LG06.catalog.json	-	E1
+LG07	LG	catalog	scenes/DU.scene.json	-	-	-	expected/LG07.catalog.json	-	equal leaf sets, one agg
+LG08	LG	catalog	scenes/NS.scene.json	-	-	-	expected/LG08.catalog.json	-	walk order is not node order
+LG09	LG	catalog	../oracles-lod/scenes/w.scene.json	-	-	-	expected/LG09.catalog.json	-	29 section 14 core scene (C-2)
+LG10	LG	catalog	scenes/OV.scene.json	-	-	-	expected/LG10.catalog.json	-	overlapping hierarchy and collapse groups
+LG11	LG	catalog	scenes/VC.scene.json	-	-	-	expected/LG11.catalog.json	-	visibility collapsed and collapsed true
+LG12	LG	catalog	scenes/C17.scene.json	-	-	-	expected/LG12.catalog.json	-	17 nested hierarchy groups
+LG13	LG	catalog	../oracles-igr-igdm/scenes/R5.scene.json	-	-	-	expected/LG13.catalog.json	-	R5
+LG14	LG	catalog	scenes/XK.scene.json	-	-	-	expected/LG14.catalog.json	-	x- keys ignored
+LG15	LG	catalog	../oracles-lod/scenes/X02.scene.json	-	-	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	X02: no enrichments
+LG16	LG	catalog	scenes/HX.scene.json	-	-	-	expected/LG16.catalog.json	-	hull members never propagate
+LG17	LG	catalog	scenes/AGH.scene.json	-	-	-	expected/LG17.catalog.json	-	a hull child does not make a one-member aggregate eligible
+LG18	LG	catalog	scenes/CH.scene.json	-	-	-	expected/LG18.catalog.json	-	collapse does not descend into hierarchy
+LG19	LG	catalog	scenes/CV.scene.json	-	-	-	expected/LG19.catalog.json	-	collapsed false with visibility collapsed
+LG20	LG	catalog	../oracles-lod/scenes/M21-noncanonical.scene.json	-	-	-	-	IGS:INVALID_SCENE/NON_CANONICAL	invalid core scene: delegated verifyScene verdict
+LG21	LG	catalog	scenes/HCH.scene.json	-	-	-	expected/LG21.catalog.json	-	hierarchy reaches a hierarchy grandchild through a collapse child
+LG22	LG	catalog	scenes/HHX.scene.json	-	-	-	expected/LG22.catalog.json	-	two hierarchy groups overlap
+LG23	LG	catalog	scenes/HHA.scene.json	-	-	-	expected/LG23.catalog.json	-	hierarchy skips its hull child, descends into its aggregate child
+LS01	LS	initial	../oracles-igr-igdm/scenes/R4.scene.json	../oracles-igr-igdm/layouts/LR4.layout.json	-	calls/LS01.call.json	expected/LS01.state.json	-	R4
+LS02	LS	initial	../oracles-igr-igdm/scenes/R1.scene.json	../oracles-igr-igdm/layouts/LR1.layout.json	-	calls/LS02.call.json	expected/LS02.state.json	-	R1
+LS03	LS	initial	../oracles-igr-igdm/scenes/R2.scene.json	../oracles-igr-igdm/layouts/LR2.layout.json	-	calls/LS03.call.json	expected/LS03.state.json	-	R2: aggregate gy always seeded
+LS04	LS	initial	../oracles-igr-igdm/scenes/R3.scene.json	../oracles-igr-igdm/layouts/LR3.layout.json	-	calls/LS04.call.json	expected/LS04.state.json	-	R3: empty collapsed
+LS05	LS	initial	../oracles-igl-igdm/scenes/E4.scene.json	../oracles-igl-igdm/layouts/EF04.layout.json	-	calls/LS05.call.json	expected/LS05.state.json	-	E4: pair not declared
+LS06	LS	initial	scenes/OV.scene.json	layouts/LOV.layout.json	-	calls/LS06.call.json	-	INVALID_GROUP/OVERLAPPING_GROUPS	OV: declared set not laminar, fail closed
+LS07	LS	initial	scenes/OVh.scene.json	layouts/LOVh.layout.json	-	calls/LS07.call.json	expected/LS07.state.json	-	OVh: the same overlap, one declared
+LS08	LS	initial	scenes/DU.scene.json	layouts/LDU.layout.json	-	calls/LS08.call.json	expected/LS08.state.json	-	DU: equal leaf sets, one group
+LS09	LS	initial	scenes/VC.scene.json	layouts/LVC.layout.json	-	calls/LS09.call.json	expected/LS09.state.json	-	VC: both seeded; hidden does not block
+LS10	LS	initial	scenes/AG.scene.json	layouts/LAG.layout.json	-	calls/LS10.call.json	expected/LS10.state.json	-	AG: aggregate seeded, collapsed false ignored
+LS11	LS	initial	scenes/HU.scene.json	layouts/LHU.layout.json	-	calls/LS11.call.json	expected/LS11.state.json	-	HU: a hull never seeds
+LS12	LS	initial	scenes/C16.scene.json	layouts/LC16.layout.json	-	calls/LS12.call.json	expected/LS12.state.json	-	C16: 16 groups, depth 16
+LS13	LS	initial	scenes/C17.scene.json	layouts/LC17.layout.json	-	calls/LS13.call.json	-	RESOURCE_LIMIT/DEPTH_LIMIT	C17: depth 17
+LS14	LS	initial	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/w.layout.json	-	calls/LS14.call.json	expected/LS14.state.json	-	29 section 14 core pair (C-2): emptyState
+LS15	LS	initial	scenes/W.scene.json	../oracles-lod/layouts/w.layout.json	-	calls/LS15.call.json	-	LAYOUT:SCENE_MISMATCH/	W with the section 14 layout (bound to the projection)
+LS16	LS	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LS16.call.json	-	INVALID_POLICY/THRESHOLD_ORDER	label_policy.short_degree 6
+LS17	LS	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LS17.call.json	expected/LS17.state.json	-	edge_policy (= SWcap)
+LS18	LS	initial	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	-	calls/LS18.call.json	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	X02
+LS19	LS	initial	scenes/NS.scene.json	layouts/LNS.layout.json	-	calls/LS19.call.json	expected/LS19.state.json	-	NS
+LS20	LS	initial	scenes/XK.scene.json	layouts/LXK.layout.json	-	calls/LS20.call.json	expected/LS20.state.json	-	XK
+LS21	LS	initial	scenes/HX.scene.json	layouts/LHX.layout.json	-	calls/LS21.call.json	expected/LS21.state.json	-	HX: c alone
+LS22	LS	initial	scenes/AGH.scene.json	layouts/LAGH.layout.json	-	calls/LS22.call.json	expected/LS22.state.json	-	AGH: empty
+LS23	LS	initial	scenes/CH.scene.json	layouts/LCH.layout.json	-	calls/LS23.call.json	expected/LS23.state.json	-	CH
+LS24	LS	initial	scenes/CV.scene.json	layouts/LCV.layout.json	-	calls/LS24.call.json	expected/LS24.state.json	-	CV: contradictory signals seed
+LS25	LS	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LS25.call.json	-	INVALID_LOD/SCHEMA	args null (raw JSON call file)
+LS26	LS	initial	scenes/TC.scene.json	layouts/LTC.layout.json	-	calls/LS26.call.json	expected/LS26.state.json	-	TC + edge_policy (= STCcap)
+LS27	LS	initial	scenes/HCH.scene.json	layouts/LHCH.layout.json	-	calls/LS27.call.json	expected/LS27.state.json	-	HCH: L(outer) = the five s: nodes
+LS28	LS	initial	scenes/HHX.scene.json	layouts/LHHX.layout.json	-	calls/LS28.call.json	-	INVALID_GROUP/OVERLAPPING_GROUPS	HHX: OVERLAPPING_GROUPS
+LS29	LS	initial	scenes/HHA.scene.json	layouts/LHHA.layout.json	-	calls/LS29.call.json	expected/LS29.state.json	-	HHA
+LF01	LF	level	scenes/W.scene.json	-	-	calls/LF01.call.json	expected/LF01.level.json	-	level 0
+LF02	LF	level	scenes/W.scene.json	-	-	calls/LF02.call.json	expected/LF02.level.json	-	level 2
+LF03	LF	level	scenes/W.scene.json	-	-	calls/LF03.call.json	expected/LF03.level.json	-	level 3
+LF04	LF	level	scenes/W.scene.json	-	-	calls/LF04.call.json	expected/LF04.level.json	-	level 1024
+LF05	LF	level	../oracles-igr-igdm/scenes/R1.scene.json	-	-	calls/LF05.call.json	expected/LF05.level.json	-	level 0
+LF06	LF	level	../oracles-igr-igdm/scenes/R1.scene.json	-	-	calls/LF06.call.json	expected/LF06.level.json	-	level 3
+LF07	LF	level	../oracles-igr-igdm/scenes/R3.scene.json	-	-	calls/LF07.call.json	expected/LF07.level.json	-	level 0
+LF08	LF	level	../oracles-igr-igdm/scenes/R3.scene.json	-	-	calls/LF08.call.json	expected/LF08.level.json	-	level 3
+LF09	LF	level	../oracles-igr-igdm/scenes/R3.scene.json	-	-	calls/LF09.call.json	expected/LF09.level.json	-	level 6
+LF10	LF	level	../oracles-igr-igdm/scenes/R3.scene.json	-	-	calls/LF10.call.json	expected/LF10.level.json	-	level 7
+LF11	LF	level	../oracles-igr-igdm/scenes/R4.scene.json	-	-	calls/LF11.call.json	expected/LF11.level.json	-	level 0
+LF12	LF	level	../oracles-lod/scenes/w.scene.json	-	-	calls/LF12.call.json	expected/LF12.level.json	-	level 0
+LF13	LF	level	scenes/W.scene.json	-	-	calls/LF13.call.json	-	INVALID_POLICY/INVALID_LEVEL	level -1
+LF14	LF	level	scenes/W.scene.json	-	-	calls/LF14.call.json	-	INVALID_POLICY/INVALID_LEVEL	level 1025
+LF15	LF	level	scenes/W.scene.json	-	-	calls/LF15.call.json	-	INVALID_POLICY/INVALID_LEVEL	level "1"
+LF16	LF	level	scenes/W.scene.json	-	-	calls/LF16.call.json	-	INVALID_POLICY/INVALID_LEVEL	level 1.5
+LF17	LF	level	../oracles-lod/scenes/X02.scene.json	-	-	calls/LF17.call.json	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	level 0
+LF18	LF	level	../oracles-lod/scenes/X02.scene.json	-	-	calls/LF18.call.json	-	INVALID_POLICY/INVALID_LEVEL	level -1
+LF19	LF	level	scenes/W.scene.json	-	-	calls/LF19.call.json	-	INVALID_POLICY/INVALID_LEVEL	level -0
+LR01	LR	suggest	scenes/W.scene.json	-	-	calls/LR01.call.json	expected/LR01.catalog.json	-	pendant-fold/1 2: fold's leaf set
+LR02	LR	suggest	scenes/W.scene.json	-	-	calls/LR02.call.json	expected/LR02.catalog.json	-	components/1 2
+LR03	LR	suggest	scenes/W.scene.json	-	-	calls/LR03.call.json	-	UNSUPPORTED_RULE/	igdm/ ids stay UNSUPPORTED_RULE
+LR04	LR	suggest	../oracles-igr-igdm/scenes/R4.scene.json	-	-	calls/LR04.call.json	expected/LR04.catalog.json	-	R4: empty
+LR05	LR	suggest	../oracles-lod/scenes/X02.scene.json	-	-	calls/LR05.call.json	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	X02
+LR06	LR	suggest	scenes/W.scene.json	-	-	calls/LR06.call.json	expected/LR06.catalog.json	-	union of both rules
+LM01	LM	edge	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LM01.call.json	expected/LM01.edges.json	-	bundle (i:1, outer)
+LM02	LM	edge	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LM02.call.json	expected/LM02.edges.json	-	bundle (outer, i:2)
+LM03	LM	conserve	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	-	expected/LM03.conserve.json	-	LW03's view
+LM04	LM	conserve	../oracles-lod/scenes/w.scene.json	-	-	calls/LM04.call.json	-	STATE_MISMATCH/SCENE	LW03's view (literal args.view) against the section 14 core scene
+LM05	LM	project	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LM05.call.json	expected/LM05.refs.json	-	[s:d, i:1]
+LM06	LM	resolve	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LM06.call.json	expected/LM06.refs.json	-	outer's agg
+LM07	LM	resolve	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LM07.call.json	-	NOT_IN_VIEW/AGGREGATE	fold's agg: a child, not emitted
+LB01	LB	ops	-	-	states/SW.state.json	calls/LB01.call.json	expected/LB01.state.json	-	expandGroup {agg: outer} -> wrapper with SWa
+LB02	LB	ops	-	-	states/SWa.state.json	calls/LB02.call.json	expected/LB02.state.json	-	collapseGroup with outer's catalog members -> LW02's bytes
+LB03	LB	ops	-	-	states/SW.state.json	calls/LB03.call.json	expected/LB03.state.json	-	setPinned [s:b] (= SWpin)
+LB04	LB	ops	-	-	states/SW.state.json	calls/LB04.call.json	expected/LB04.state.json	-	withZoom 2000
+LX01	LX	core-view	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	-	-	IGS:UNSUPPORTED_EXTENSION/	root deriveView refuses W
+LX02	LX	core-suggest	scenes/W.scene.json	-	-	calls/LX02.call.json	-	IGS:UNSUPPORTED_EXTENSION/	root suggestGroups refuses W
+LX03	LX	core-edge	scenes/W.scene.json	-	-	calls/LX03.call.json	-	IGS:UNSUPPORTED_EXTENSION/	root resolveAggregateEdge refuses W (literal args.view)
+LX04	LX	core-conserve	scenes/W.scene.json	-	-	calls/LX04.call.json	-	IGS:UNSUPPORTED_EXTENSION/	root checkViewConservation refuses W (literal args.view)
+LX05	LX	view	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	../oracles-lod/states/X02.state.json	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	X02 through the counterpart
+LX06	LX	core-view	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	../oracles-lod/states/X02.state.json	-	-	IGS:UNSUPPORTED_EXTENSION/	restates oracles-lod X02
+LC01	LC	view	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/w.layout.json	../oracles-lod/states/W01.state.json	-	../oracles-lod/expected/W01.view.json	-	restates oracles-lod W01
+LC02	LC	view	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/w.layout.json	../oracles-lod/states/W02.state.json	-	../oracles-lod/expected/W02.view.json	-	restates oracles-lod W02
+LC03	LC	view	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/w.layout.json	../oracles-lod/states/W03.state.json	-	../oracles-lod/expected/W03.view.json	-	restates oracles-lod W03
+LC04	LC	view	../oracles-lod/scenes/e07.scene.json	../oracles-lod/layouts/e07.layout.json	../oracles-lod/states/E07.state.json	-	../oracles-lod/expected/E07.view.json	-	restates oracles-lod E07
+LC05	LC	view	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/M15-other.layout.json	../oracles-lod/states/M15.state.json	-	-	LAYOUT:SCENE_MISMATCH/	restates oracles-lod M15
+LC06	LC	view	../oracles-lod/scenes/M21-noncanonical.scene.json	../oracles-lod/layouts/w.layout.json	../oracles-lod/states/M21a.state.json	-	-	INVALID_LOD/UNSUPPORTED_VERSION	restates oracles-lod M21a
+LC07	LC	suggest	../oracles-lod/scenes/t-T01.scene.json	-	-	../oracles-lod/calls/T01.call.json	../oracles-lod/expected/T01.catalog.json	-	restates oracles-lod T01
+LC08	LC	edge	../oracles-lod/scenes/w.scene.json	../oracles-lod/layouts/w.layout.json	../oracles-lod/states/W02.state.json	../oracles-lod/calls/R01.call.json	../oracles-lod/expected/R01.edges.json	-	restates oracles-lod R01
+LO01	LO	view	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	states/Sempty.state.json	-	-	INVALID_LOD/MISSING_FIELD	state {} first: MISSING_FIELD before the scene
+LO02	LO	view	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	states/SW.state.json	calls/LO02.call.json	-	INVALID_POLICY/INVALID_BUDGET	budget first
+LO03	LO	catalog	scenes/W.scene.json	-	-	calls/LO03.call.json	-	RESOURCE_LIMIT/NODE_LIMIT	7 nodes
+LO04	LO	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LO04.call.json	-	RESOURCE_LIMIT/WORK_LIMIT	maxWork 1
+LO05	LO	catalog	scenes/W.scene.json	-	-	calls/LO05.call.json	-	RESOURCE_LIMIT/WORK_LIMIT	maxWork 1
+LO06	LO	view	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LO06.call.json	-	RESOURCE_LIMIT/WORK_LIMIT	W = 4152
+LO07	LO	view	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LO07.call.json	expected/LO07.view.json	-	W = 4152: LW03's bytes
+LO08	LO	initial	../oracles-lod/scenes/X02.scene.json	../oracles-lod/layouts/X02.layout.json	-	calls/LO08.call.json	-	INVALID_POLICY/THRESHOLD_ORDER	args before the scene
+LO09	LO	catalog	../oracles-lod/scenes/X02.scene.json	-	-	calls/LO09.call.json	-	INVALID_POLICY/INVALID_BUDGET	budget before the scene
+LO10	LO	level	../oracles-lod/scenes/X02.scene.json	-	-	calls/LO10.call.json	-	INVALID_POLICY/INVALID_BUDGET	budget before the scene
+LO11	LO	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LO11.call.json	-	RESOURCE_LIMIT/NODE_LIMIT	7 nodes
+LO12	LO	level	scenes/W.scene.json	-	-	calls/LO12.call.json	-	RESOURCE_LIMIT/EDGE_LIMIT	10 edges
+LO13	LO	catalog	scenes/W.scene.json	-	-	calls/LO13.call.json	-	RESOURCE_LIMIT/WORK_LIMIT	W_igdm = 168
+LO14	LO	catalog	scenes/W.scene.json	-	-	calls/LO14.call.json	expected/LO14.catalog.json	-	W_igdm = 168: LW01's bytes
+LO15	LO	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LO15.call.json	-	RESOURCE_LIMIT/WORK_LIMIT	W_igdm = 144
+LO16	LO	initial	scenes/W.scene.json	layouts/LW.layout.json	-	calls/LO16.call.json	expected/LO16.state.json	-	W_igdm = 144: LW02's bytes
+LO17	LO	view	scenes/W.scene.json	layouts/LW.layout.json	states/SWproj.state.json	-	-	STATE_MISMATCH/SCENE	a state bound to the projection
+LH01	LH	hidden	scenes/W.scene.json	-	-	-	expected/LH01.hidden.json	-	no hidden group: empty lists
+LH02	LH	hidden	scenes/VC.scene.json	-	-	-	expected/LH02.hidden.json	-	x -> s:d, s:e
+LH03	LH	hidden	../oracles-igr-igdm/scenes/R3.scene.json	-	-	-	expected/LH03.hidden.json	-	hull h -> s:p1; s:alice (hidden itself) not listed
+LH04	LH	hidden	scenes/HG.scene.json	-	-	-	expected/LH04.hidden.json	-	subtree of any intent, overlap with a visible group, explicit visible member
+LH05	LH	hidden	../oracles-lod/scenes/w.scene.json	-	-	-	expected/LH05.hidden.json	-	core scene (C-2): empty
+LH06	LH	hidden	../oracles-lod/scenes/X02.scene.json	-	-	-	-	IGS:INVALID_SCENE/INVALID_ENRICHMENT	X02
+LH07	LH	hidden	../oracles-lod/scenes/X02.scene.json	-	-	calls/LH07.call.json	-	INVALID_POLICY/INVALID_BUDGET	budget first
+LH08	LH	hidden	scenes/W.scene.json	-	-	calls/LH08.call.json	-	RESOURCE_LIMIT/NODE_LIMIT	7 nodes
+LH09	LH	hidden	../oracles-igr-igdm/scenes/R1.scene.json	-	-	-	expected/LH09.hidden.json	-	collapsed group visibility is not hidden: empty
+LH10	LH	hidden	scenes/HGO.scene.json	-	-	-	expected/LH10.hidden.json	-	an own-hidden node inside a hidden group is listed
+LS30	LH	initial	scenes/HG.scene.json	layouts/LHG.layout.json	-	calls/LS30.call.json	expected/LS30.state.json	-	HG: seeding unchanged (c)
+LE15	LH	view	scenes/HG.scene.json	layouts/LHG.layout.json	states/SHG.state.json	-	expected/LE15.view.json	-	HG: views unchanged
+LA01	LA	glyphs	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LA01.call.json	expected/LA01.glyphs.json	-	outer below the level: not drawn
+LA02	LA	glyphs	scenes/W.scene.json	layouts/LW.layout.json	states/SW.state.json	calls/LA02.call.json	expected/LA02.glyphs.json	-	level 2: drawn
+LA03	LA	glyphs	scenes/VC.scene.json	layouts/LVC.layout.json	states/SVC.state.json	calls/LA03.call.json	expected/LA03.glyphs.json	-	v drawn, x not
+LA04	LA	glyphs	scenes/VC.scene.json	layouts/LVC.layout.json	states/SVC.state.json	calls/LA04.call.json	expected/LA04.glyphs.json	-	the user showed s:d: unchanged
+LA05	LA	glyphs	scenes/DUH.scene.json	layouts/LDUH.layout.json	states/SDUH.state.json	calls/LA05.call.json	expected/LA05.glyphs.json	-	two groups, one hidden: drawn (P visible)
+LA06	LA	glyphs	scenes/W.scene.json	layouts/LW.layout.json	states/SWt.state.json	calls/LA06.call.json	expected/LA06.glyphs.json	-	topology aggregate, every leaf in B: not drawn (G1)
+LA07	LA	glyphs	scenes/W.scene.json	layouts/LW.layout.json	states/SWt.state.json	calls/LA07.call.json	expected/LA07.glyphs.json	-	topology aggregate: drawn
+LL01	LL	catalog	generated/LL01.scene.json	-	-	calls/LL01.call.json	-	RESOURCE_LIMIT/GROUP_LIMIT	generated (GENERATED.tsv)
+LL02	LL	catalog	generated/LL02.scene.json	-	-	calls/LL02.call.json	generated/LL02.catalog.json	-	generated (GENERATED.tsv)
+LL03	LL	catalog	generated/LL03.scene.json	-	-	calls/LL03.call.json	-	RESOURCE_LIMIT/MEMBER_LIMIT	generated (GENERATED.tsv)
+LL04	LL	catalog	generated/LL04.scene.json	-	-	calls/LL04.call.json	generated/LL04.catalog.json	-	generated (GENERATED.tsv)
+LL05	LL	initial	generated/LL05.scene.json	generated/LL05.layout.json	-	calls/LL05.call.json	-	RESOURCE_LIMIT/STATE_BYTES	generated (GENERATED.tsv)
+LL06	LL	initial	generated/LL06.scene.json	generated/LL06.layout.json	-	calls/LL06.call.json	generated/LL06.state.json	-	generated (GENERATED.tsv)
+LL07	LL	initial	generated/LL07.scene.json	generated/LL07.layout.json	-	calls/LL07.call.json	-	RESOURCE_LIMIT/GROUP_LIMIT	generated (GENERATED.tsv)
+LL08	LL	initial	generated/LL08.scene.json	generated/LL08.layout.json	-	calls/LL08.call.json	-	RESOURCE_LIMIT/MEMBER_LIMIT	generated (GENERATED.tsv)

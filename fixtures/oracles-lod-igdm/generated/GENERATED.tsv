@@ -1,0 +1,16 @@
+id	role	recipe	bytes	sha256
+LL01	scene	V1a(nodes.t; id; n000000..n040001) + R0 + groups c00000..c20000 collapse, c{j} = {s:n(2j), s:n(2j+1)}, no collapsed	5000737	730c67ef8b135ebf21d3f32ec90936f26bbc67d0c3787ecb388917e4886721ec
+LL02	scene	V1a(nodes.t; id; n000000..n039999) + R0 + groups c00000..c19999 collapse, c{j} = {s:n(2j), s:n(2j+1)}, no collapsed; hull a = {s:n000000, s:n000001}	5000586	81e49192d178d23ac2842976fa5a249fa2173f488ef5022a852da06c603adb2c
+LL03	scene	V1a(nodes.t; id; n000000..n083333) + R0 + hierarchy g1..g6, g(i) parent g(i-1), members [] except g6 = every node	8417566	0d331ff3dee666f90c0eb5cee59bee769d59bbeb636bacf58c32576265b84340
+LL04	scene	V1a(nodes.t; id; n000000..n099999) + R0 + hierarchy g1..g5, g(i) parent g(i-1), members [] except g5 = every node	10100772	621fb5d72942f91192fb234d30e5eb3a5d66acd827eb4e7ba66771f29f7273f3
+LL05	scene	V1a(nodes.t; id; id(i) = n + 6 digits of i, right-padded with x to 44 characters, one more x for i in 5..10946 and for i = 0, i = 0..99999) + R0 + hierarchy g1..g5 collapsed true, g(i) parent g(i-1), g(i<5) = {node i-1}, g5 = nodes 4..99999	21233682	f07678ee6f0733b6e156a932bb768862ac96418a7ee929289a45bc49c11e1092
+LL05	layout	computeEnrichedFixedLayout(scene, node i at (i, 0) layout units) = igl-fixed/1, x = 1000*i, y = 0, scene_sha256 = SHA-256(scene)	9400046	fbc80cc79ce1277eb7da5e550f0979699aeadfedd3148fbf7f83b58935478491
+LL06	scene	V1a(nodes.t; id; id(i) = n + 6 digits of i, right-padded with x to 44 characters, one more x for i in 5..10946, i = 0..99999) + R0 + hierarchy g1..g5 collapsed true, g(i) parent g(i-1), g(i<5) = {node i-1}, g5 = nodes 4..99999	21233679	276d038d081ba2688965288bb2a68c5bb812e19c97e0092adff40dcf4d94525f
+LL06	layout	computeEnrichedFixedLayout(scene, node i at (i, 0) layout units) = igl-fixed/1, x = 1000*i, y = 0, scene_sha256 = SHA-256(scene)	9400045	cf6ca352eaf5fc0674dbf0dcd414b49508d049ca2279135d8aa2d5a1dd87ccf1
+LL07	scene	V1a(nodes.t; id; n000000..n040001) + R0 + groups c00000..c20000 collapse collapsed true, c{j} = {s:n(2j), s:n(2j+1)}	5340754	e1b64b900bb305f327c42c76ba1e1d9ecd0597a2ed5d3a1632931833b3158dc2
+LL07	layout	computeEnrichedFixedLayout(scene, node i at (i, 0) layout units) = igl-fixed/1, x = 1000*i, y = 0, scene_sha256 = SHA-256(scene)	2269217	23eb8372d008b3808fa83771cf20c7fbe026b31db264a9f5de75edf60978e95e
+LL08	scene	V1a(nodes.t; id; n000000..n083335) + R0 + hierarchy g1..g6 collapsed true, g(i) parent g(i-1), g(i<6) = {node i-1}, g6 = nodes 5..83335	8417865	31360695a1f1576bd1a72db1346361badec7449e6edade4169405c76693a914d
+LL08	layout	computeEnrichedFixedLayout(scene, node i at (i, 0) layout units) = igl-fixed/1, x = 1000*i, y = 0, scene_sha256 = SHA-256(scene)	4739255	21902870480b6f1a989569731a6bdf464087b513c250c003b62a924d7e22c67e
+LL02	expected	result of op catalog on the generated inputs of the row (EXPECT.tsv)	4380169	ece619724e8481425f54d10debaa3be714d5a0690d8d3c2353a78c5b77f6a3af
+LL04	expected	result of op catalog on the generated inputs of the row (EXPECT.tsv)	15000874	6481fdf0e43280d165ee10744917b3543acf30118b1864f91c1aaa02bafe13fa
+LL06	expected	result of op initial on the generated inputs of the row (EXPECT.tsv)	33554432	6a2010fbaba193c6a0e4a1ec1a7662e98e79ec432178912c79ea5db53b4a2553

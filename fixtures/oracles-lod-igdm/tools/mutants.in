@@ -1,0 +1,54 @@
+# L01-L53 of design 44 rev 4 section 17.1 (file, change and killers transcribed from the table; killers comma-separated; ordered by id)
+L01	`enriched.ts`: `deriveEnrichedView` passes `bindLayout`	LW03,LE01
+L02	`derive.ts`: `deriveViewDetailed` passes `bindEnrichedLayout` (the in-place switch of 40 §3.3)	LX01,oracles-lod:X02
+L03	`enriched.ts`: `suggestEnrichedGroups` passes `verifyScene`	LR01
+L04	`rules.ts`: `suggestGroupsDetailed` passes `verifyEnrichedScene`	LX02
+L05	`enriched.ts`: the two mapping counterparts pass `verifyScene`	LM01,LM03
+L06	`mapping.ts`: `resolveAggregateEdge`/`checkViewConservation` pass `verifyEnrichedScene`	LX03,LX04
+L07	`igdm.ts`: leaf set = direct members only	LW01,LW02
+L08	`igdm.ts`: descent only into children of the same intent	LW01,LG01
+L09	`igdm.ts`: `hull` groups eligible (seeding unchanged, so a hull still never seeds)	LW01,LG01
+L10	`igdm.ts`: groups with one leaf eligible	LW01,LW02
+L11	`igdm.ts`: an `aggregate` group is declared only with `collapsed: true`	LS03,LS10
+L12	`igdm.ts`: `visibility: "collapsed"` is not a collapse signal	LS09,LG11
+L13	`igdm.ts`: `visibility: "hidden"` blocks seeding	LS09
+L14	`igdm.ts`: the declared leaf lists passed to `replaceGroups` directly, without `assembleCatalog` (so no deduplication and no catalog check order)	LS08
+L15	`igdm.ts`: an overlapping declared group is skipped instead of refused	LS06
+L16	`igdm.ts`: seeded groups get `label` = `display_label`	LW02
+L17	`igdm.ts`: catalog `agg` hashed over the projection's hash	LW01,LG01
+L18	`igdm.ts`: catalog members in first-visit order of §6.2's walk (direct members before children), not sorted by node index	LG08
+L19	`igdm.ts`: filter lists objects with `lod_min >= level`	LW04,LF02
+L20	`igdm.ts`: a group's `lod_min` cascades to its leaf members	LF01,LW04
+L21	`igdm.ts`: an edge is listed when an endpoint is listed	LF02
+L22	`igdm.ts`: the filter also lists declared-hidden nodes	LF06
+L23	`igdm.ts`: `level` range check accepts `-1` and `1025`	LF13,LF14
+L24	`igdm.ts`: `level` checked after the scene	LF18
+L25	`igdm.ts`: `args` judged after binding	LO08
+L26	`igdm.ts`: catalog `GROUP_LIMIT` counts hulls	LL02
+L27	`igdm.ts`: catalog `MEMBER_LIMIT` uses `>=`	LL04
+L28	`igdm.ts`: `W_igdm` of the initial state over the seeded groups instead of the candidates	LO15
+L29	`igdm.ts`: no `WORK_LIMIT` check in the catalog	LO05,LO13
+L30	`igdm.ts`: `initialEnrichedLODState` binds with `bindLayout`	LW02,LS01
+L31	`igdm.ts`: catalog and filter verify with `verifyScene`	LW01,LW04
+L32	`index.ts`: the root re-exports `./enriched.js`	T-01,T-03
+L33	`igdm.ts`: no `STATE_BYTES` check at the end of `initialEnrichedLODState`	LL05
+L34	`igdm.ts`: hull children's members propagate (a `collapse`/`aggregate` group also descends into `hull` children)	LG16,LS21,LG17
+L35	`igdm.ts`: a `collapse`/`aggregate` group descends into every non-`hull` child (option (a″))	LG18,LS23
+L36	`igdm.ts`: `args` not checked for being an object	LS25
+L37	`igdm.ts`: `collapsed: false` overrides `visibility: "collapsed"`	LS24,LG19
+L38	`igdm.ts`: a `hierarchy` group's walk also passes `hull` groups	LG23,LS29
+L39	`igdm.ts`: a `hierarchy` group's walk skips `aggregate` children	LG23,LS29
+L40	`igdm.ts`: the descent condition evaluated per link (rev 1's reading, OD-43 (e1)): below a `collapse` group a `hierarchy` group's walk passes only `collapse`/`aggregate` groups	LG21,LS27
+L41	`igdm.ts`: `deriveDeclaredHidden` lists only the direct members of groups that declare `hidden` themselves	LH04
+L42	`igdm.ts`: the hidden subtree skips `hull` descendants	LH04
+L43	`igdm.ts`: a member's own `visibility: "visible"` overrides its hidden group	LH04
+L44	`igdm.ts`: a group declaring `visibility: "visible"` un-hides its members	LH04
+L45	`igdm.ts`: nodes declared hidden themselves are listed too	LH03
+L46	`igdm.ts`: members by the OD-43 (e) leaf-set rule instead of the `parent` subtree	LH04
+L47	`igdm.ts`: `groups` lists only the groups that declare `hidden` themselves	LH04
+L48	`igdm.ts`: `deriveDeclaredHidden` verifies the scene before resolving the budget	LH07
+L49	`igdm.ts`: H-2's G2 requires **every** mapped group to be visible and not below the level	LA05
+L50	`igdm.ts`: H-2 ignores the level filter	LA01
+L51	`igdm.ts`: H-2 ignores `deriveDeclaredHidden`'s `groups` (a user show exempts)	LA04
+L52	`igdm.ts`: H-2 without G1	LA06
+L53	`igdm.ts`: `deriveDeclaredHidden` drops nodes that declare `hidden` themselves	LH10

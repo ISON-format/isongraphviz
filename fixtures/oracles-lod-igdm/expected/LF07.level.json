@@ -1,0 +1,1 @@
+{"edges":[{"ord":"0","rel":"KNOWS","src":{"id":"s:bob","type":"person"},"tgt":{"id":"s:carol","type":"person"}}],"groups":[],"level":0,"lod_level":"IGLOD-LEVEL/1","nodes":[{"id":"s:alice","type":"person"},{"id":"s:bob","type":"person"}],"scene_sha256":"67b15651eef194cec80dcf87c0b27c91cfba8ba2d8ab9d1180d8b252b3e4b4ec"}
