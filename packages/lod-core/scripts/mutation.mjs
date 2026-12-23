@@ -99,7 +99,10 @@ function setup() {
   link(join(repoPkg, "node_modules"), join(pkg, "node_modules"));
   link(join(repoPackages, "scene-core"), join(work, "packages", "scene-core"));
   link(join(repoPackages, "layout-core"), join(work, "packages", "layout-core"));
+  link(join(repoPackages, "layout-igdm"), join(work, "packages", "layout-igdm"));
+  link(join(repoPackages, "igdm-core"), join(work, "packages", "igdm-core"));
   link(join(repoRoot, "docs"), join(work, "docs"));
+  link(join(repoRoot, "fixtures"), join(work, "fixtures"));
   return pkg;
 }
 function teardown() {

@@ -1,5 +1,6 @@
 // src/rules.ts — topology-only collapse sets (design 29 section 6): pendant-fold/1 (the default) and components/1. kcore/1 is reserved, unqualified.
 import { verifyScene } from "isongraph-visualize-scene-core";
+import type { Scene } from "isongraph-visualize-scene-core";
 import { snapshotBytes } from "isongraph-visualize-scene-core/primitives";
 import { LODError } from "./errors.js";
 import { paintGroups } from "./laminar.js";
@@ -60,8 +61,14 @@ export async function suggestGroups(sceneBytes: Uint8Array, rules: readonly Rule
   return (await suggestGroupsDetailed(sceneBytes, rules, options)).catalog;
 }
 
+/** A scene verifier: scene-core's verifyScene, or igdm-core's verifyEnrichedScene for the ./enriched counterparts (design 44 section 5). */
+export type Verifier = (bytes: Uint8Array) => Promise<{ scene: Scene; sceneSha256: string }>;
+
 /** The same call with the work meter and W exposed (tests assert ticks <= W). */
-export async function suggestGroupsDetailed(sceneBytes: Uint8Array, rules: readonly RuleSpec[], options?: BudgetOptions): Promise<{ catalog: GroupCatalog; ticks: number; W: bigint }> {
+export async function suggestGroupsDetailed(sceneBytes: Uint8Array, rules: readonly RuleSpec[], options?: BudgetOptions): Promise<{ catalog: GroupCatalog; ticks: number; W: bigint }> { return suggestWith(verifyScene, sceneBytes, rules, options); }
+
+/** Package-internal (exported from neither entry point): suggestGroups' body with the verifier injected (design 44 section 5). */
+export async function suggestWith(verify: Verifier, sceneBytes: Uint8Array, rules: readonly RuleSpec[], options?: BudgetOptions): Promise<{ catalog: GroupCatalog; ticks: number; W: bigint }> {
   const input = snapshotBytes(sceneBytes); // first statements, synchronous
   const budget = resolveBudget(options);
   if (input.length > MAX_INPUT_BYTES) throw new LODError("RESOURCE_LIMIT", "INPUT_BYTES"); // sizes right after the budget shape, before anything else
@@ -71,7 +78,7 @@ export async function suggestGroupsDetailed(sceneBytes: Uint8Array, rules: reado
   guardCaller(rawSpecs); // cycle and visit budget of the caller-owned spec graph
   const specs = rawSpecs.map(parseSpec);
 
-  const { scene, sceneSha256 } = await verifyScene(input);
+  const { scene, sceneSha256 } = await verify(input);
   const n = scene.nodes.length, m = scene.edges.length;
   if (n > Math.min(budget.maxNodes, MAX_NODES)) throw new LODError("RESOURCE_LIMIT", "NODE_LIMIT");
   if (m > Math.min(budget.maxEdges, MAX_EDGES)) throw new LODError("RESOURCE_LIMIT", "EDGE_LIMIT");

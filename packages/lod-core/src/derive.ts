@@ -1,5 +1,7 @@
 // src/derive.ts — deriveView: (verified scene, bound layout, LODState) -> View (design 29 sections 4, 5, 7, 8 and 11).
 import { bindLayout } from "isongraph-visualize-layout-core";
+import type { Layout } from "isongraph-visualize-layout-core";
+import type { Scene } from "isongraph-visualize-scene-core";
 import { canonicalBytesSigned, compareUtf8, sha256Hex, snapshotBytes, type CJValue } from "isongraph-visualize-scene-core/primitives";
 import { aggregatePreimage, idFromHex } from "./aggregate.js";
 import { checkConservation } from "./conservation.js";
@@ -54,7 +56,13 @@ export function serializeView(view: View): Uint8Array {
 
 interface Bundle { a: number; b: number; count: number; rels: Map<number, number> }
 
-export async function deriveViewDetailed(sceneBytes: Uint8Array, layoutBytes: Uint8Array, stateBytes: Uint8Array, options?: BudgetOptions, hooks?: DeriveHooks): Promise<DeriveDetail> {
+/** A scene-and-layout binder: layout-core's bindLayout, or layout-igdm's bindEnrichedLayout for the ./enriched counterpart (design 44 section 5). */
+export type Binder = (sceneBytes: Uint8Array, layoutBytes: Uint8Array) => Promise<{ scene: Scene; sceneSha256: string; layout: Layout; layoutSha256: string }>;
+
+export async function deriveViewDetailed(sceneBytes: Uint8Array, layoutBytes: Uint8Array, stateBytes: Uint8Array, options?: BudgetOptions, hooks?: DeriveHooks): Promise<DeriveDetail> { return deriveWith(bindLayout, sceneBytes, layoutBytes, stateBytes, options, hooks); }
+
+/** Package-internal (exported from neither entry point): deriveView's body with the binder injected (design 44 section 5). */
+export async function deriveWith(bind: Binder, sceneBytes: Uint8Array, layoutBytes: Uint8Array, stateBytes: Uint8Array, options?: BudgetOptions, hooks?: DeriveHooks): Promise<DeriveDetail> {
   // step 1: snapshot inputs (synchronous), validate the budget
   const sBytes = snapshotBytes(sceneBytes);
   const lBytes = snapshotBytes(layoutBytes);
@@ -74,7 +82,7 @@ export async function deriveViewDetailed(sceneBytes: Uint8Array, layoutBytes: Ui
   meter.add("stateHash", shaBlocks(Hs));
 
   // step 4: scene and layout, bound to each other by V2's rules (unbudgeted)
-  const bound = await bindLayout(sBytes, lBytes);
+  const bound = await bind(sBytes, lBytes);
   const { scene, layout } = bound;
   const n = scene.nodes.length, m = scene.edges.length;
 

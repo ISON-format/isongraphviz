@@ -36,7 +36,7 @@ describe("public surface (section 12)", () => {
       const specs = [...text.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map((m) => m[1]!);
       for (const s of specs) {
         expect(s, `${f}: ${s}`).not.toMatch(/ison-graph-ts|ison-ts|renderer|ext/i);
-        expect(s.startsWith(".") || s.startsWith("isongraph-visualize-scene-core") || s.startsWith("isongraph-visualize-layout-core") || s.startsWith("node:"), `${f}: ${s}`).toBe(true);
+        expect(s.startsWith(".") || s.startsWith("isongraph-visualize-scene-core") || s.startsWith("isongraph-visualize-layout-core") || s.startsWith("node:") || ((f === "enriched.ts" || f === "igdm.ts") && (s === "isongraph-visualize-layout-igdm" || s === "isongraph-visualize-igdm-core/scene")), `${f}: ${s}`).toBe(true);
       }
     }
   });

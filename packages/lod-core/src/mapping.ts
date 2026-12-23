@@ -1,5 +1,6 @@
 // src/mapping.ts — identity mapping between scene nodes and view objects, aggregate-edge resolution, conservation of a given view (design 29 sections 4, 7.4, 9, 11).
 import { verifyScene } from "isongraph-visualize-scene-core";
+import type { Verifier } from "./rules.js";
 import type { Scene } from "isongraph-visualize-scene-core";
 import { compareNodeRef, nodeRefFromWire, sha256Hex, snapshotBytes } from "isongraph-visualize-scene-core/primitives";
 import { aggregatePreimage, idFromHex, isAggregateId } from "./aggregate.js";
@@ -154,12 +155,12 @@ export function resolveFromView(view: View, refs: readonly ViewRef[]): WireNodeR
 interface Prepared { scene: Scene; sceneSha256: string; view: View; V: number }
 
 /** The shared prefix of resolveAggregateEdge and checkViewConservation: view shape, budget shape, verifyScene, node and edge limits, the view's scene hash. */
-async function prepare(sceneBytes: Uint8Array, view: View, options: BudgetOptions | undefined, extra?: (v: View) => void): Promise<{ p: Prepared; maxWork: number }> {
+async function prepare(verify: Verifier, sceneBytes: Uint8Array, view: View, options: BudgetOptions | undefined, extra?: (v: View) => void): Promise<{ p: Prepared; maxWork: number }> {
   const input = snapshotBytes(sceneBytes); // synchronous, first
   const v = ownedView(view);
   extra?.(v);
   const budget = resolveBudget(options);
-  const { scene, sceneSha256 } = await verifyScene(input);
+  const { scene, sceneSha256 } = await verify(input);
   if (scene.nodes.length > Math.min(budget.maxNodes, MAX_NODES)) throw new LODError("RESOURCE_LIMIT", "NODE_LIMIT");
   if (scene.edges.length > Math.min(budget.maxEdges, MAX_EDGES)) throw new LODError("RESOURCE_LIMIT", "EDGE_LIMIT");
   if (v.scene_sha256 !== sceneSha256) throw new LODError("STATE_MISMATCH", "SCENE");
@@ -173,9 +174,12 @@ async function prepare(sceneBytes: Uint8Array, view: View, options: BudgetOption
 const sameRef = (a: ViewRef, b: ViewRef): boolean => ("agg" in a ? "agg" in b && a.agg === b.agg : !("agg" in b) && a.id === b.id && a.type === b.type);
 
 /** The scene edges behind one aggregate edge of a view, re-derived from the view's representatives, in scene order. */
-export async function resolveAggregateEdge(sceneBytes: Uint8Array, view: View, edge: AggregateEdge, options?: BudgetOptions): Promise<WireEdgeAddress[]> {
+export async function resolveAggregateEdge(sceneBytes: Uint8Array, view: View, edge: AggregateEdge, options?: BudgetOptions): Promise<WireEdgeAddress[]> { return resolveAggregateEdgeWith(verifyScene, sceneBytes, view, edge, options); }
+
+/** Package-internal (exported from neither entry point): resolveAggregateEdge's body with the verifier injected (design 44 section 5). */
+export async function resolveAggregateEdgeWith(verify: Verifier, sceneBytes: Uint8Array, view: View, edge: AggregateEdge, options?: BudgetOptions): Promise<WireEdgeAddress[]> {
   let target: { src: ViewRef; tgt: ViewRef } | undefined;
-  const { p, maxWork } = await prepare(sceneBytes, view, options, () => {
+  const { p, maxWork } = await prepare(verify, sceneBytes, view, options, () => {
     if (!isRec(edge)) throw schema("edge", "object expected");
     const e = edge as unknown as Rec;
     const own = (k: string): unknown => (Object.prototype.hasOwnProperty.call(e, k) ? e[k] : undefined);
@@ -241,8 +245,11 @@ function tieViewToScene(v: View, scene: Scene, nodeIndex: ReadonlyMap<string, nu
 }
 
 /** Checks C-nodes, C-edges, C-elided (the inequality form) and C-ids of a given view against the scene. Throws LODError (INTERNAL/CONSERVATION). */
-export async function checkViewConservation(sceneBytes: Uint8Array, view: View, options?: BudgetOptions): Promise<void> {
-  const { p, maxWork } = await prepare(sceneBytes, view, options);
+export async function checkViewConservation(sceneBytes: Uint8Array, view: View, options?: BudgetOptions): Promise<void> { return checkViewConservationWith(verifyScene, sceneBytes, view, options); }
+
+/** Package-internal (exported from neither entry point): checkViewConservation's body with the verifier injected (design 44 section 5). */
+export async function checkViewConservationWith(verify: Verifier, sceneBytes: Uint8Array, view: View, options?: BudgetOptions): Promise<void> {
+  const { p, maxWork } = await prepare(verify, sceneBytes, view, options);
   const { scene, view: v } = p;
   const info = indexScene(scene);
   let Hids = 0;
