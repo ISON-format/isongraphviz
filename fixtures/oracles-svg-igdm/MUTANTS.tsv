@@ -1,0 +1,63 @@
+mutant	rule	killers
+J01	the selector ignores `extensions` (an enriched document for a core scene through the enriched builder)	SC01,SC02,T-03
+J02	the selector ignores the `igdm` option	SP01,SO05,SU05
+J03	root `data-igr-svg` stays `igr-svg/1` in an enriched document	SE01
+J04	the 15 theme lines omitted	SE01
+J05	the hull layer omitted when it has no path	SE02
+J06	the hull layer written after the node group	SE01
+J07	groups of every intent drawn as hulls	SH01,SE05
+J08	a hull with `visibility: "hidden"` drawn	SH01,SE03
+J09	descendants' members ignored	SH01
+J10	effectively hidden members included	SS04,SS05
+J11	collinear points kept (pop on `< 0`)	SH01
+J12	the polygon starts with the upper chain	SH01
+J13	a one-point hull written `M x y`	SH01,SE06
+J14	` z` omitted for three or more points	SH01
+J15	hull points in layout thousandths instead of screen micro-pixels	SH01,SH03
+J16	`igr-role-neutral` emitted	SE01
+J17	hints read from `modelSceneBytes` instead of `enrichmentOf` (an `x-` token reaches `class`)	SE01,SE04,T-08
+J18	`igr-emph-none` emitted	SE01
+J19	emphasis token before role token	SE02
+J20	role token after `igr-selected`/`igr-focused`	SS02,SS08
+J21	hint ring after the selection and focus rings	SS02,SS08
+J22	hint ring radius 21	SE02
+J23	a `neutral` ring not drawn	SE04
+J24	badge at `Y + 18` px	SE01
+J25	badges placed by LP/1 as labels	SL09
+J26	badges given to LP/1 as node obstacles	SL09
+J27	badges not counted in the budget	SL04
+J28	badges walked after all node labels	SL04
+J29	badge text through `dl` (truncated)	SE17
+J30	node `display_label` ignored	SE01
+J31	`aria-label`/`<title>` from `display_label`	SE01,T-16
+J32	edge `display_label` ignored	SE03,SE17
+J33	edge `<desc>` from display labels	SE03
+J34	LP/1 `units` from the core label	SL10
+J35	`fidelity.labels` judged against the core label	SE15
+J36	`x-igdm.*` missing from the `igdm` manifest	SU01
+J37	`x-igdm.*` declared without `igdm`	oracles-svg:U06,T-11
+J38	the renderers compose `createHeadlessRenderer` (default state `initialState`)	SU03,SU05
+J39	the renderer ignores an explicit `initial`	SU04
+J40	`igdm` not validated (any truthy value accepted)	SO01,SO02
+J41	`igdm` validated after `maxSvgBytes`	SO03
+J42	`labels: false` keeps badges	SL07
+J43	`edgeLabels: false` drops badges	SL08
+J44	hull layer without `aria-hidden`	SE01
+J45	no emphasis token on edges	SE17
+J46	badge without `xs` (U+FFFF kept)	SE17
+J47	badge without `TEXT` escaping	SE17
+J48	`readSvgIgdm` accepts an unknown role token	SR05
+J49	`readSvgIgdm` skips the hint-ring centre check	SR07
+J50	`readSvgIgdm` accepts a badge before the label	SR08
+J51	`readSvgIgdm` accepts the 19-line style body	SR09
+J52	`readSvgIgdm` accepts a curve in a hull	SR10
+J53	`readSvg` accepts an `igr-svg-igdm/1` document	SR02
+J54	`src/enrich.ts` imports from `./enriched`	T-02
+J55	the DOM adapter writes the verification label inside the mounted SVG	T-12
+J56	`probe()`'s label pass ignores badges (`renderer.ts:144` given no hints for badges)	SU06
+J57	`probe()`'s label pass ignores `display_label`	SU06,SE17
+J58	`resolveRendererOptions` drops `igdm` when it rebuilds the resolved `svg` object (`renderer.ts:58`)	SU02,SU03,SE01
+J59	the 15 theme lines written under `style: false`	SO08
+J60	the writer puts the badge before the label	SE01
+J61	the provenance element shown for a non-enriched model or with `igdm` off	T-12
+J62	`loadScene` does not clear the verification binding	T-12

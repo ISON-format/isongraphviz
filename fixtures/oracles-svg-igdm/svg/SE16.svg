@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="igr-svg" width="900" height="600" viewBox="0 0 900 600" role="graphics-document" aria-roledescription="graph" aria-labelledby="igr-title" aria-describedby="igr-desc" data-igr-svg="igr-svg-igdm/1" data-igr-artifact="a4f312b4a1433485804ade3f42163793c4271ebe24589201c54f9f44d31f873c" data-igr-scene="0ebc7a89b2e96c60ed95767ee9e206e7278c2d1088e291684e9e70c7b0ef38a6" data-igr-layout="e121783abe459de35e8e612f3b8aca5187a715ef170b758c7dc85f8acc9afd71">
+<title id="igr-title">Directed graph with 5 nodes and 4 edges. Node categories: n (5).</title>
+<desc id="igr-desc">0 selected, 0 hidden.</desc>
+<style>
+.igr-svg{font:12px sans-serif}
+.igr-shape{stroke:#fff;stroke-width:2}
+.igr-k0 .igr-shape{fill:#2a78d6}
+.igr-k1 .igr-shape{fill:#eb6834}
+.igr-k2 .igr-shape{fill:#1baf7a}
+.igr-k3 .igr-shape{fill:#eda100}
+.igr-k4 .igr-shape{fill:#e87ba4}
+.igr-k5 .igr-shape{fill:#008300}
+.igr-k6 .igr-shape{fill:#4a3aa7}
+.igr-k7 .igr-shape{fill:#e34948}
+.igr-kx .igr-shape{fill:#7a7975}
+.igr-line{fill:none;stroke:currentColor;stroke-opacity:.6;stroke-width:2}
+.igr-pick{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke}
+.igr-arrow{fill:currentColor;fill-opacity:.6}
+.igr-ring-sel{fill:none;stroke:currentColor;stroke-width:3}
+.igr-ring-foc{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 3}
+.igr-halo-sel{fill:none;stroke:currentColor;stroke-width:6;stroke-opacity:.35}
+.igr-halo-foc{fill:none;stroke:currentColor;stroke-width:10;stroke-opacity:.25;stroke-dasharray:6 4}
+.igr-label,.igr-elabel{fill:currentColor;unicode-bidi:isolate;pointer-events:none}
+.igr-hull{fill:currentColor;stroke:currentColor;stroke-width:56;stroke-linejoin:round;stroke-linecap:round;opacity:.08;pointer-events:none}
+.igr-ring-hint{fill:none;stroke:currentColor;stroke-width:2}
+.igr-role-active .igr-shape,.igr-role-active .igr-line,.igr-ringrole-active{stroke:#0b63c5;stroke-width:3}
+.igr-role-inactive .igr-shape,.igr-role-inactive .igr-line,.igr-ringrole-inactive{stroke:#7a7975;stroke-width:3;stroke-dasharray:1 3}
+.igr-role-selected .igr-shape,.igr-role-selected .igr-line,.igr-ringrole-selected{stroke:#4a3aa7;stroke-width:3;stroke-dasharray:8 3}
+.igr-role-warning .igr-shape,.igr-role-warning .igr-line,.igr-ringrole-warning{stroke:#b86e00;stroke-width:3;stroke-dasharray:5 2 1 2}
+.igr-role-negative .igr-shape,.igr-role-negative .igr-line,.igr-ringrole-negative{stroke:#d62b2b;stroke-width:3;stroke-dasharray:3 3}
+.igr-role-positive .igr-shape,.igr-role-positive .igr-line,.igr-ringrole-positive{stroke:#138a4f;stroke-width:3;stroke-dasharray:6 2 2 2 2 2}
+.igr-role-info .igr-shape,.igr-role-info .igr-line,.igr-ringrole-info{stroke:#1f7fa8;stroke-width:3;stroke-dasharray:1 1}
+.igr-role-emphasis-high .igr-shape,.igr-role-emphasis-high .igr-line,.igr-ringrole-emphasis-high{stroke:currentColor;stroke-width:4;stroke-dasharray:12 3}
+.igr-role-emphasis-low .igr-shape,.igr-role-emphasis-low .igr-line,.igr-ringrole-emphasis-low{stroke:currentColor;stroke-width:1;stroke-dasharray:2 4}
+.igr-emph-low .igr-shape,.igr-emph-low .igr-line,.igr-emph-low .igr-label,.igr-emph-low .igr-elabel,.igr-emph-low .igr-badge,.igr-emph-low .igr-ring-hint{opacity:.55}
+.igr-emph-medium .igr-label,.igr-emph-medium .igr-elabel{font-weight:bold}
+.igr-emph-high .igr-label,.igr-emph-high .igr-elabel{font-weight:bold;text-decoration:underline}
+.igr-badge{font-size:10px;font-weight:bold;fill:currentColor;unicode-bidi:isolate;pointer-events:none}
+</style>
+<defs><marker id="igr-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="igr-arrow" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<g class="igr-hulls" aria-hidden="true">
+</g>
+<g class="igr-nodes">
+<g id="igr-n-7b226964223a22693a31222c2274797065223a226e227d" class="igr-node igr-k0" role="graphics-symbol" aria-roledescription="node" aria-label="n 1" tabindex="0">
+<title>n 1</title>
+<circle class="igr-shape" cx="32.011" cy="169.65" r="10"/>
+<text class="igr-label" x="32.011" y="193.65" text-anchor="middle">1</text>
+</g>
+<g id="igr-n-7b226964223a22693a32222c2274797065223a226e227d" class="igr-node igr-k0" role="graphics-symbol" aria-roledescription="node" aria-label="n 2" tabindex="-1">
+<title>n 2</title>
+<circle class="igr-shape" cx="241.006" cy="234.825" r="10"/>
+<text class="igr-label" x="241.006" y="258.825" text-anchor="middle">2</text>
+</g>
+<g id="igr-n-7b226964223a22693a33222c2274797065223a226e227d" class="igr-node igr-k0" role="graphics-symbol" aria-roledescription="node" aria-label="n 3" tabindex="-1">
+<title>n 3</title>
+<circle class="igr-shape" cx="450" cy="300" r="10"/>
+<text class="igr-label" x="450" y="324" text-anchor="middle">3</text>
+</g>
+<g id="igr-n-7b226964223a22693a34222c2274797065223a226e227d" class="igr-node igr-k0" role="graphics-symbol" aria-roledescription="node" aria-label="n 4" tabindex="-1">
+<title>n 4</title>
+<circle class="igr-shape" cx="658.995" cy="365.175" r="10"/>
+<text class="igr-label" x="658.995" y="389.175" text-anchor="middle">4</text>
+</g>
+<g id="igr-n-7b226964223a22693a35222c2274797065223a226e227d" class="igr-node igr-k0" role="graphics-symbol" aria-roledescription="node" aria-label="n 5" tabindex="-1">
+<title>n 5</title>
+<circle class="igr-shape" cx="867.989" cy="430.35" r="10"/>
+<text class="igr-label" x="867.989" y="454.35" text-anchor="middle">5</text>
+</g>
+</g>
+<g class="igr-edges">
+<g id="igr-e-7b226f7264223a2230222c2272656c223a2272222c22737263223a7b226964223a22693a31222c2274797065223a226e227d2c22746774223a7b226964223a22693a32222c2274797065223a226e227d7d" class="igr-edge" role="graphics-symbol" aria-roledescription="edge" aria-label="r" tabindex="-1">
+<title>r</title>
+<desc>1 r 2</desc>
+<path class="igr-line" d="M 43.467 173.223 L 229.55 231.252" marker-end="url(#igr-arrow)"/>
+<path class="igr-pick" d="M 43.467 173.223 L 229.55 231.252"/>
+<text class="igr-elabel" x="136.508" y="198.238" text-anchor="middle">r</text>
+</g>
+<g id="igr-e-7b226f7264223a2230222c2272656c223a2272222c22737263223a7b226964223a22693a32222c2274797065223a226e227d2c22746774223a7b226964223a22693a33222c2274797065223a226e227d7d" class="igr-edge" role="graphics-symbol" aria-roledescription="edge" aria-label="r" tabindex="-1">
+<title>r</title>
+<desc>2 r 3</desc>
+<path class="igr-line" d="M 252.461 238.398 L 438.544 296.427" marker-end="url(#igr-arrow)"/>
+<path class="igr-pick" d="M 252.461 238.398 L 438.544 296.427"/>
+<text class="igr-elabel" x="345.503" y="263.413" text-anchor="middle">r</text>
+</g>
+<g id="igr-e-7b226f7264223a2230222c2272656c223a2272222c22737263223a7b226964223a22693a33222c2274797065223a226e227d2c22746774223a7b226964223a22693a34222c2274797065223a226e227d7d" class="igr-edge" role="graphics-symbol" aria-roledescription="edge" aria-label="r" tabindex="-1">
+<title>r</title>
+<desc>3 r 4</desc>
+<path class="igr-line" d="M 461.456 303.573 L 647.539 361.602" marker-end="url(#igr-arrow)"/>
+<path class="igr-pick" d="M 461.456 303.573 L 647.539 361.602"/>
+<text class="igr-elabel" x="554.497" y="328.588" text-anchor="middle">r</text>
+</g>
+<g id="igr-e-7b226f7264223a2230222c2272656c223a2272222c22737263223a7b226964223a22693a34222c2274797065223a226e227d2c22746774223a7b226964223a22693a35222c2274797065223a226e227d7d" class="igr-edge" role="graphics-symbol" aria-roledescription="edge" aria-label="r" tabindex="-1">
+<title>r</title>
+<desc>4 r 5</desc>
+<path class="igr-line" d="M 670.45 368.748 L 856.533 426.777" marker-end="url(#igr-arrow)"/>
+<path class="igr-pick" d="M 670.45 368.748 L 856.533 426.777"/>
+<text class="igr-elabel" x="763.492" y="393.763" text-anchor="middle">r</text>
+</g>
+</g>
+</svg>

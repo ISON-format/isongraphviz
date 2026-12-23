@@ -1,0 +1,346 @@
+[
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "5fc76efcd8c40c07ffb5b4c66afa71ffb517c5a42009ed10021c785b120e15fe",
+  "row": "SE01"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 1,
+  "readout_sha256": "5c3b93ba5292606334fb3f1e9f849b4fa76a930f6fc066b6841489ba1f8df25c",
+  "row": "SE02"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 2,
+  "hulls": 0,
+  "nodes": 4,
+  "readout_sha256": "5ae43cc2745ffb27f8ee1e2cd2714c2ff6533ea6babef2d7ed433417a178613e",
+  "row": "SE03"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 37,
+  "hulls": 1,
+  "nodes": 20,
+  "readout_sha256": "491463e279b5d90973e36b8835088a1a0e1106c4e69863925ba811740b785087",
+  "row": "SE04"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 37,
+  "hulls": 1,
+  "nodes": 20,
+  "readout_sha256": "87597654ff402266202b00d382ad4c074c2171126420e14b280a5944e037110e",
+  "row": "SE05"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "4d1772e929fedf0a0bfc9a260feb223567b873fa83297eff331bfb33e7622713",
+  "row": "SE06"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 0,
+  "readout_sha256": "606696a83d29657f794ae8e50369a0b31fe258536332f27f6b59c520c8e834c7",
+  "row": "SE07"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 2,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "80459830d5268894a9aab64fece98475bf94489db98ea214d05dcc4f787f8b7a",
+  "row": "SE08"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 4,
+  "hulls": 0,
+  "nodes": 5,
+  "readout_sha256": "143caa94bb9ca0e95e80c945dc6777519d450d39f811035a6b16f0337ce542b1",
+  "row": "SE09"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 37,
+  "hulls": 1,
+  "nodes": 20,
+  "readout_sha256": "0733f88abd87c0b401481d676045a028abb7d45a29e536a96043fb2b762fb721",
+  "row": "SE10"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 0,
+  "readout_sha256": "8d018708d9f0d30233831b364aa7195af1a9f33228f79e3216ea94876b2f50eb",
+  "row": "SE11"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 1,
+  "readout_sha256": "a47e5d7246e0673557306bf26819f7474ff7d8992135d121c4c6531c811139c4",
+  "row": "SE12"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 4,
+  "readout_sha256": "d2b1472c147ab1d2de560354fdc0a54b9927548cbabf69c64222aa67f10d1fdf",
+  "row": "SE13"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 2,
+  "hulls": 0,
+  "nodes": 6,
+  "readout_sha256": "ef74ac1298570f53e4144856bb9bb593a2b4161834eaca26d7abf521afd9cb71",
+  "row": "SE14"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "791206ac086b837b0374547670571432b703fed723b16feb726f821c7f1de874",
+  "row": "SE15"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 4,
+  "hulls": 0,
+  "nodes": 5,
+  "readout_sha256": "cbb9fe099bd05b7b089aa91afbaa7d2a32254e4a601bb71d75dd363953eb7fe9",
+  "row": "SE16"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "b84ae599f9543059507c89fd557d7654c6b430388b7b7bb99db3ef900935711c",
+  "row": "SE17"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "6f8f9b4eb5e8100484815a8920a3b0a0ff6f66e76eefad3fdb18f45f925664b3",
+  "row": "SE18"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "c9bbcabb71a357963d986b3381626575fcd3f62e312f48f9604f792a95e8a5b9",
+  "row": "SS01"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 37,
+  "hulls": 1,
+  "nodes": 20,
+  "readout_sha256": "bdf06dd840b20d55a6544e6f25b463b9b2d7dd015322c22347b7fda8bc373909",
+  "row": "SS02"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 2,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "7c2d31ebd47e54beff75305f4c2044f637e8bb010a50af481cd295a99f5cee6e",
+  "row": "SS03"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 3,
+  "hulls": 3,
+  "nodes": 4,
+  "readout_sha256": "f6a4dbd0da8cbdbc503a1c080330b73f3d97035f79eb3d2b680a8fe0d0fb357f",
+  "row": "SS04"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 2,
+  "hulls": 4,
+  "nodes": 4,
+  "readout_sha256": "9a8f3c22305538802c6eb6d130cf821ebe296038f785e4c86b3fd05757c5fe65",
+  "row": "SS05"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 1,
+  "nodes": 1,
+  "readout_sha256": "8bc91da32328cc2758d0622e2fd8891d528b4313143a73fb810ae5291b85a0f9",
+  "row": "SS06"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 37,
+  "hulls": 1,
+  "nodes": 20,
+  "readout_sha256": "1b3009979a9cbd239d3c2f93430495bf4cd1cd6d0a3012dbd913f7143d553487",
+  "row": "SS07"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 0,
+  "hulls": 0,
+  "nodes": 1,
+  "readout_sha256": "e69fdb387c0a89f5fde850b9aeff0f9e220150fefa6c9f194156436cc5e57653",
+  "row": "SS08"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 4,
+  "hulls": 4,
+  "nodes": 5,
+  "readout_sha256": "384de708658b8999929bcbdcb4bb8839bc3526b2c139a022268cafcda20b4c0c",
+  "row": "SH01"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 4,
+  "hulls": 4,
+  "nodes": 5,
+  "readout_sha256": "01099129b8e72d6ecdf7984ef3e37e8416544543c7f19e27c6d756428d71376a",
+  "row": "SH02"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 4,
+  "hulls": 4,
+  "nodes": 5,
+  "readout_sha256": "a998eed1e60e8e1a1cafb6d50f3ad5310327b98ceb2c96f6d27f2d122e989e60",
+  "row": "SH03"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "6f8f9b4eb5e8100484815a8920a3b0a0ff6f66e76eefad3fdb18f45f925664b3",
+  "row": "SL01"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "a6b9d3ec1f9ec032977753eb2c634627b89465f6a036cc4de4aecdc3981060ac",
+  "row": "SL02"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "cc3040fb738b126cf805b4583e5d3b77bde71069f46cb6dcb2437b7a17637551",
+  "row": "SL03"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "c96742a97a7bc4dd1fa245cca2375b0684b4fa51214cd89c5862bcbec31f889f",
+  "row": "SL04"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "617279846cc10ebeff55bc998cd728d9911ad3c8ceaebb26e67a041aadaa8b72",
+  "row": "SL05"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "ca60b92b48e783d2478531887753b3e7a8ed8fba03e056484b5210f0ad7542a7",
+  "row": "SL06"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "ca60b92b48e783d2478531887753b3e7a8ed8fba03e056484b5210f0ad7542a7",
+  "row": "SL07"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "a6b9d3ec1f9ec032977753eb2c634627b89465f6a036cc4de4aecdc3981060ac",
+  "row": "SL08"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "c09919f31630a58531b0b163e67fb14d3e0d74b853ea41144adae11fb697b8e4",
+  "row": "SL09"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 0,
+  "nodes": 2,
+  "readout_sha256": "12319bedb4af3de8d2676fbd56fd4687d5e69d167401f27cb76ee6d178128731",
+  "row": "SL10"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "78d3c82a75aca70280e718f267c31ebcfe44d45a30f6750c06cac75e134fc791",
+  "row": "SO06"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "5fc76efcd8c40c07ffb5b4c66afa71ffb517c5a42009ed10021c785b120e15fe",
+  "row": "SO07"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "7ff5bd6c395a2b5702750c3d458a7232292159bffb6b104babe5e06a5996359c",
+  "row": "SO08"
+ },
+ {
+  "agrees_with_model": true,
+  "edges": 1,
+  "hulls": 1,
+  "nodes": 2,
+  "readout_sha256": "5fc76efcd8c40c07ffb5b4c66afa71ffb517c5a42009ed10021c785b120e15fe",
+  "row": "SO09"
+ }
+]
