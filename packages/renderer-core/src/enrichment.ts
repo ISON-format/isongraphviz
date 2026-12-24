@@ -123,21 +123,54 @@ export function enrichedModelBytes(em: EnrichedRenderModel): Uint8Array {
   return canonicalBytesSigned(v);
 }
 
+/** A group and at most 64 ancestors: igdm-core's group depth limit (64, root at depth 0) plus one (design 45 section 4.2). */
+const MAX_GROUP_CHAIN = 65;
+
+/** True when v is an integer index into an array of length n (as renderer-svg's hull walk reads member indexes). */
+const isIndex = (v: unknown, n: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v < n;
+
 /**
- * The initial runtime state of an enriched model (design 41 section 3.4), composed of existing IGR/1 functions only: initialState(em.model, size);
- * then `hidden` = every node and every edge whose OWN declared visibility is "hidden", in scene order (an edge hidden only by the cascade of an
- * endpoint is not listed; `collapsed` and group visibility are not applied: LOD, step 4); then the viewport fitted (fitViewport, default padding)
- * over the effectively visible nodes, unchanged when none is visible. Hosts pass it as loadScene's `initial`, so that declared-hidden elements start
- * hidden; the user may change it. Errors: NOT_A_RENDER_MODEL, then initialState's size checks.
+ * byGroup[i] is true when model node i is a direct member of a group hidden by declaration: that group or one of its ancestors through
+ * `parent` (any intent, hulls included, through any intent) has visibility "hidden" (design 44 section 8.3, OD-48 (b), OD-55 (b);
+ * design 45 section 4). A chain visits at most MAX_GROUP_CHAIN groups and ends at a parent that is not a group index; a member that is not a
+ * node index is ignored; so a forged plain-data em (design 45 section 4.4) terminates with a result that does not depend on group order.
+ */
+function hiddenByGroup(em: EnrichedRenderModel): boolean[] {
+  const groups = em.groups, G = groups.length, n = em.nodeHints.length;
+  const own = groups.map((g) => g.visibility === "hidden");
+  const parent = groups.map((g) => g.parent);
+  const byGroup = new Array<boolean>(n).fill(false);
+  for (let k = 0; k < G; k++) {
+    let g = k, seen = 1;
+    while (!own[g]) {
+      const p = parent[g];
+      if (seen === MAX_GROUP_CHAIN || !isIndex(p, G)) { g = -1; break; }
+      g = p; seen++;
+    }
+    if (g !== -1) for (const i of groups[k]!.members) if (isIndex(i, n)) byGroup[i] = true;
+  }
+  return byGroup;
+}
+
+/**
+ * The initial runtime state of an enriched model (design 41 section 3.4 with erratum E-6; design 45 section 4), composed of existing IGR/1
+ * functions only: initialState(em.model, size); then `hidden.nodes` = every node whose OWN declared visibility is "hidden" or that is a direct
+ * member of a group hidden by declaration (the group or an ancestor through `parent`, of any intent, has visibility "hidden"), once each, in scene
+ * order, and `hidden.edges` = every edge whose OWN declared visibility is "hidden", in scene order (an edge hidden only by the cascade of an
+ * endpoint is not listed; `collapsed` and a group's "collapsed" are not applied: LOD, step 4); then the viewport fitted (fitViewport, default
+ * padding) over the effectively visible nodes, unchanged when none is visible. Hosts pass it as loadScene's `initial`, so that declared-hidden
+ * elements start hidden; the user may change it. Errors: NOT_A_RENDER_MODEL, then initialState's size checks. For a forged em made of plain data
+ * (groups entries plain objects, members arrays) it terminates and throws nothing else; accessor or Proxy forgeries are out of scope.
  */
 export function initialEnrichedState(em: EnrichedRenderModel, size: { width: number; height: number }): SemanticState {
   if (!isEnrichedRenderModel(em)) throw notAModel();
   const m = em.model;
   const s0 = initialState(m, size);
+  const byGroup = hiddenByGroup(em);
   const s1: SemanticState = {
     ...s0,
     hidden: {
-      nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden").map((n) => copyNodeRef(n.ref)),
+      nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden" || byGroup[i] === true).map((n) => copyNodeRef(n.ref)),
       edges: m.edges.filter((e, j) => em.edgeHints[j]!.visibility === "hidden").map((e) => copyEdgeRef(e.ref)),
     },
   };

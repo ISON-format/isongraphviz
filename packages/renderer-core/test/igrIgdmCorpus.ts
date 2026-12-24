@@ -1,27 +1,48 @@
 // Reader and laws for the DRAFT corpus fixtures/oracles-igr-igdm/ (design 41 sections 6, 8). It only READS the corpus; a mismatch is reported,
 // never "fixed". Claimed per row (section 8.2): the bytes, or the error class, code and reason (never path or detail).
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { canonicalBytesSigned, sha256Hex, type CJValue } from "isongraph-visualize-scene-core/primitives";
 import { verifyEnrichedScene } from "isongraph-visualize-igdm-core/scene";
 import { buildEnrichedRenderModel, enrichedModelBytes } from "../src/enriched.js";
 import type { EnrichedRenderModel } from "../src/enrichment.js";
 import { buildRenderModel, modelBytes } from "../src/model.js";
-import { dec } from "./helpers.js";
+import { dec, FIXTURES } from "./helpers.js";
 import { CORPUS, cread } from "./enrichedHelpers.js";
 
 export const HEADER = ["id", "group", "op", "scene", "layout", "input", "expected", "core", "error", "note"];
 export const KNOWN_OPS = ["build", "core-build", "initial", "a11y"];
 export const PREFIXES = ["scenes/", "layouts/", "models/", "states/", "a11y/", "../oracles/", "../oracles-igl/", "../oracles-igl-igdm/scenes/",
-  "../oracles-igl-igdm/layouts/", "../oracles-igr/models/", "../oracles-igr/states/"];
-/** Section 8.5 and the corpus README: rows per group, in order. */
-export const GROUP_COUNTS: Record<string, number> = { GE: 20, GC: 8, GB: 13, GO: 8, GL: 12, GI: 7, GA: 2 };
-/** Pinned per-(group, op, outcome) counts (README "Row counts"). */
+  "../oracles-igl-igdm/layouts/", "../oracles-igr/models/", "../oracles-igr/states/",
+  // design 45 section 9.6 (step 4b): inputs read only, each checked against its sidecar, else its corpus's SHA256SUMS line
+  "../oracles-lod-igdm/scenes/", "../oracles-lod-igdm/layouts/", "../oracles-svg-igdm/scenes/", "../oracles-svg-igdm/layouts/"];
+/** Section 8.5, design 45 section 9.4 and the corpus README: rows per group (80 rows). */
+export const GROUP_COUNTS: Record<string, number> = { GE: 20, GC: 8, GB: 13, GO: 8, GL: 12, GI: 16, GA: 3 };
+/** The row ids in EXPECT.tsv order (the append order, design 45 section 9.6): [group, first, last] runs. */
+export const ID_RUNS: [string, number, number][] = [["GE", 1, 20], ["GC", 1, 8], ["GB", 1, 13], ["GO", 1, 8], ["GL", 1, 12], ["GI", 1, 7], ["GA", 1, 2], ["GI", 8, 16], ["GA", 3, 3]];
+export const ROW_IDS: string[] = ID_RUNS.flatMap(([g, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => g + String(a + i).padStart(2, "0")));
+/** Pinned per-(group, op, outcome) counts (README "Row counts"; a retired row is counted, design 45 section 9.4). */
 export const OUTCOME_COUNTS: Record<string, number> = {
   "GE build ok": 20, "GC build ok": 4, "GC build error": 2, "GC core-build error": 2, "GB build error": 13, "GO build error": 8,
-  "GL build ok": 5, "GL build error": 7, "GI initial ok": 6, "GI initial error": 1, "GA a11y ok": 2,
+  "GL build ok": 5, "GL build error": 7, "GI initial ok": 15, "GI initial error": 1, "GA a11y ok": 3,
 };
+export const RETIRED_HEADER = ["id", "erratum", "successor", "check", "reason"];
+export type Retired = Record<(typeof RETIRED_HEADER)[number], string>;
+/** RETIRED.tsv (design 45 section 9.2; OD-57 (a)) when present, else []: UTF-8, LF, tab-separated, header first. */
+export function readRetired(dir = CORPUS): Retired[] {
+  let text: string;
+  try { text = readFileSync(join(dir, "RETIRED.tsv"), "utf8"); } catch { return []; }
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") lines.pop();
+  const header = lines.shift()!.split("\t");
+  if (JSON.stringify(header) !== JSON.stringify(RETIRED_HEADER)) throw new Error(`RETIRED.tsv header ${header.join(",")} != ${RETIRED_HEADER.join(",")}`);
+  return lines.map((l) => {
+    const cells = l.split("\t");
+    if (cells.length !== RETIRED_HEADER.length || cells.some((c) => c === "")) throw new Error(`RETIRED.tsv: malformed row ${l.slice(0, 40)}`);
+    return Object.fromEntries(cells.map((c, i) => [RETIRED_HEADER[i]!, c])) as Retired;
+  });
+}
 /** Section 8.5: the nine strip pins (GEnn core, hashes replaced, = oracles-igr Mnn). */
 export const STRIP_PINS: Record<string, string> = { GE01: "M01", GE02: "M02", GE04: "M06", GE05: "M03", GE06: "M04", GE07: "M05", GE08: "M08", GE09: "M09", GE12: "M07" };
 export const NONE = "-";
@@ -79,6 +100,28 @@ export function verifyCorpusSums(dir = CORPUS): string[] {
   }
   return problems;
 }
+
+/**
+ * A file of another DRAFT or frozen corpus (`rel` relative to fixtures/, "<corpus>/<path>"), checked against its .sha256 sidecar (its digest + LF)
+ * when one exists, else against its line in its own corpus's SHA256SUMS (design 45 sections 8 T-18 and 9.4: this corpus cannot list foreign files
+ * in its own SHA256SUMS). undefined when it matches, else the problem.
+ */
+export function foreignDigestProblem(rel: string): string | undefined {
+  const slash = rel.indexOf("/");
+  const corpus = rel.slice(0, slash), inner = rel.slice(slash + 1);
+  let bytes: Buffer;
+  try { bytes = readFileSync(join(FIXTURES, rel)); } catch { return `${rel}: missing`; }
+  const sidecar = join(FIXTURES, rel.replace(/\.json$/, ".sha256"));
+  if (rel.endsWith(".json") && existsSync(sidecar)) return readFileSync(sidecar, "utf8") === sha256(bytes) + "\n" ? undefined : `${rel}: not the digest in its sidecar`;
+  let sums: string;
+  try { sums = readFileSync(join(FIXTURES, corpus, "SHA256SUMS"), "utf8"); } catch { return `${rel}: no sidecar and no ${corpus}/SHA256SUMS`; }
+  const line = sums.split("\n").map((l) => /^([0-9a-f]{64}) [ *](.+)$/.exec(l)).find((m) => m?.[2] === inner);
+  if (!line) return `${rel}: no sidecar and no line in ${corpus}/SHA256SUMS`;
+  return line[1] === sha256(bytes) ? undefined : `${rel}: not the digest of its ${corpus}/SHA256SUMS line`;
+}
+
+/** A row's scene or layout path outside this corpus as a path relative to fixtures/ ("../x/y" -> "x/y"), else undefined. */
+export const foreignPath = (p: string): string | undefined => (p.startsWith("../") ? p.slice(3) : undefined);
 
 /** The `input` cell: compact JSON with sorted keys, `limits` and/or `size`, or `-`. */
 export function inputOf(r: Row): { limits?: Record<string, number>; size?: { width: number; height: number } } {

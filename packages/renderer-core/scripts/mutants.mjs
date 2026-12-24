@@ -1,7 +1,8 @@
-// scripts/mutants.mjs — the mutation harness of design 41 section 9.1: mutants N01-N46 of section 9 and N47-N48 of design 43 section 18.1 (step 3a,
-// OD-33 (a)) (fixtures/oracles-igr-igdm/MUTANTS.tsv), modelled on packages/layout-igdm/scripts/mutants.mjs. Each mutant is a text transform ("replace
-// exactly once") of the renderer-core source file that holds the code it changes (R-29): src/enriched.ts (the builder and the hint derivation),
-// src/enrichment.ts (the serializer, initialEnrichedState, enrichmentOf), src/model.ts (N30 degree, N35 buildRenderModel, N36 isRenderModel),
+// scripts/mutants.mjs — the mutation harness of design 41 section 9.1: mutants N01-N46 of section 9, N47-N48 of design 43 section 18.1 (step 3a,
+// OD-33 (a)) and N49-N62 of design 45 section 11 (step 4b) (fixtures/oracles-igr-igdm/MUTANTS.tsv): N01-N62 (N38 retired by ERRATA.tsv ER-06),
+// modelled on packages/layout-igdm/scripts/mutants.mjs. Each mutant is a text transform ("replace exactly once") of the renderer-core source file
+// that holds the code it changes (R-29): src/enriched.ts (the builder and the hint derivation), src/enrichment.ts (the serializer,
+// initialEnrichedState and its group walk, enrichmentOf), src/model.ts (N30 degree, N35 buildRenderModel, N36 isRenderModel),
 // src/headless-enriched.ts (N47 createEnrichedHeadlessRenderer's default state), src/headless/core.ts (N48 the shared renderer body's loadScene).
 // It is applied to a SCRATCH COPY laid out as the repository:
 // packages/renderer-core copied (src, test, scripts, package.json, tsconfig*.json, vitest*.config.ts), its node_modules entries linked (junctions on
@@ -12,7 +13,8 @@
 //       (the prefix of its top-level describe title, design 41 section 7); a failing test without a T-id prefix is an unattributed kill.
 // Verdicts: killed (every listed killer observed); killer-mismatch (killed, but a listed killer was not observed: fails the run); SURVIVED;
 // inconclusive (the transform did not apply exactly once, the build failed, or a stage crashed; never counted as killed). The unmutated copy must
-// build and pass both stages first (baseline). Strict killers: MUTANTS.tsv's (row ids and T-ids), corrected by an ERRATA.tsv when one exists.
+// build and pass both stages first (baseline). Strict killers: MUTANTS.tsv's (row ids and T-ids), corrected by an ERRATA.tsv when one exists; a
+// mutant the ERRATA.tsv retires is not run (design 45 OD-58 (a)). One corpus row test per EXPECT.tsv row, a retired row's titled test included.
 // --work must not exist, be empty, or carry the marker this runner writes; never the repository or inside it (scripts/workdir.mjs).
 // Exit 0 only when every mutant is killed with all its listed killers. Usage: node scripts/mutants.mjs [--work <dir>] [--keep] [ID ...]
 import { spawnSync } from "node:child_process";
@@ -32,7 +34,7 @@ const keep = argv.includes("--keep");
 const only = argv.filter((a) => a !== "--keep");
 const NL = "\n";
 const CORPUS_TEST = "test/oracles-igr-igdm.test.ts";
-const CORPUS_ROWS = 70;
+const CORPUS_ROWS = 80;
 
 /** Replace `from` (which must occur exactly `n` times) by `to`. A miss returns null (inconclusive). */
 const rep = (t, from, to, n = 1) => (t.split(from).length - 1 === n ? t.split(from).join(to) : null);
@@ -51,12 +53,16 @@ const LIMITS = "  const limits = resolveLimits(rawLimits);\n";
 const NODE_UNITS = "units += n.label.length + n.category.length + hintUnits(n.display_label) + hintUnits(n.badge) + hintUnits(n.a11y_text);";
 const EDGE_UNITS = "units += e.label.length + hintUnits(e.display_label) + hintUnits(e.a11y_text);";
 const GROUP_UNITS = "units += hintUnits(g.display_label) + hintUnits(g.a11y_text);";
-const HIDDEN_NODES = 'nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden")';
 const HIDDEN_EDGES = 'edges: m.edges.filter((e, j) => em.edgeHints[j]!.visibility === "hidden")';
 const NODE_INTERACTION = "interaction: { drilldown: dflt(i?.drilldown, false), expandable: dflt(i?.expandable, false), focusable: dflt(i?.focusable, true), selectable: dflt(i?.selectable, true) },";
 const EDGE_INTERACTION = "interaction: { focusable: dflt(ei?.focusable, true), selectable: dflt(ei?.selectable, true) },";
 
-/** [id, file (relative to the scratch packages/ directory), transform(text) -> text | null]: design 41 section 9, errata E-2 and E-4; design 43 section 18.1. */
+/** design 45 Appendix C: the node and edge filters of initialEnrichedState after step 4b */
+const NODES_4B = 'nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden" || byGroup[i] === true).map((n) => copyNodeRef(n.ref)),';
+const EDGES_4B = 'edges: m.edges.filter((e, j) => em.edgeHints[j]!.visibility === "hidden").map((e) => copyEdgeRef(e.ref)),';
+
+/** [id, file (relative to the scratch packages/ directory), transform(text) -> text | null]: design 41 section 9, errata E-2 and E-4; design 43 section 18.1;
+ * design 45 section 11 and Appendix C (N38 retired: its transform, the step-2 node filter, no longer applies). */
 const MUTANTS = [
   ["N01", E, r('    role: dflt(roleOf(n.role), "neutral"),', '    role: dflt(n.role, "neutral"),')],
   ["N02", E, r('    role: dflt(roleOf(n.role), "neutral"),', '    role: n.role === undefined ? "neutral" : roleOf(n.role),')],
@@ -122,7 +128,6 @@ const MUTANTS = [
   ["N36", M, r("  try {\n    if (typeof v !== \"object\" || v === null) return false;\n    const m = v as Record<PropertyKey, unknown>;\n    if (!Object.prototype.hasOwnProperty.call(m, BRAND)",
     "  try {\n    if (typeof v !== \"object\" || v === null) return false;\n    const m = v as Record<PropertyKey, unknown>;\n    if (m[ENRICHED_BRAND] === true && m[\"igr_model\"] === \"igr-model/2\") return true;\n    if (!Object.prototype.hasOwnProperty.call(m, BRAND)")],
   ["N37", E, r("  Object.defineProperty(out, ENRICHED_BRAND,", '  out["presented_as"] = "unverified";\n  Object.defineProperty(out, ENRICHED_BRAND,')],
-  ["N38", L, r(HIDDEN_NODES, 'nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden" || em.groups.some((g) => g.visibility === "hidden" && g.members.includes(i)))')],
   ["N39", E, r("deriveModel({ scene, sceneSha256", "deriveModel({ scene: { ...scene, nodes: scene.nodes.map((n) => (n.display_label === undefined ? n : { ...n, label: n.display_label })) }, sceneSha256")],
   ["N40", E, r(" + hintUnits(n.badge)", "")],
   ["N41", E, r(EDGE_UNITS, "units += e.label.length;")],
@@ -142,19 +147,38 @@ const MUTANTS = [
   ["N48", HC, chain(
     r("const next = snap === undefined ? defaultState(m, size) :", "const next = snap === undefined || defaultState !== kInitialState ? defaultState(m, size) :"),
     imp('import { initialState as kInitialState } from "../state.js";'))],
+  // design 45 section 11.1 and Appendix C (step 4b): the group term of initialEnrichedState
+  ["N49", L, r("  const byGroup = hiddenByGroup(em);\n", "  const byGroup: boolean[] = [];\n")],
+  ["N50", L, r("    if (g !== -1) for", '    if (g !== -1 && groups[k]!.intent !== "hull") for')],
+  ["N51", L, r("      g = p; seen++;\n", "      g = -1; break;\n")],
+  ["N52", L, r("if (seen === MAX_GROUP_CHAIN ||", "if (seen === 2 ||")],
+  ["N53", L, chain(
+    r("const byGroup = new Array<boolean>(n).fill(false);", "const byGroup = new Array<boolean>(n).fill(true); const kAny = new Array<boolean>(n).fill(false);"),
+    r("    if (g !== -1) for (const i of groups[k]!.members) if (isIndex(i, n)) byGroup[i] = true;", "    for (const i of groups[k]!.members) if (isIndex(i, n)) { kAny[i] = true; if (g === -1) byGroup[i] = false; }"),
+    r("  return byGroup;\n", "  return byGroup.map((b, i) => b && kAny[i]!);\n"))],
+  ["N54", L, r(NODES_4B, 'nodes: [...m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden"), ...m.nodes.filter((n, i) => em.nodeHints[i]!.visibility !== "hidden" && byGroup[i] === true)].map((n) => copyNodeRef(n.ref)),')],
+  ["N55", L, r(NODES_4B, 'nodes: [...m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden"), ...m.nodes.filter((n, i) => byGroup[i] === true)].sort((a, b) => a.index - b.index).map((n) => copyNodeRef(n.ref)),')],
+  ["N56", L, r("  return { ...s1, viewport: fitViewport(m, s1) };", '  const kOwn: SemanticState = { ...s0, hidden: { nodes: m.nodes.filter((n, i) => em.nodeHints[i]!.visibility === "hidden").map((n) => copyNodeRef(n.ref)), edges: s1.hidden.edges } };\n  return { ...s1, viewport: fitViewport(m, kOwn) };')],
+  ["N57", L, r("const MAX_GROUP_CHAIN = 65;", "const MAX_GROUP_CHAIN = 64;")],
+  ["N58", L, r(EDGES_4B, 'edges: m.edges.filter((e, j) => em.edgeHints[j]!.visibility === "hidden" || byGroup[e.src] === true || byGroup[e.tgt] === true).map((e) => copyEdgeRef(e.ref)),')],
+  ["N59", L, r('const own = groups.map((g) => g.visibility === "hidden");', 'const own = groups.map((g) => g.visibility === "hidden" || g.visibility === "collapsed");')],
+  ["N60", L, r('em.nodeHints[i]!.visibility === "hidden" || byGroup[i] === true', "byGroup[i] === true")],
+  ["N61", L, r("if (isIndex(i, n)) byGroup[i] = true;", "byGroup[i] = true;")],
+  ["N62", L, r("|| !isIndex(p, G)) {", "|| p === undefined) {")],
 ];
 
-// MUTANTS.tsv: the ids must be exactly N01-N48; killers are row ids (G[A-Z]nn) and T-ids (T-nn), comma-separated.
+// MUTANTS.tsv: killers are row ids (G[A-Z]nn) and T-ids (T-nn), comma-separated. After ERRATA.tsv is applied (design 45 section 11.2: the id check
+// comes after the errata), its ids minus the retired ones must be exactly the runner's: N01-N37, N39-N62.
 const CORPUS_DIR = join(repoRoot, "fixtures/oracles-igr-igdm");
 const fail = (m) => { console.error(m); process.exit(2); };
 const ROW = /^G[A-Z]\d\d$/, TID = /^T-\d\d$/;
 const tsv = readFileSync(join(CORPUS_DIR, "MUTANTS.tsv"), "utf8").split("\n").filter((l) => l !== "");
 if (tsv.shift() !== "mutant\trule\tkillers") fail("MUTANTS.tsv: unexpected header");
 const LISTED = new Map(tsv.map((l) => l.split("\t")).map(([id, , killers]) => [id, (killers ?? "").split(",").map((x) => x.trim()).filter(Boolean)]));
-if (JSON.stringify([...LISTED.keys()]) !== JSON.stringify(MUTANTS.map((m) => m[0]))) fail("MUTANTS.tsv ids differ from the runner's N01-N48");
-/** ERRATA.tsv (oracle author, append-only), when one exists: id, file, subject, correction ("killers: remove|add X,Y"), reason. */
+/** ERRATA.tsv (oracle author, append-only), when one exists: id, file, subject, correction ("killers: remove|add X,Y" or "retired"), reason. */
 const ERRATA_FILE = join(CORPUS_DIR, "ERRATA.tsv");
 const ERRATA_APPLIED = [];
+const RETIRED = new Set();
 if (existsSync(ERRATA_FILE)) {
   const lines = readFileSync(ERRATA_FILE, "utf8").split("\n").filter((l) => l !== "");
   if (lines.shift() !== "id\tfile\tsubject\tcorrection\treason") fail("ERRATA.tsv: unexpected header");
@@ -163,6 +187,12 @@ if (existsSync(ERRATA_FILE)) {
     if (c.length !== 5 || c.some((x) => x === "")) fail(`ERRATA.tsv: malformed row ${l.slice(0, 40)}`);
     const [eid, file, subject, correction] = c;
     if (file !== "MUTANTS.tsv") { ERRATA_APPLIED.push(`${eid}: concerns ${file}, not used by this runner`); continue; }
+    if (correction === "retired") { // design 45 OD-58 (a): MUTANTS.tsv still lists the subject; it leaves the strict-killer list and is not run
+      if (!LISTED.has(subject)) fail(`ERRATA.tsv ${eid}: cannot retire ${subject}`);
+      LISTED.delete(subject); RETIRED.add(subject);
+      ERRATA_APPLIED.push(`${eid}: ${subject} retired`);
+      continue;
+    }
     const m = /^killers: (remove|add) ((?:G[A-Z]\d\d|T-\d\d)(?:,(?:G[A-Z]\d\d|T-\d\d))*)$/.exec(correction);
     if (!LISTED.has(subject) || !m) fail(`ERRATA.tsv ${eid}: cannot apply "${correction}" to ${subject}`);
     const ids = m[2].split(","), now = LISTED.get(subject);
@@ -171,11 +201,12 @@ if (existsSync(ERRATA_FILE)) {
     ERRATA_APPLIED.push(`${eid}: ${subject} ${correction}`);
   }
 }
+if (JSON.stringify([...LISTED.keys()]) !== JSON.stringify(MUTANTS.map((m) => m[0]))) fail("MUTANTS.tsv ids, minus those ERRATA.tsv retires, differ from the runner's N01-N37, N39-N62");
 for (const [id, tokens] of LISTED) {
   if (tokens.length === 0) fail(`${id}: no listed killer`);
   for (const k of tokens) if (!ROW.test(k) && !TID.test(k)) fail(`${id}: killer "${k}" is neither a row id nor a T-id`);
 }
-for (const id of only) if (!LISTED.has(id)) fail(`unknown mutant ${id}`);
+for (const id of only) if (!LISTED.has(id)) fail(RETIRED.has(id) ? `mutant ${id} is retired by ERRATA.tsv` : `unknown mutant ${id}`);
 
 const links = [];
 const link = (target, path) => { mkdirSync(resolve(path, ".."), { recursive: true }); symlinkSync(target, path, "junction"); links.push(path); };

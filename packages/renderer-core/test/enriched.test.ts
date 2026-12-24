@@ -282,9 +282,9 @@ describe("T-13 initialEnrichedState (design 41 section 3.4)", () => {
     expect(s.hidden.nodes).toHaveLength(2);
     expect(s.hidden.edges).toHaveLength(1);
   });
-  it("an edge with its own visibility hidden is listed even when an endpoint is hidden; an edge hidden only by the cascade is not; collapsed and group visibility are not applied", async () => {
+  it("an edge with its own visibility hidden is listed even when an endpoint is hidden; an edge hidden only by the cascade is not; collapsed is not applied; a hidden group's members are seeded (design 45)", async () => {
     const r3 = initialEnrichedState(await build(R(3)), SIZE);
-    expect(r3.hidden.nodes).toEqual([{ id: "s:alice", type: "person" }]);
+    expect(r3.hidden.nodes).toEqual([{ id: "s:alice", type: "person" }, { id: "s:p1", type: "project" }]); // s:p1: the only member of the hidden hull h
     expect(r3.hidden.edges.map((e) => e.rel)).toEqual(["WORKS_AT"]); // from the hidden s:alice; the KNOWS edge from s:alice (cascade only) is not listed
     const r1 = initialEnrichedState(await build(R(1)), SIZE);
     expect(r1.hidden.nodes).toEqual([{ id: "i:1", type: "p" }]);

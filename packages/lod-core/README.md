@@ -61,16 +61,16 @@ Nine functions, additive and opt-in; error classes are the root's (import `LODEr
   hidden set B **and** no IGDM group maps to it or some mapped group is neither hidden by declaration nor below the level.
 
 **Host rule H-1 (normative for hosts).** IGR/1 keeps one runtime hidden set. Keep the **base set** B yourself: initially `initialEnrichedState`'s
-hidden nodes and edges plus `deriveDeclaredHidden(...).nodes`, then the user's hides and shows. Whenever the level, the LOD state or B changes, set
-the IGR/1 hidden set to exactly **B ∪ filter(level).nodes/edges ∪ the `hidden` members of the view's emitted aggregates** (send `set-hidden`
-intents in chunks of at most `maxIntentTargets`, 60,000 by default, and keep exported states within `maxStateBytes`). Never show an element
-because it left the filter or an aggregate (that would reveal a declared-hidden or user-hidden one); apply every user hide or show to B and recompute,
-never directly to IGR/1; a user "show" of an element that the filter lists or an aggregate hides has no visible effect until the level or the LOD state
-changes. Apply the filter **through the state** (the hidden-set bridge), never by styling, so the drawing and the accessible model stay in step.
+hidden nodes and edges plus `deriveDeclaredHidden(...).nodes` (since `renderer-core` step 4b already part of that seed; the union changes nothing),
+then the user's hides and shows. Whenever the level, the LOD state or B changes, set the IGR/1 hidden set to exactly **B ∪ filter(level).nodes/edges ∪
+the `hidden` members of the view's emitted aggregates** (send `set-hidden` intents in chunks of at most `maxIntentTargets`, 60,000 by default, and keep
+exported states within `maxStateBytes`). Never show an element because it left the filter or an aggregate (that would reveal a declared-hidden or
+user-hidden one); apply every user hide or show to B and recompute, never directly to IGR/1; a user "show" of an element that the filter lists or an
+aggregate hides has no visible effect until the level or the LOD state changes. Apply the filter **through the state** (the hidden-set bridge), never
+by styling, so the drawing and the accessible model stay in step.
 
-**Until the `renderer-core` follow-up step 4b lands, a group's `visibility: "hidden"` is opt-in for hosts:** the default enriched render path
-(`renderer-svg` with `igdm: true`, seeded by `initialEnrichedState`) applies only each node's and edge's own visibility and still draws the members
-of hidden groups; a host that follows H-1 hides them (design 44 OD-54 (a1)). Node and edge `visibility: "collapsed"` has no LOD effect.
+The default enriched render path (`renderer-svg`, seeded by `initialEnrichedState`) applies a group's `visibility: "hidden"` too, since
+`renderer-core` step 4b (design 45): members of a hidden group start hidden there as well. Node and edge `visibility: "collapsed"` has no LOD effect.
 
 ## Limits and the work model are PROVISIONAL and UNMEASURED
 
