@@ -13,6 +13,12 @@ TypeScript ones, run by a third party (design 41 section 8.1, 27 section 13.4).
 
 MUT is a set of mutant ids (design 41 section 9) used only by tools/mutants_check.py, which applies a mutant
 to this reference and checks that every listed corpus killer changes its outcome.  Empty in generation.
+
+Appended for design 45 rev 4 (renderer-core step 4b; OD-59 (a)), written from its section 4.1 and design 44
+section 8.3 by a separate oracle author: initial_enriched_state_4b (the seed that also hides the direct members
+of groups hidden by declaration), with group_hidden_flags and hidden_by_group, and mutant switches N49-N56,
+N58-N60.  initial_enriched_state (the step-2 seed) is unchanged; it still produces the retired GI03.  The lite
+GROUP_DEPTH check now follows design 39's depth convention (AMBIGUITIES A-12).
 """
 import hashlib, json, math, re, sys
 
@@ -607,7 +613,10 @@ def verify_enriched(raw):
             depth += 1
             if cur["id"] == g["id"]:
                 raise igs("GROUP_CYCLE")
-        if depth > 64:
+        # depth counted from 1 here; design 39 section 5.7 / 6.11 counts the root at depth 0 and refuses depth > 64,
+        # so a chain of 65 groups passes and 66 fail (AMBIGUITIES A-12: was "depth > 64", one level too strict;
+        # no row before the design 45 append has a chain longer than 3)
+        if depth > 65:
             raise igs("GROUP_DEPTH")
     for g in groups:
         for m in g["members"]:
@@ -1140,6 +1149,95 @@ def initial_enriched_state(em, size):
         he = sorted(set(he) | {j for j, e in enumerate(core["edges"]) if e["src"] in hs or e["tgt"] in hs})
     s["hidden"] = {"edges": [core["edges"][j]["ref"] for j in he], "nodes": [core["nodes"][i]["ref"] for i in hn]}
     s["viewport"] = fit(core, set() if "N33" in MUT else set(hn), w, h, default_padding(w, h), s["viewport"])
+    em._hidden = (set(hn), set(he))
+    return s
+
+
+# ------------------------------------------------------------------------------------------------------------
+# initialEnrichedState after renderer-core step 4b (design 45 rev 4 section 4.1; design 44 section 8.3; OD-59 (a):
+# a new function, initial_enriched_state above stays byte for byte the step-2 seed, used for the retired GI03)
+# ------------------------------------------------------------------------------------------------------------
+def group_hidden_flags(em):
+    """flags[k] is True when group k of em.groups is hidden by declaration: its own visibility is "hidden" or its
+    parent (a group index) is hidden by declaration (design 45 section 4.1).  Verified models only: the parent
+    relation is acyclic and at most 65 groups deep, so a memoized recursion over `parent` needs no chain bound."""
+    G = em.groups
+
+    def own(g):
+        return g["visibility"] == "hidden" or ("N59" in MUT and g["visibility"] == "collapsed")
+    memo = {}
+
+    def hid(k):
+        if k not in memo:
+            g = G[k]
+            if own(g):
+                memo[k] = True
+            elif "parent" in g and "N51" not in MUT:
+                memo[k] = own(G[g["parent"]]) if "N52" in MUT else hid(g["parent"])
+            else:
+                memo[k] = False
+        return memo[k]
+    return [hid(k) for k in range(len(G))]
+
+
+def hidden_by_group(em):
+    """by[i] is True when model node i is a direct member of a group hidden by declaration (design 45 section 4.1)."""
+    n = len(em.core["nodes"])
+    flags = group_hidden_flags(em)
+    if "N49" in MUT:                   # the step-2 seed: the group term is not used
+        return [False] * n
+    if "N53" in MUT:                   # hidden only if every containing group is hidden by declaration
+        member, allh = [False] * n, [True] * n
+        for k, g in enumerate(em.groups):
+            for i in g["members"]:
+                member[i] = True
+                if not flags[k]:
+                    allh[i] = False
+        return [member[i] and allh[i] for i in range(n)]
+    by = [False] * n
+    for k, g in enumerate(em.groups):
+        if flags[k] and not ("N50" in MUT and g["intent"] == "hull"):
+            for i in g["members"]:
+                by[i] = True
+    return by
+
+
+def initial_enriched_state_4b(em, size):
+    """design 45 section 4.1: initialState; hidden.nodes = own-hidden or hidden by a group, once each, model index
+    ascending; hidden.edges = own-hidden edges, scene order; viewport fitted over the effectively visible nodes.
+    Honours N31-N34 with the meaning they have in initial_enriched_state (N34 read as in AMBIGUITIES A-13), and N49-N56, N58-N60 (design 45
+    section 11.1).  N57, N61, N62 (chain bound, forged indexes) are not expressible here."""
+    w, h = check_size(size)
+    core = em.core
+    n = len(core["nodes"])
+    s = initial_state(core, w, h)
+    by = hidden_by_group(em)
+    own = [i for i, hh in enumerate(em.nodeHints) if hh["visibility"] == "hidden" or
+           ("N32" in MUT and hh["visibility"] == "collapsed")]
+    owns = set(own)
+    if "N60" in MUT:                   # own-hidden nodes dropped
+        hn = [i for i in range(n) if by[i]]
+    elif "N54" in MUT:                 # own-hidden first, then group-hidden
+        hn = own + [i for i in range(n) if by[i] and i not in owns]
+    elif "N55" in MUT:                 # a node both own- and group-hidden listed twice
+        hn = sorted(own + [i for i in range(n) if by[i]])
+    else:
+        hn = [i for i in range(n) if i in owns or by[i]]
+    he = [j for j, hh in enumerate(em.edgeHints) if hh["visibility"] == "hidden"]
+    if "N31" in MUT:
+        he = []
+    if "N34" in MUT:                   # edges incident to the own-hidden nodes (AMBIGUITIES A-13)
+        he = sorted(set(he) | {j for j, e in enumerate(core["edges"]) if e["src"] in owns or e["tgt"] in owns})
+    if "N58" in MUT:                   # edges incident to group-hidden nodes listed
+        he = sorted(set(he) | {j for j, e in enumerate(core["edges"]) if by[e["src"]] or by[e["tgt"]]})
+    s["hidden"] = {"edges": [core["edges"][j]["ref"] for j in he], "nodes": [core["nodes"][i]["ref"] for i in hn]}
+    if "N33" in MUT:
+        fit_set = set()
+    elif "N56" in MUT:                 # viewport fitted over the own-hidden seed only
+        fit_set = {i for i, hh in enumerate(em.nodeHints) if hh["visibility"] == "hidden"}
+    else:
+        fit_set = set(hn)
+    s["viewport"] = fit(core, fit_set, w, h, default_padding(w, h), s["viewport"])
     em._hidden = (set(hn), set(he))
     return s
 

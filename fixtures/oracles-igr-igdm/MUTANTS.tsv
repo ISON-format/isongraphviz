@@ -47,3 +47,17 @@ N45	enrichmentOf without the isRenderModel guard (the getter is called on any ob
 N46	enrichmentOf without the try/catch around the getter	T-15
 N47	createEnrichedHeadlessRenderer ignores enrichmentOf (never seeds initialEnrichedState)	T-16
 N48	createEnrichedHeadlessRenderer seeds initialEnrichedState even when an explicit initial is given	T-16
+N49	initialEnrichedState: the step-2 seed (the group term hiddenByGroup not used)	GI08,GI09,GI15,T-18,T-21
+N50	initialEnrichedState: hull groups skipped (their members not seeded)	GI08,GI14,T-18
+N51	initialEnrichedState: a group's own declaration only (no ancestor through parent)	GI09,GI15,T-18
+N52	initialEnrichedState: the group and its parent only (chain bound 2)	GI09,GI16,T-18
+N53	initialEnrichedState: a node hidden only if every containing group is hidden by declaration	GI09,GI14,T-18
+N54	initialEnrichedState: own-hidden nodes first, then group-hidden (not merged in scene order)	GI15
+N55	initialEnrichedState: a node both own- and group-hidden listed twice	GI10,T-18
+N56	initialEnrichedState: viewport fitted over the own-hidden seed only	GI08,GI15,T-21
+N57	initialEnrichedState: group chain bound 64 instead of 65	GI16,T-19
+N58	initialEnrichedState: edges incident to group-hidden nodes listed in hidden.edges	GI08,GI09,T-21
+N59	initialEnrichedState: a group's visibility collapsed treated as hidden	GI02,GI15,T-18
+N60	initialEnrichedState: own-hidden nodes dropped (group-hidden only)	GI02,GI15,T-18,T-21
+N61	initialEnrichedState: member indexes not guarded (isIndex removed in the member loop)	T-20
+N62	initialEnrichedState: parent guard reduced to p === undefined (a numeric string parent is followed)	T-20

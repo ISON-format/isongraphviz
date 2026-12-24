@@ -1,0 +1,7 @@
+id	file	subject	correction	reason
+ER-01	MUTANTS.tsv	N31	killers: remove GI03	GI03 is retired (RT-01)
+ER-02	MUTANTS.tsv	N31	killers: add GI08	GI08 supersedes GI03; under N31 its WORKS_AT is not listed (measured on the design author's prototype and sandbox; the oracle author confirms it with the Python reference's N31 switch on the new function, §9.7)
+ER-03	MUTANTS.tsv	N32	killers: remove GI03	GI03 is retired (RT-01)
+ER-04	MUTANTS.tsv	N32	killers: add GI08	under N32 R3's collapsed s:bob is listed (measured as for ER-02; confirmed likewise)
+ER-05	MUTANTS.tsv	N33	killers: add GI08	answers A-03: in GI08 the group-hidden s:p1 is on the bounding box, so a fit over all nodes differs (measured as for ER-02; confirmed likewise)
+ER-06	MUTANTS.tsv	N38	retired	per design 45 §4.1, §9.5 and §11.1: N38 (MUTANTS.tsv: "initialEnrichedState hides the members of a group with visibility hidden") is now in the specification's direction (design 45 §4.1 seeds those members), its transform no longer applies to the specified code (design 45 §11.1), and the faults it stood for are N49-N53 (design 45 §11.1)

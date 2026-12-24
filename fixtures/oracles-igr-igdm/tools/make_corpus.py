@@ -9,6 +9,15 @@ Order (design 41 section 8.6): (1) reproduce every printed byte string of sectio
 10.4 cross-check values; (2) build R1-R6 and LR1-LR6 with the asserts of step 2; (3) compute every row with
 tools/igr2.py; (4) cross-check core bytes, states and accessibility with fixtures/oracles-igr/tools/igr.py;
 (5) write the files.  A cross-check difference is printed and makes the run fail.
+
+Appended for design 45 rev 4 (renderer-core step 4b; OD-56 (a2), OD-57..OD-61 (a)), section 9.7: reproduce the
+worked examples WE-1..WE-4 and every cross-check value of sections 9.3 and 10 (tools/printed45.py) before any
+row is written; build R7, LR7, R8, LR8 (section 9.3); rows GI08-GI16 and GA03 appended after GA02 (section 9.4);
+every row listed in RETIRED.tsv (GI03) regenerates with the step-2 function initial_enriched_state, every other
+initial and a11y row with initial_enriched_state_4b (OD-59 (a)); RETIRED.tsv and ERRATA.tsv (sections 9.2, 9.5)
+and MUTANTS.tsv lines N49-N62 (section 11.1) are written here.  New inputs outside this corpus
+(../oracles-lod-igdm/scenes/, layouts/, ../oracles-svg-igdm/scenes/, layouts/) are checked against their
+.sha256 sidecars before use.
 """
 import json, os, sys
 
@@ -18,6 +27,7 @@ CORPUS = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import igr2 as R                                        # noqa: E402
 import printed as P                                     # noqa: E402
+import printed45 as P45                                 # noqa: E402
 
 PROBLEMS = []
 
@@ -70,6 +80,26 @@ def RS(n):
 def RL(n):
     return f"layouts/L{n}.layout.json"
 
+
+def LS(n):
+    return f"../oracles-lod-igdm/scenes/{n}.scene.json"
+
+
+def LL(n):
+    return f"../oracles-lod-igdm/layouts/{n}.layout.json"
+
+
+def VS(n):
+    return f"../oracles-svg-igdm/scenes/{n}.scene.json"
+
+
+def VL(n):
+    return f"../oracles-svg-igdm/layouts/{n}.layout.json"
+
+
+# foreign inputs that design 45 adds (section 9.4): each is checked against its .sha256 sidecar before use
+FOREIGN45 = [LS("HG"), LL("LHG"), LS("HGO"), LL("LHGO"), LS("VC"), LL("LVC"), LS("DUH"), LL("LDUH"), LS("W"), LL("LW"),
+             VS("H1"), VL("LH1")]
 
 O1 = "../oracles/o1-basic.scene.json"
 O4 = "../oracles/o4-undirected.scene.json"
@@ -173,8 +203,45 @@ def build_R():
     return out
 
 
+def build_R45():
+    """design 45 section 9.3: R7 (parity5, F03) and R8 (O1, F01); groups written in UTF-8 id order."""
+    out = {}
+    # R7
+    s = enrich(IS("parity5"))
+    s["nodes"][4]["visibility"] = "hidden"                      # s:p1
+    s["groups"] = [
+        {"id": "a", "intent": "hierarchy", "members": [], "visibility": "hidden"},
+        {"id": "a.k", "intent": "collapse", "members": [ref(s, 0)], "parent": "a"},                     # s:acme
+        {"id": "b", "intent": "hierarchy", "members": [ref(s, 2)], "visibility": "collapsed"},          # s:bob
+        {"id": "b.h", "intent": "hull", "members": [ref(s, 3)], "parent": "b", "visibility": "hidden"}]  # s:carol
+    out["R7"] = (s, IS("parity5"), IL("F03"))
+    out["R8"] = (chain_scene(65), O1, IL("F01"))
+    return out
+
+
+def chain_scene(n):
+    """O1 with groups g00 .. g(n-1), intent hierarchy: g00 hidden without members or parent; gk parent g(k-1);
+    the last group has the member i:1 (design 45 section 9.3 R8 for n = 65; n = 66 is R8x, refused)."""
+    s = enrich(O1)
+    gs = []
+    for k in range(n):
+        g = {"id": "g%02d" % k, "intent": "hierarchy", "members": []}
+        if k == 0:
+            g["visibility"] = "hidden"
+        else:
+            g["parent"] = "g%02d" % (k - 1)
+        if k == n - 1:
+            g["members"] = [ref(s, 0)]
+            assert g["members"][0] == {"id": "i:1", "type": "person"}
+        gs.append(g)
+    s["groups"] = gs
+    return s
+
+
 def make_authored():
-    for name, (sc, base_rel, lay_rel) in build_R().items():
+    authored = dict(build_R())
+    authored.update(build_R45())
+    for name, (sc, base_rel, lay_rel) in authored.items():
         sb = R.cj(sc)
         check(R.canonical_enriched(json.loads(sb.decode("utf-8"))) == sb, f"{name}: not canonical")
         try:
@@ -201,10 +268,14 @@ def make_authored():
         lo["scene_sha256"] = ssha
         lb = R.cj(lo)
         check(lb == rd(lay_rel).replace(frozen_hash.encode(), ssha.encode()), f"L{name}: not the frozen layout with 64 hex replaced")
-        n, p1, s1, p2, s2 = P.SCENE_XCHECK[name]
-        check(len(sb) == n and ssha.startswith(p1) and ssha.endswith(s1), f"{name}: scene cross-check {len(sb)} {ssha}")
         lsha = R.sha(lb)
-        check(lsha.startswith(p2) and lsha.endswith(s2), f"L{name}: layout cross-check {lsha}")
+        if name in P.SCENE_XCHECK:
+            n, p1, s1, p2, s2 = P.SCENE_XCHECK[name]
+            check(len(sb) == n and ssha.startswith(p1) and ssha.endswith(s1), f"{name}: scene cross-check {len(sb)} {ssha}")
+            check(lsha.startswith(p2) and lsha.endswith(s2), f"L{name}: layout cross-check {lsha}")
+        else:                       # design 45 section 9.3: full sizes and hashes
+            check((len(sb), ssha) == (getattr(P45, name + "_LEN"), getattr(P45, name + "_SHA")), f"{name}: design 45 9.3 scene {len(sb)} {ssha}")
+            check((len(lb), lsha) == (getattr(P45, "L" + name + "_LEN"), getattr(P45, "L" + name + "_SHA")), f"L{name}: design 45 9.3 layout {len(lb)} {lsha}")
         AUTHORED[RS(name)] = sb
         AUTHORED[RL(name)] = lb
 
@@ -296,6 +367,40 @@ def define_rows(label_n):
     row("GI07", "initial", O1, IL("F01"), SZ, "../oracles-igr/states/S01.state.json", note="core scene: equals S01", reuse=True)
     row("GA01", "a11y", RS("R1"), RL("R1"), SZ, "a11y/GA01.a11y.json", note="worked example 10.2: p 2, not Two")
     row("GA02", "a11y", E("E1"), EL("EF01"), SZ, "a11y/GA02.a11y.json", note="person 1, person ann, KNOWS: not One")
+    # appended from design 45 rev 4 section 9.4 (renderer-core step 4b), in this order
+    gi45 = [("GI08", RS("R3"), RL("R3"), "supersedes GI03: s:alice (own) and s:p1 (hidden hull h); WORKS_AT (own); viewport refitted; design 45 WE-1"),
+            ("GI09", LS("HG"), LL("LHG"), "subtree of any intent (hull q under collapse c under hidden hp; hierarchy h2 under hidden k), overlap with the visible v, explicit visible member s:b; design 45 WE-4"),
+            ("GI10", LS("HGO"), LL("LHGO"), "own-hidden s:a inside hidden g: listed once"),
+            ("GI11", LS("VC"), LL("LVC"), "hidden collapse group x; v's visibility collapsed hides nothing"),
+            ("GI12", LS("DUH"), LL("LDUH"), "hidden child C of a non-hidden parent P without members"),
+            ("GI13", LS("W"), LL("LW"), "control: four groups, none hidden, node s:c collapsed: equals the step-2 seed"),
+            ("GI14", VS("H1"), VL("LH1"), "hidden hull g4 hides s:bob, although s:bob is also in the visible hulls g1, g6"),
+            ("GI15", RS("R7"), RL("R7"), "R7 (design 45 section 9.3): group-hidden s:acme before own-hidden s:p1; b collapsed hides nothing; hidden hull b.h under b hides s:carol only; design 45 WE-2"),
+            ("GI16", RS("R8"), RL("R8"), "R8 (design 45 section 9.3): the only hidden group is 64 parent steps above the member's group; design 45 WE-3")]
+    for i, s, l, note in gi45:
+        row(i, "initial", s, l, SZ, f"states/{i}.state.json", note=note)
+    row("GA03", "a11y", RS("R3"), RL("R3"), SZ, "a11y/GA03.a11y.json", note="the accessible model follows the seed: neither s:alice nor s:p1 is listed")
+
+
+# design 45 section 9.2 (OD-57 (a)): retired rows; id erratum successor check reason
+RETIRED = [("GI03", "RT-01", "GI08", "differs",
+            "design 45 (owner OD-48 (b), OD-54 (a1), OD-55 (b)): initialEnrichedState also seeds the members of hidden groups; "
+            "R3's hidden hull h now hides s:p1, and the viewport is refitted")]
+RETIRED_IDS = {r[0] for r in RETIRED}
+# design 45 section 9.5 (OD-58 (a)): corrections to MUTANTS.tsv; id file subject correction reason
+ERRATA = [
+    ("ER-01", "MUTANTS.tsv", "N31", "killers: remove GI03", "GI03 is retired (RT-01)"),
+    ("ER-02", "MUTANTS.tsv", "N31", "killers: add GI08",
+     "GI08 supersedes GI03; under N31 its WORKS_AT is not listed (measured on the design author's prototype and sandbox; "
+     "the oracle author confirms it with the Python reference's N31 switch on the new function, \u00a79.7)"),
+    ("ER-03", "MUTANTS.tsv", "N32", "killers: remove GI03", "GI03 is retired (RT-01)"),
+    ("ER-04", "MUTANTS.tsv", "N32", "killers: add GI08", "under N32 R3's collapsed s:bob is listed (measured as for ER-02; confirmed likewise)"),
+    ("ER-05", "MUTANTS.tsv", "N33", "killers: add GI08",
+     "answers A-03: in GI08 the group-hidden s:p1 is on the bounding box, so a fit over all nodes differs (measured as for ER-02; confirmed likewise)"),
+    ("ER-06", "MUTANTS.tsv", "N38", "retired",
+     "per design 45 \u00a74.1, \u00a79.5 and \u00a711.1: N38 (MUTANTS.tsv: \"initialEnrichedState hides the members of a group with visibility hidden\") "
+     "is now in the specification's direction (design 45 \u00a74.1 seeds those members), its transform no longer applies to the specified code "
+     "(design 45 \u00a711.1), and the faults it stood for are N49-N53 (design 45 \u00a711.1)")]
 
 
 def compute(r):
@@ -308,7 +413,8 @@ def compute(r):
         em = R.build(s, l, r["inp"], enriched=True)
         if r["op"] == "build":
             return "ok", {"model": R.enriched_model_bytes(em), "core": R.model_bytes(em), "em": em}
-        st = R.initial_enriched_state(em, r["inp"]["size"])
+        seed = R.initial_enriched_state if r["id"] in RETIRED_IDS else R.initial_enriched_state_4b
+        st = seed(em, r["inp"]["size"])
         if r["op"] == "initial":
             return "ok", {"state": R.state_bytes(st), "em": em}
         return "ok", {"a11y": R.a11y_bytes(em, st), "em": em}
@@ -390,6 +496,21 @@ MUTANTS = [
     # appended from design 43 rev 2, OD-33 (a), step 3a (renderer-core/headless-enriched; killer T-16 of step 3a)
     ("N47", "createEnrichedHeadlessRenderer ignores enrichmentOf (never seeds initialEnrichedState)", "T-16"),
     ("N48", "createEnrichedHeadlessRenderer seeds initialEnrichedState even when an explicit initial is given", "T-16"),
+    # appended from design 45 rev 4 section 11.1 (renderer-core step 4b; inline killers T-18..T-21 of its section 8)
+    ("N49", "initialEnrichedState: the step-2 seed (the group term hiddenByGroup not used)", "GI08,GI09,GI15,T-18,T-21"),
+    ("N50", "initialEnrichedState: hull groups skipped (their members not seeded)", "GI08,GI14,T-18"),
+    ("N51", "initialEnrichedState: a group's own declaration only (no ancestor through parent)", "GI09,GI15,T-18"),
+    ("N52", "initialEnrichedState: the group and its parent only (chain bound 2)", "GI09,GI16,T-18"),
+    ("N53", "initialEnrichedState: a node hidden only if every containing group is hidden by declaration", "GI09,GI14,T-18"),
+    ("N54", "initialEnrichedState: own-hidden nodes first, then group-hidden (not merged in scene order)", "GI15"),
+    ("N55", "initialEnrichedState: a node both own- and group-hidden listed twice", "GI10,T-18"),
+    ("N56", "initialEnrichedState: viewport fitted over the own-hidden seed only", "GI08,GI15,T-21"),
+    ("N57", "initialEnrichedState: group chain bound 64 instead of 65", "GI16,T-19"),
+    ("N58", "initialEnrichedState: edges incident to group-hidden nodes listed in hidden.edges", "GI08,GI09,T-21"),
+    ("N59", "initialEnrichedState: a group's visibility collapsed treated as hidden", "GI02,GI15,T-18"),
+    ("N60", "initialEnrichedState: own-hidden nodes dropped (group-hidden only)", "GI02,GI15,T-18,T-21"),
+    ("N61", "initialEnrichedState: member indexes not guarded (isIndex removed in the member loop)", "T-20"),
+    ("N62", "initialEnrichedState: parent guard reduced to p === undefined (a numeric string parent is followed)", "T-20"),
 ]
 
 
@@ -415,6 +536,67 @@ def replace_hashes(core_bytes, scene_sha, layout_sha):
     o = json.loads(core_bytes.decode("utf-8"))
     o["scene_sha256"], o["layout_sha256"] = scene_sha, layout_sha
     return R.cj(o)
+
+
+def scene_group_hidden(sc):
+    """Model indexes of the nodes hidden by a group, derived a second way for the igr.py cross-check: over the
+    scene's own groups (by id and parent id, not em.groups) with an explicit ancestor list (design 44 section 8.3)."""
+    byid = {g["id"]: g for g in sc.get("groups", [])}
+    hidden_ids = set()
+    for g in byid.values():
+        cur, chain = g, [g["id"]]
+        while "parent" in cur:
+            cur = byid[cur["parent"]]
+            chain.append(cur["id"])
+        if any(byid[x].get("visibility") == "hidden" for x in chain):
+            hidden_ids.add(g["id"])
+    keys = {R.rkey(m) for gid in hidden_ids for m in byid[gid]["members"]}
+    return {i for i, n in enumerate(sc["nodes"]) if R.rkey(n["ref"]) in keys}
+
+
+def check_foreign45():
+    """design 45 sections 8 and 9.4: every new foreign input equals its .sha256 sidecar (64 hex + LF)."""
+    for rel in FOREIGN45:
+        side = rd(rel[:-len(".json")] + ".sha256")
+        check(side == (R.sha(rd(rel)) + "\n").encode(), f"{rel}: differs from its .sha256 sidecar")
+
+
+def reproduce45():
+    """design 45 section 9.7 steps 1-2: WE-1..WE-4 byte for byte, the other new files by size and hash, the
+    retired GI03 value, and the R8x refusal; R7, LR7, R8, LR8 were asserted by make_authored."""
+    SZ2 = {"width": 900, "height": 600}
+
+    def st(scene, layout):
+        em = R.build(read_input(scene), read_input(layout), {})
+        return em, R.initial_enriched_state_4b(em, SZ2)
+    for gid, scene, layout, txt, n, h in (("GI08", RS("R3"), RL("R3"), P45.GI08_STATE, P45.GI08_LEN, P45.GI08_SHA),
+                                          ("GI15", RS("R7"), RL("R7"), P45.GI15_STATE, P45.GI15_LEN, P45.GI15_SHA),
+                                          ("GI16", RS("R8"), RL("R8"), P45.GI16_STATE, P45.GI16_LEN, P45.GI16_SHA),
+                                          ("GI09", LS("HG"), LL("LHG"), P45.GI09_STATE, P45.GI09_LEN, P45.GI09_SHA)):
+        b = R.state_bytes(st(scene, layout)[1])
+        check(b == txt.encode() and len(b) == n and R.sha(b) == h, f"design 45 section 10 {gid}: {len(b)} {R.sha(b)}")
+    em = R.build(AUTHORED[RS("R3")], AUTHORED[RL("R3")], {})
+    old = R.state_bytes(R.initial_enriched_state(em, SZ2))
+    check((len(old), R.sha(old)) == (P45.GI03_LEN, P45.GI03_SHA), "design 45 WE-1: retired GI03 value")
+    for rel, scene, layout in (("states/GI10.state.json", LS("HGO"), LL("LHGO")), ("states/GI11.state.json", LS("VC"), LL("LVC")),
+                               ("states/GI12.state.json", LS("DUH"), LL("LDUH")), ("states/GI13.state.json", LS("W"), LL("LW")),
+                               ("states/GI14.state.json", VS("H1"), VL("LH1")), ("a11y/GA03.a11y.json", RS("R3"), RL("R3"))):
+        em, s1 = st(scene, layout)
+        b = R.a11y_bytes(em, s1) if rel.startswith("a11y/") else R.state_bytes(s1)
+        n, h, ids = P45.XCHECK[rel]
+        check((len(b), R.sha(b)) == (n, h), f"design 45 section 10 cross-check {rel}: {len(b)} {R.sha(b)}")
+        if ids is not None:
+            check([x["id"] for x in s1["hidden"]["nodes"]] == ids, f"design 45 section 10 cross-check {rel}: node list")
+        if rel == "states/GI13.state.json":
+            check(b == R.state_bytes(R.initial_enriched_state(em, SZ2)), "GI13 equals the step-2 seed")
+        if rel == "states/GI14.state.json":
+            vp = s1["viewport"]
+            check((vp["center_x"], vp["center_y"], vp["zoom"]) == P45.GI14_VIEWPORT, "GI14 viewport")
+    try:
+        R.verify_enriched(R.cj(chain_scene(66)))
+        check(False, "R8x (66 nested groups) accepted")
+    except R.Err as e:
+        check(e.tag == "IGS:INVALID_SCENE/GROUP_DEPTH", f"R8x: {e.tag}")
 
 
 def main():
@@ -461,6 +643,13 @@ def main():
         print("section 10 not reproduced; stopping")
         sys.exit(1)
     print("section 10 reproduced: E1 model/core/state, R1 scene/layout/model/core/state/a11y, GC01 model")
+    check_foreign45()
+    reproduce45()
+    if PROBLEMS:
+        print("design 45 sections 9.3 and 10 not reproduced; stopping")
+        sys.exit(1)
+    print("design 45 reproduced: R7, LR7, R8, LR8; WE-1 GI08, WE-2 GI15, WE-3 GI16, WE-4 GI09 byte for byte; "
+          "GI10-GI14, GA03 by size and hash; retired GI03 value; R8x refused GROUP_DEPTH; 12 foreign inputs = sidecars")
 
     # label sums (design 41 section 3.7) and the GL pins
     def units(rel):
@@ -510,7 +699,25 @@ def main():
             else:
                 check(not r["reuse"], f"{r['id']}: reuses {rel}, not written by its source row")
                 files[rel] = data
-    check(len(ROWS) == 70, f"{len(ROWS)} rows")
+    check(len(ROWS) == 80, f"{len(ROWS)} rows")
+    # design 45 section 9.7 step 3: rows whose bytes both seeds must give alike; the retired row differs (RT-01 check)
+    for r in ROWS:
+        if r["op"] not in ("initial", "a11y") or r["error"] != "-":
+            continue
+        em = R.build(read_input(r["scene"]), read_input(r["layout"]), r["inp"])
+        a = R.initial_enriched_state(em, r["inp"]["size"])
+        ba = R.state_bytes(a) if r["op"] == "initial" else R.a11y_bytes(em, a)
+        b = R.initial_enriched_state_4b(em, r["inp"]["size"])
+        bb = R.state_bytes(b) if r["op"] == "initial" else R.a11y_bytes(em, b)
+        if r["id"] in ("GI01", "GI02", "GI04", "GI05", "GI07", "GA01", "GA02", "GI13"):
+            check(ba == bb, f"{r['id']}: the step-2 and step-4b seeds differ")
+        elif r["id"] in RETIRED_IDS:
+            check(ba != bb, f"{r['id']}: retired with check 'differs', but the step-4b seed gives its stored bytes")
+            succ = next(x for x in ROWS if x["id"] == dict((t[0], t[2]) for t in RETIRED)[r["id"]])
+            check(all(succ[k] == r[k] for k in ("op", "scene", "layout", "input")), f"{r['id']}: successor inputs differ")
+            check(files[succ["expected"]] == bb, f"{r['id']}: the step-4b seed of its inputs is not its successor's file")
+        else:
+            check(ba != bb, f"{r['id']}: new row whose bytes the step-2 seed already gives")
 
     # -------- strip law, projection law, strip pins, igr.py cross-checks --------
     igr = igr_ref()
@@ -560,11 +767,13 @@ def main():
             w, h = r["inp"]["size"]["width"], r["inp"]["size"]["height"]
             st0 = igr.initial_state(im, w, h)
             hn = {i for i, hh in enumerate(em.nodeHints) if hh["visibility"] == "hidden"}
+            if r["id"] not in RETIRED_IDS:          # design 45: plus the nodes hidden by a group
+                hn |= scene_group_hidden(json.loads(read_input(r["scene"]).decode("utf-8")))
             he = {j for j, hh in enumerate(em.edgeHints) if hh["visibility"] == "hidden"}
             vp = igr.fit_vp(im, hn, w, h, igr.default_padding(w, h), st0["viewport"])
             hid = {("n", i) for i in hn} | {("e", j) for j in he}
             st = igr.mk_state(im, set(), hid, None, vp)
-            mine = R.initial_enriched_state(em, r["inp"]["size"])
+            mine = (R.initial_enriched_state if r["id"] in RETIRED_IDS else R.initial_enriched_state_4b)(em, r["inp"]["size"])
             check(igr.serialize_state(im, st) == R.state_bytes(mine), f"{r['id']}: state differs from igr.py")
             n_igr_state += 1
             if r["op"] == "a11y":
@@ -606,13 +815,15 @@ def main():
                                 r["core"], r["error"], r["note"] or "-"]) + "\n" for r in ROWS]
     wr(out, "EXPECT.tsv", "".join(lines).encode("utf-8"))
     wr(out, "MUTANTS.tsv", ("mutant\trule\tkillers\n" + "".join(f"{a}\t{b}\t{c}\n" for a, b, c in MUTANTS)).encode("utf-8"))
+    wr(out, "RETIRED.tsv", ("id\terratum\tsuccessor\tcheck\treason\n" + "".join("\t".join(t) + "\n" for t in RETIRED)).encode("utf-8"))
+    wr(out, "ERRATA.tsv", ("id\tfile\tsubject\tcorrection\treason\n" + "".join("\t".join(t) + "\n" for t in ERRATA)).encode("utf-8"))
     # README.md = tools/README.in with the data digest (AMBIGUITIES A-01)
     gen = []
     for d, _, names in os.walk(out):
         rel_d = os.path.relpath(d, out).replace(os.sep, "/")
         if rel_d.split("/")[0] in ("scenes", "layouts", "models", "states", "a11y"):
             gen += [f"{rel_d}/{n}" for n in names]
-    gen += ["EXPECT.tsv", "MUTANTS.tsv"]
+    gen += ["EXPECT.tsv", "MUTANTS.tsv", "RETIRED.tsv", "ERRATA.tsv"]
     gen.sort(key=lambda x: x.encode("utf-8"))
     lines = "".join("%s *%s\n" % (R.sha(open(os.path.join(out, g), "rb").read()), g) for g in gen).encode("utf-8")
     with open(os.path.join(HERE, "README.in"), "rb") as f:
@@ -628,8 +839,8 @@ def main():
         oc[k] = oc.get(k, 0) + 1
     want = {("GE", "build", "ok"): 20, ("GC", "build", "ok"): 4, ("GC", "build", "error"): 2,
             ("GC", "core-build", "error"): 2, ("GB", "build", "error"): 13, ("GO", "build", "error"): 8,
-            ("GL", "build", "ok"): 5, ("GL", "build", "error"): 7, ("GI", "initial", "ok"): 6,
-            ("GI", "initial", "error"): 1, ("GA", "a11y", "ok"): 2}
+            ("GL", "build", "ok"): 5, ("GL", "build", "error"): 7, ("GI", "initial", "ok"): 15,
+            ("GI", "initial", "error"): 1, ("GA", "a11y", "ok"): 3}
     if oc != want:
         print("per-(group, op, outcome) counts differ from README:", oc)
         sys.exit(1)

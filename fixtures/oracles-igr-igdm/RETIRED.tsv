@@ -1,0 +1,2 @@
+id	erratum	successor	check	reason
+GI03	RT-01	GI08	differs	design 45 (owner OD-48 (b), OD-54 (a1), OD-55 (b)): initialEnrichedState also seeds the members of hidden groups; R3's hidden hull h now hides s:p1, and the viewport is refitted
